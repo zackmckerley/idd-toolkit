@@ -43,7 +43,7 @@ def north(sh, px, py):
     sh.p.draw_polyline([fitz.Point(px - 5, py + 24), fitz.Point(px, py + 12), fitz.Point(px + 5, py + 24)], color=INK, fill=INK, width=0.8, closePath=True)
     sh.text(px, py + 56, 'N', 9, INK, bold=True, align='c', raw=True)
 
-SUB = 'Black numbers are owner changes already drawn on this plan. Red letters are proposed area cuts, not drawn. Sizes are scaled from FOR Architecture\'s 11.24.26 presentation plan and are for FOR to confirm.'
+SUB = 'Black numbers are owner changes already drawn on this plan. Red letters are proposed and not drawn. Sizes are scaled from FOR Architecture\'s 11.24.26 presentation plan and are for FOR to confirm.'
 BLK = (0.1, 0.1, 0.1)
 
 # ---------------- first floor
@@ -70,8 +70,8 @@ yy = sh.items(X + pw + 24, py + 10, [
     (3, BLK, 'Kitchen on the south side of the west wing: 48" range, fridge and freezer on the range wall, island, breakfast counter on the street wall.'),
     (4, BLK, 'Scullery (ovens, coffee, dishwasher, sink, tall pantry) entered from the kitchen; powder room and bar at its north end, by the foyer.'),
     (5, BLK, 'Both outer walls out to the setback lines (20\'-0" west, 7\'-6" east). Wings stay 16\'-9" wide, so the court grows to about 33\'-11".'),
-    (6, BLK, 'Court wall one straight line with the court doors in it; art wall recesses out. One canopy on the court axis, wing to wing, 10\'-6" deep, with grill and bar counters.'),
-    (7, BLK, 'Pool 10\'-0" x 18\'-0" on the axis; outdoor shower on the guest wing.'),
+    (6, BLK, 'Court wall one straight line with the court doors in it; art wall recesses out. One canopy on the court axis, wing to wing, 10\'-6" deep, over a summer kitchen: built-in grill, sink, under-counter fridge and bar.'),
+    (7, BLK, 'Larger pool, 10\'-0" x 18\'-0", on the axis; outdoor shower on the guest wing.'),
     (8, BLK, 'Guest suite: one closet, standard bath (no tub). Guest block and stair moved east with the wall.'),
     (9, BLK, 'Service yard on the east side.'),
     '#PROPOSED: PLEASE TEST',
@@ -92,7 +92,7 @@ m.zone(70.79, 64.03, 87.54, 67.03); m.solid((70.79, 64.03), (87.54, 64.03)); m.n
 m.zone(23.1, 63.6, 36.6, 66.6, fill=40); m.note(29.8, 62.7, "TERRACE 3'-0\" SHORTER")
 m.zone(75.3, 50.4, 80.7, 56.4, fill=40)
 for n, x, y in ((1, 33.6, 30.6), (2, 68.3, 28.4), (3, 77.2, 31.6), (4, 43.2, 44.2), (5, 33.2, 49.4)): m.disc(n, x, y, BK)
-for n, x, y in (('S', 40.5, 22.8), ('S', 78.0, 22.8), ('V', 53.8, 41.6), ('A', 79.2, 65.5), ('A', 29.8, 65.1), ('C', 78.0, 53.2)): m.disc(n, x, y)
+for n, x, y in (('S', 40.5, 22.8), ('S', 78.0, 22.8), ('V', 53.8, 41.6), ('A', 79.2, 65.5), ('A', 29.8, 65.1), ('C', 78.0, 53.2), ('D', 64.7, 39.9)): m.disc(n, x, y)
 m.done()
 sh = S(doc); sh.frame2(['SECOND FLOOR', 'COMMENTS TO FOR'], 'FOR-2', 'NOT TO SCALE')
 sh.text(X, TOP, 'SECOND FLOOR: OWNER COMMENTS TO FOR ARCHITECTURE', 15, INK, serif=True, raw=True)
@@ -114,6 +114,7 @@ yy = sh.items(X + pw + 24, py + 10, [
     ('V', RED, 'Floor open over the foyer, about 10\'-10" x 6\'-10", about 74 SF: a two-storey entry with the stair hall as a gallery. Bedroom 4\'s closets move into the bedroom.'),
     ('A', RED, 'Junior master wing 3\'-0" shorter with the first floor, about 50 SF. Terrace over the living room 3\'-0" shorter.'),
     ('C', RED, 'With A, replan the junior master with a reach-in closet in place of the walk-in.'),
+    ('D', RED, 'Den enclosed with a glazed partition and door so it works as a private office.'),
     '#FOR FOR TO CONFIRM',
     'The second floor north wall stands 2\'-6" proud of the court wall below since the recesses came out; it needs a beam and reads as the canopy edge.',
     '#AREA UNDER AIR (ESTIMATES)',
