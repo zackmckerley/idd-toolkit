@@ -89,7 +89,7 @@ class Plan:
     def wall(self, x0, y0, x1, y1): self.d.rectangle(self.box(x0, y0, x1, y1), fill=BLACK)
     def partition(self, x0, y0, x1, y1, w=2):
         self.d.rectangle(self.box(x0, y0, x1, y1), fill=WHITE, outline=BLACK, width=w)
-    def walls(self, rects, keep=(), w=2):
+    def walls(self, rects, keep=(), w=2, color=BLACK):
         """Draw new partitions as one piece: the union of `rects` is filled white and outlined, so tees and corners between
         new walls come out clean (no line across a junction). `keep` lists the architect's walls they butt into: no line is
         drawn where a new wall touches one, and the new fill erases the architect's face line inside the junction."""
@@ -107,7 +107,7 @@ class Plan:
             x0, y0, x1, y1 = self.box(*q); kd.rectangle((x0 - l, y0 - t, x1 - l, y1 - t), fill=255)
         grown = ImageOps.invert(k).filter(ImageFilter.MaxFilter(2 * w + 1))
         edge = ImageChops.multiply(m, grown)
-        tile = self.im.crop((l, t, r, b_)); tile.paste(WHITE, mask=m); tile.paste(BLACK, mask=edge)
+        tile = self.im.crop((l, t, r, b_)); tile.paste(WHITE, mask=m); tile.paste(color, mask=edge)
         self.im.paste(tile, (l, t)); self._redraw()
     def line(self, pts, w=2, color=THIN, dash=None):
         P = [(self.X(x), self.Y(y)) for x, y in pts]

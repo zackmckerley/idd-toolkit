@@ -45,6 +45,8 @@ def build():
     p.white(W4[1] + 0.03, ROW[0] - 0.06, WL[0] - 0.04, ROW[1] + 0.06)      # bath-row wall at the hall
     p.white(WIC_D[0], ROW[0] - 0.06, WIC_D[1], ROW[1] + 0.06)              # FOR's Bath 3 west wall end, in the closet opening
     p.white(BATH_D[0], ROW[0] - 0.06, BATH_D[1], ROW[1] + 0.06)            # new Bath 3 door
+    p.white(73.38, ROW[0] - 0.07, BATH_D[1] + 0.5, ROW[1] + 0.07)         # FOR's face lines under the new Bath 3 wall pieces
+    p.white(WL[0] - 0.05, COR[1] - 0.02, WL[1] + 0.25, COR[1] + 0.13)      # FOR's stub at the old landing head
 
     new = [
         (W4[0], S_IN, W4[1], DEN_D[0]), (W4[0], DEN_D[1], W4[1], ROW[1]),                    # den east wall
@@ -64,33 +66,33 @@ def build():
         (BW[1], COR[0], E_IN, COR[1]),                   # Bath 3 north wall
         (55.0, 21.87, 83.15, S_IN), (E_IN, 21.87, 83.15, 45.0), (55.67, S_IN, 55.99, ROW[1]),
     ]
-    p.walls(new, keep, w=2)
+    p.walls(new, keep, w=3, color=(55, 55, 55))
+    p.line([(W4[1], COR[0] + 0.02), (W4[1], COR[1] - 0.02)], 3, (55, 55, 55))     # end of the corridor wall at the hall head
 
     # doors
     p.door(hinge=(W4[0], DEN_D[1]), width=DOOR, along='S', swing='W', w=1)
     p.door(hinge=(WL[1], BR_D[0]), width=DOOR, along='N', swing='E', w=1)
     p.door(hinge=(LAU_D[0], LN[0]), width=DOOR, along='E', swing='S', w=1)
     p.door(hinge=(BATH_D[0], ROW[1]), width=BATH_D[1] - BATH_D[0], along='E', swing='N', w=1)
-    p.pocket((WIC_D[0], sum(ROW) / 2), (WIC_D[1], sum(ROW) / 2), w=1)
+    p.line([(WIC_D[0], sum(ROW) / 2), (WIC_D[1], sum(ROW) / 2)], 3, BLACK)          # pocket door, closed
     p.line([(WL[1] + 0.1, sum(ROW) / 2), (WIC_D[0], sum(ROW) / 2)], 1, FURN, dash=(8, 6))   # pocket in the wall
 
     # Bath 3: vanity 30" against the closet wall side, FOR's sink and toilet
     p.rect(BW[1] + 0.03, 37.05, 76.60, COR[0] - 0.02, 2, BLACK, fill=WHITE)
-    p.copy(73.85, 37.15, 75.20, 38.65, (BW[1] + 76.60) / 2 - 0.675, 37.15)
+    p.copy(73.85, 37.15, 75.32, 38.65, (BW[1] + 76.60) / 2 - 0.735, 37.15)
     p.copy(76.95, 35.95, 78.60, COR[0] - 0.03, 76.95 + TOILET_DX, 35.95)
 
     # walk-in closet: rod and shelf on the west wall, shelf on the north wall
     p.rect(WL[1] + 0.03, ROW[1] + 0.03, WL[1] + 2.0, COR[0] - 0.03, 1, THIN)
     p.line([(WL[1] + 1.0, ROW[1] + 0.25), (WL[1] + 1.0, COR[0] - 0.25)], 1, THIN, dash=(10, 7))
-    p.rect(WL[1] + 2.0, COR[0] - 2.0, BW[0] - 0.03, COR[0] - 0.03, 1, THIN)
-    p.line([(WL[1] + 2.2, COR[0] - 1.0), (BW[0] - 0.25, COR[0] - 1.0)], 1, THIN, dash=(10, 7))
+    p.rect(WL[1] + 2.0, COR[0] - 1.0, BW[0] - 0.03, COR[0] - 0.03, 1, THIN)
 
     # laundry: side-by-side washer and dryer on the east wall, counter with a sink under the south window
-    for y0 in (S_IN + 0.12, S_IN + 2.47):
-        p.rect(LE[0] - 2.45, y0, LE[0] - 0.05, y0 + 2.25, 2, BLACK, fill=WHITE)
-        p.rrect(LE[0] - 1.85, y0 + 0.35, LE[0] - 0.45, y0 + 1.9, 0.2, 1, THIN)
-    p.rect(W4[1] + 0.03, S_IN + 0.02, 68.85, S_IN + 2.0, 2, BLACK, fill=WHITE)
-    p.copy(73.85, 37.15, 75.20, 38.65, 66.40, S_IN + 0.2, flip='v')
+    for y0 in (LN[0] - 0.08 - 4.6, LN[0] - 0.08 - 2.25):                     # 27" wide, 33" deep, side by side
+        p.rect(LE[0] - 2.75, y0, LE[0] - 0.05, y0 + 2.25, 2, BLACK, fill=WHITE)
+        p.rrect(LE[0] - 2.1, y0 + 0.35, LE[0] - 0.55, y0 + 1.9, 0.2, 1, THIN)
+    p.rect(W4[1] + 0.03, S_IN + 0.02, LE[0] - 0.03, S_IN + 2.0, 2, BLACK, fill=WHITE)
+    p.copy(73.85, 37.15, 75.32, 38.65, 66.72 - 0.735, S_IN + 0.2, flip='v')
 
     # furniture: FOR's own pieces moved with their rooms
     p.copy(57.70, 22.60, 66.45, 29.30, 72.80, 22.60)                     # bed and nightstands to the new bedroom 3
@@ -103,19 +105,19 @@ def build():
     # room names, FOR's style
     p.label(60.0, 32.15, 'DEN / OFFICE')
     p.label(80.15, 31.6, 'BEDROOM #3')
-    p.label(67.05, 25.65, 'LAUNDRY')
+    p.label(66.75, 25.3, 'LAUNDRY')
     p.label(66.15, 35.2, 'HALL', rotate=90)
     p.label(72.35, 36.25, 'W.I.C.')
-    p.label(78.4, 35.0, 'BATH\n#3')
+    p.label(78.4, 35.6, 'BATH\n#3')
 
     # the record
     p.change(1, (W4[1], LN[1], WL[0], COR[1]), 'Hall from the corridor in FOR\'s laundry closet', at=(66.15, 38.35))
     p.change(2, [(LE[1], S_IN, E_IN, ROW[0]), (WL[1], LN[1], LE[1], ROW[0])], 'Bedroom 3 in the den\'s room', at=(81.6, 26.5))
-    p.change(3, (WL[1], ROW[1], BW[0], COR[0]), 'Walk-in closet in FOR\'s landing', at=(69.8, 38.1))
-    p.change(4, (BW[0], ROW[0], SHOWER_W, COR[0]), 'Bath 3 private to bedroom 3', at=(76.95, 34.55))
-    p.change(5, (W4[1], S_IN, LE[1], LN[1]), 'Laundry room', at=(70.3, 28.45))
+    p.change(3, (WL[1], ROW[1], BW[0], COR[0]), 'Walk-in closet in FOR\'s landing', at=(72.45, 37.15))
+    p.change(4, (BW[0], ROW[0], SHOWER_W, COR[0]), 'Bath 3 private to bedroom 3', at=(77.65, 34.55))
+    p.change(5, (W4[1], S_IN, LE[1], LN[1]), 'Laundry room', at=(67.95, 26.05))
     p.change(6, (55.99, S_IN, W4[0], ROW[0]), 'Den / office in FOR\'s bedroom 3', at=(56.8, 32.6))
-    p.save(os.path.join(OUT, 's_rev.png')); p.save_marked(os.path.join(OUT, 's_rev_marked.png'), bubble_px=24)
+    p.save(os.path.join(OUT, 's_rev.png')); p.save_marked(os.path.join(OUT, 's_rev_marked.png'), bubble_px=22)
     return p
 
 BLUE, ORANGE, GREEN = (25, 95, 200), (225, 120, 0), (20, 140, 70)
@@ -129,11 +131,11 @@ def routes(p):
         (GREEN, [(56.5, CORR_Y), (70.86, CORR_Y), (70.86, 31.45), (75.0, 31.45)]),              # corridor to the den, past both doors
         (ORANGE, [(66.0, 31.2), (70.6, 31.2), (70.6, 36.3), (69.4, 36.3)]),                     # bedroom 3 to the laundry closet
     ], width=9).save(os.path.join(OUT, 's_for_routes.png'))
-    p.im = p.marked(bubble_px=24)
+    p.im = p.marked(bubble_px=22)
     p.routes([
         (BLUE, [(77.2, 29.85), (75.6, 32.1), (75.6, 35.7)]),                                     # bed to bath
         (BLUE, [(76.6, 29.85), (72.4, 32.3), (72.4, 35.2)]),                                     # bed to closet
-        (GREEN, [(56.5, CORR_Y), (67.7, CORR_Y), (67.7, 31.85), (62.6, 31.85)]),                 # corridor to the den
+        (GREEN, [(56.5, CORR_Y), (67.7, CORR_Y), (67.7, 31.5), (61.7, 31.5)]),                 # corridor to the den
         (ORANGE, [(72.6, 30.95), (67.05, 30.95), (67.05, 27.0)]),                                  # bedroom 3 to the laundry
     ], width=9).save(os.path.join(OUT, 's_rev_routes.png'))
 
