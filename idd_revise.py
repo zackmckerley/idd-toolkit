@@ -89,6 +89,26 @@ class Plan:
     def wall(self, x0, y0, x1, y1): self.d.rectangle(self.box(x0, y0, x1, y1), fill=BLACK)
     def partition(self, x0, y0, x1, y1, w=2):
         self.d.rectangle(self.box(x0, y0, x1, y1), fill=WHITE, outline=BLACK, width=w)
+    def walls(self, rects, keep=(), w=2):
+        """Draw new partitions as one piece: the union of `rects` is filled white and outlined, so tees and corners between
+        new walls come out clean (no line across a junction). `keep` lists the architect's walls they butt into: no line is
+        drawn where a new wall touches one, and the new fill erases the architect's face line inside the junction."""
+        from PIL import ImageFilter, ImageChops, ImageOps
+        bx = [self.box(*r) for r in list(rects) + list(keep)]
+        pad = 3 * w + 4
+        l = max(0, min(b[0] for b in bx) - pad); t = max(0, min(b[1] for b in bx) - pad)
+        r = min(self.im.width, max(b[2] for b in bx) + pad + 1); b_ = min(self.im.height, max(b[3] for b in bx) + pad + 1)
+        size = (r - l, b_ - t)
+        m = Image.new('L', size, 0); md = ImageDraw.Draw(m)
+        k = Image.new('L', size, 0); kd = ImageDraw.Draw(k)
+        for q in rects:
+            x0, y0, x1, y1 = self.box(*q); md.rectangle((x0 - l, y0 - t, x1 - l, y1 - t), fill=255); kd.rectangle((x0 - l, y0 - t, x1 - l, y1 - t), fill=255)
+        for q in keep:
+            x0, y0, x1, y1 = self.box(*q); kd.rectangle((x0 - l, y0 - t, x1 - l, y1 - t), fill=255)
+        grown = ImageOps.invert(k).filter(ImageFilter.MaxFilter(2 * w + 1))
+        edge = ImageChops.multiply(m, grown)
+        tile = self.im.crop((l, t, r, b_)); tile.paste(WHITE, mask=m); tile.paste(BLACK, mask=edge)
+        self.im.paste(tile, (l, t)); self._redraw()
     def line(self, pts, w=2, color=THIN, dash=None):
         P = [(self.X(x), self.Y(y)) for x, y in pts]
         if not dash: self.d.line(P, fill=color, width=w); return
