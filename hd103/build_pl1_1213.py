@@ -4,7 +4,7 @@ import sys, os
 sys.path.insert(0, '/home/claude/flrwork')
 src = open('/home/claude/flrwork/hd103/build_first_floor.py').read()
 src = src[:src.index("FOR_PNG = ")]
-src = src.replace("DATE = '11.25.26'", "DATE = '12.13.26'").replace("[('1', DATE, 'FIRST FLOOR, SIDE BY SIDE')]", "[('1', DATE, 'POOL COURT')]")
+src = src.replace("DATE = '11.25.26'", "DATE = '12.13.26'").replace("[('1', DATE, 'FIRST FLOOR, SIDE BY SIDE')]", "[('1', DATE, 'POOL COURT'), ('2', DATE, 'SYMMETRIC POOL, CHAISES')]")
 src = src.replace("'PRESENTATION, 11.24.26'", "'PRESENTATION, 12.11.26'")
 exec(src)
 P = 36.98; Y0 = 3474; X0PX = 1459
@@ -20,8 +20,8 @@ R = (35.0, 42.6, 68.4, 70.3); GAP = 24
 K = (RIGHT - X - 2 * GAP) / 3 / (R[2] - R[0]); ph = (R[3] - R[1]) * K; pw = K * (R[2] - R[0])
 py = y + 24
 names = [('pc_for.png', 'FOR AS DRAWN, TESTED WITH DINING FOR 6', ''),
-         ('pc_1.png', '1. 10\' POOL ON THE FOYER AXIS', ''),
-         ('pc_2.png', '2. 10\' POOL ON THE GUEST SIDE, DINING TERRACE', 'RECOMMENDED')]
+         ('pc_3.png', 'A. 9\' POOL ON THE AXIS, CHAISES FACING IT', 'RECOMMENDED'),
+         ('pc_2.png', 'B. FOR REFERENCE: WHAT OUTDOOR DINING TAKES', '')]
 for i, (fn, nm, tag) in enumerate(names):
     px = X + i * (pw + GAP)
     sh.panel(fn, X0PX, R, K, px, py, nm, tag)
@@ -31,21 +31,21 @@ for i, (fn, nm, tag) in enumerate(names):
     sh.text(ax - 3, ay + 34, 'N', 8.5, INK, bold=True, raw=True)
 
 rows = [
-    ('Pool (water)', '7\'-0" x 16\'-0", 112 SF.', '10\'-0" x 16\'-0", 160 SF (+43%).', '10\'-0" x 16\'-0", 160 SF (+43%).'),
+    ('Pool (water)', '7\'-0" x 16\'-0", 112 SF.', '9\'-0" x 16\'-0", 144 SF (+29%).', '10\'-0" x 16\'-0", 160 SF (+43%).'),
     ('Furniture', 'Two chaises. A dining set for 6 fits only with its chairs 9" from the pool edge: no real outdoor dining.',
-                  'Four chaises. No dining: a table for 6 needs about 13\'-8" of deck beside the pool and there is 9\'-3".',
-                  'Dining for 6 beside the grill, two chaises on FOR\'s deck at the north end.'),
+                  'Four chaises facing the pool, two each side with a side table. No dining table.',
+                  'Dining for 6 beside the grill; two chaises facing the pool.'),
     ('Walking around the pool', '10\'-10" of deck each side; 5\'-9" landing at the foyer doors.',
-                                '3\'-0" along the living room glass, 3\'-7" along the guest glass. The chaises sit 1\'-2" off the pool edge, so the walks are behind them. 5\'-9" landing.',
-                                'Main walk 4\'-7" between the dining chairs and the pool; 4\'-0" along the guest glass; 3\'-5" from the living room glass to the chairs; 5\'-9" landing.'),
-    ('Summer kitchen', 'Split: grill 7\'-11" west of the doors, sink 8\'-2" east. 4\'-0" or more in front of each.', 'As FOR.',
-                       'One L in the southwest corner: FOR\'s 7\'-11" grill run plus a 3\'-0" sink return on the solid wall, about 10\'-11" of counter, 4\'-0" in front. The east counter comes out: it would face the pool 3\'-8" away.'),
-    ('Look', 'Pool on the foyer doors\' axis.', 'Pool on the axis, symmetric, as FOR.',
-             'Pool 5\'-5" east of the axis. The living room opens onto the dining terrace; the guest room looks at the water. Shorter pipe run to the pool equipment on the east side.'),
+                                'Walks behind the chaises: 3\'-0" along the living room glass, 3\'-2" along the guest glass. Chaise feet stop 3" off the pool edge, so nobody walks there. 5\'-9" landing.',
+                                'Main walk 4\'-7" between the dining chairs and the pool; 4\'-0" along the guest glass; 5\'-9" landing.'),
+    ('Summer kitchen', 'Split: grill 7\'-11" west of the doors, sink 8\'-2" east. 4\'-0" or more in front of each.',
+                       'As FOR: split and symmetric, 4\'-0" in front of each counter.',
+                       'One L in the southwest corner, about 10\'-11" of counter; the east counter comes out.'),
+    ('Look', 'Symmetric on the foyer doors.', 'Symmetric on the foyer doors, as FOR.', 'Pool 5\'-5" east of the axis. Not symmetric.'),
 ]
 ty = py + ph + 30; LW = 140; CW = (RIGHT - X - LW) / 3
-for c, h in enumerate(('FOR', '1', '2')):
-    sh.text(X + LW + c * CW, ty, h, 10.4, RED if h == '2' else INK, bold=True, raw=True)
+for c, h in enumerate(('FOR', 'A', 'B')):
+    sh.text(X + LW + c * CW, ty, h, 10.4, RED if h == 'A' else INK, bold=True, raw=True)
 ty += 6
 for lab, *cells in rows:
     sh.p.draw_line(fitz.Point(X, ty), fitz.Point(RIGHT, ty), color=LINE, width=0.5); ty += 13
@@ -55,10 +55,10 @@ for lab, *cells in rows:
 sh.p.draw_line(fitz.Point(X, ty), fitz.Point(RIGHT, ty), color=LINE, width=0.5)
 CW2 = (RIGHT - X - 36) / 2
 e1 = sh.items(X, ty + 22, [
-    '#Recommendation: 2',
-    'It is the only layout that gets all three: a 10\' pool, a 4\'-7" walk beside it, a summer kitchen with room to work, and a dining table for 6 next to the grill. The cost is symmetry inside the court: the pool sits off the foyer axis. The front of the house does not change.',
-    '1 keeps FOR\'s symmetry and the same 10\' x 16\' pool, but the decks only take chaises: no outdoor dining and a split summer kitchen.',
-    'Length: 16\' is the most the court gives, between the 5\'-9" door landing and FOR\'s 7\'-6" line. If the code lets the pool sit 5\'-0" off the north line, where FOR put the deck edge, it grows to 10\' x 18\'-6". Not drawn: a pool across the back with dining in front leaves about 4\'-3" of water.',
+    '#Recommendation: A',
+    'It keeps FOR\'s symmetry, grows the pool 2\' wider, puts every chaise facing the water, and keeps the walks against the glass where nobody is next to the pool edge. 9\' is the widest pool the axis takes with the chaises turned to it: at 10\' each deck is 9\'-3" and a chaise plus a 3\' walk needs 9\'-6".',
+    'What it gives up: a dining table for 6 does not fit a symmetric court at any pool size, FOR\'s 7\' pool included (it needs about 13\'-8" of deck beside the pool). Outdoor meals go to the counters, or to the dining room, about 15\' from the grill through the living room sliders (scaled). B shows the only way to fit the table: the pool moves off the axis.',
+    'Length: 16\' is the most the court gives, between the 5\'-9" door landing and FOR\'s 7\'-6" line. If the code lets the pool sit 5\'-0" off the north line, where FOR put the deck edge, A grows to 9\' x 18\'-6".',
 ], CW2, 9.6)
 e2 = sh.items(X + CW2 + 36, ty + 22, [
     '#For FOR to confirm',

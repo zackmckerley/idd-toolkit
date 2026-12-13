@@ -27,12 +27,16 @@ DOORS = (48.45, 54.60)
 def ft(v):
     i = round(v * 12); return '%d\'-%d"' % (i // 12, i % 12)
 
-def base():
+def base(note=True):
     p = Plan(SRC, K, OX, OY); p.label_px = 17
     p.white(CW + 0.06, CF + 0.06, CE - 0.06, DN - 0.05)                         # court floor: FOR's pool, chaises
     p.line([(CW, 48.2), (CE, 48.2)], 1, DASH, dash=(14, 9))                    # FOR's dashed line (floor above), redrawn
     p.line([(CW, SB), (CE, SB)], 2, DASH, dash=(18, 10))                       # FOR's 7'-6" line, redrawn
-    p.copy(CW + 0.06, 65.0, 41.6, 66.85, CW + 0.06, 65.0)                      # FOR's outdoor shower and its note
+    if note:
+        p.copy(CW + 0.06, 65.0, 41.6, 66.85, CW + 0.06, 65.0)                  # FOR's outdoor shower and its note
+    else:
+        p.copy(CW + 0.06, 64.95, 37.75, 65.75, CW + 0.06, 64.95)               # the shower only; note moved to the deck
+        p.label(38.95, 65.7, 'OUTDOOR\nSHOWER', 13)
     return p
 
 def pool(p, x0, x1, y0=COP_S, y1=SB - 0.05, label=True):
@@ -102,14 +106,14 @@ def scheme_1():
 
 # ---------------------------------------------------------------- 2: pool 10' wide on the guest side, dining and chaises off the living room
 def scheme_2():
-    p = base()
+    p = base(note=False)
     p.white(58.26, CS + 0.05, CE - 0.06, CF + 0.1)                             # FOR's sink counter comes out
     p.rect(CW + 0.02, CF, CW + 2.0, 49.3, 2, BLACK, fill=WHITE)                # summer kitchen return on the solid wall
     p.label(CW + 1.0, 47.8, 'SINK', 14, rotate=90)
     P = (CE - 4.0 - 11.0, CE - 4.0)                                            # 4'-0" walk along the guest wing glass
     pool(p, *P)
     dining(p, CW + 3.0, 51.0)
-    chaise(p, 41.3, 62.5, 'N'); chaise(p, 44.3, 62.5, 'N')                      # on FOR's deck past the 7'-6" line
+    chaise(p, CW + 3.8, 61.9, 'W'); chaise(p, CW + 3.8, 64.6, 'W')              # heads to the living room, facing the pool
     dim_h(p, CW, CW + 3.4, 56.2); dim_h(p, CW + 3.0 + 7.1, P[0], 56.2)
     dim_h(p, P[1], CE, 56.2)
     dim_v(p, 41.2, CF, CF + 4.0)
@@ -117,5 +121,20 @@ def scheme_2():
     p.label(CW + 6.75, 50.4, 'DINING FOR 6', 15, bg=True)
     p.save(os.path.join(OUT, 'pc_2.png')); return p
 
+# ---------------------------------------------------------------- 3: symmetric, 9' pool on FOR's axis, chaises facing the pool
+def scheme_3():
+    p = base()
+    c = (DOORS[0] + DOORS[1]) / 2; P = (c - 5.0, c + 5.0)                       # 9'-0" water, 6" coping
+    pool(p, *P)
+    for y in (54.6, 58.6):                                                     # two each side, heads to the glass, feet 3" off the coping
+        chaise(p, P[0] - 0.25 - 6.5, y, 'W'); chaise(p, P[1] + 0.25, y, 'E')
+    for x in (P[0] - 6.75 + 0.8, P[1] + 6.75 - 0.8):                           # side tables between the heads, clear of the walks
+        p.ellipse(x - 0.6, 57.25, x + 0.6, 58.45, 1, FURN, fill=WHITE)
+    dim_h(p, CW, P[0] - 6.75, 63.4); dim_h(p, P[1] + 6.75, CE, 63.4)
+    dim_h(p, CW, P[0], 52.2); dim_h(p, P[1], CE, 52.2)
+    dim_v(p, c - 2.2, CS, COP_S)
+    dim_v(p, 40.7, CF, CF + 4.0); dim_v(p, 62.4, CF, CF + 4.0)
+    p.save(os.path.join(OUT, 'pc_3.png')); return p
+
 if __name__ == '__main__':
-    for_test(); scheme_1(); scheme_2(); print('saved', OUT)
+    for_test(); scheme_1(); scheme_2(); scheme_3(); print('saved', OUT)
