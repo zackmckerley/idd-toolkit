@@ -193,5 +193,33 @@ def scheme_k2():
     dim_v(p, 35.2, BQ[1], 63.6, color=RED)                                        # living room glass left
     p.save(os.path.join(OUT, 'pk_2.png')); return p
 
+def scheme_k3():
+    """C: B mirrored to the guest wing. Grill on a 3'-0" return on the guest wing's solid wall, FOR's sink counter kept, table for 6 on
+    8'-5" of new guest wing wall; FOR's grill counter becomes the dry bar; the living room keeps its 14'-0" of glass."""
+    p = base()
+    pool(p, *P8)
+    p.white(CW + 0.08, CS + 0.07, 44.62, CF - 0.07)                               # FOR's grill counter, now the bar
+    p.label(40.75, 45.25, 'BAR, BEVERAGE FRIDGE', 13)
+    p.rect(CE - 2.0, CF, CE - 0.02, 49.3, 2, BLACK, fill=WHITE)                    # grill return on the guest wing's solid wall
+    p.rect(CE - 1.65, 46.85, CE - 0.35, 48.75, 1, THIN, fill=WHITE)
+    for yy in (47.3, 47.8, 48.3): p.line([(CE - 1.5, yy), (CE - 0.5, yy)], 1, THIN)
+    p.label(CE - 2.7, 47.8, 'GRILL', 13, rotate=90)
+    p.label(62.4, 46.75, 'SINK', 13)
+    p.white(66.40, 49.62, 67.25, BQ[1])                                           # guest sliders, south 8'-5"
+    p.copy(66.40, 45.0, 67.24, 49.4, 66.40, 49.62); p.copy(66.40, 45.0, 67.24, 45.0 + BQ[1] - 54.02, 66.40, 54.02)
+    p.line([(CE, BQ[1]), (67.17, BQ[1])], 2, BLACK)
+    p.rect(CE - 1.5, BQ[0], CE - 0.02, BQ[1], 2, FURN, fill=WHITE)                  # built-in bench
+    tx1, tx0, ty0, ty1 = CE - 1.62, CE - 4.62, BQ[0] + 0.3, BQ[0] + 7.3
+    p.rect(tx0, ty0, tx1, ty1, 2, FURN, fill=WHITE)
+    for yc in (ty0 + 1.17, ty0 + 3.5, ty0 + 5.83):
+        p.rrect(tx0 - 1.6, yc - 0.75, tx0 - 0.1, yc + 0.75, 0.25, 1, FURN, fill=WHITE)
+    p.label(CE - 0.75, (BQ[0] + BQ[1]) / 2, 'BENCH', 13, rotate=90)
+    chaises8(p, (59.0, 63.0))
+    dim_h(p, P8[1], tx0 - 1.6, 54.0); dim_h(p, CW, P8[0], 54.0)
+    dim_h(p, CW, P8[0] - 7.25, 62.25); dim_h(p, P8[1] + 7.25, CE, 62.25)
+    dim_v(p, 60.0, CF, CF + 4.0); dim_v(p, 46.0, CS, COP_S)
+    dim_v(p, 35.2, 49.6, 63.6, color=RED)                                         # living room glass, kept
+    p.save(os.path.join(OUT, 'pk_3.png')); return p
+
 if __name__ == '__main__':
-    for_test(); scheme_1(); scheme_2(); scheme_3(); scheme_k1(); scheme_k2(); print('saved', OUT)
+    for_test(); scheme_1(); scheme_2(); scheme_3(); scheme_k1(); scheme_k2(); scheme_k3(); print('saved', OUT)
