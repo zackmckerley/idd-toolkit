@@ -42,9 +42,10 @@ def suv(p, x0, y0, color=(110, 110, 110), dash=None, label=True):
     if label:
         p.label((x0 + x1) / 2, y0 + 8.4, 'SUV\n6\'-8" x 17\'-0"', 18, color=color)
 
-def clear_cars(p, door):
+def clear_cars(p, door, doors=None):
     p.white(GW[1] + 0.05, 18.62, E_IN - 0.05, 37.9)                                 # FOR's two cars and the door track box
-    p.rect(door[0], SW[1] + 0.02, door[1], 26.6, 2, (120, 120, 120), dash=(16, 10))  # overhead door, open position (FOR's convention)
+    for d in (doors or [door]):
+        p.rect(d[0], SW[1] + 0.02, d[1], 26.6, 2, (120, 120, 120), dash=(16, 10))  # overhead door, open position (FOR's convention)
     p.label(73.3, 37.2, 'GARAGE')
 
 def widen_door(p, door):
@@ -110,13 +111,21 @@ def option_b():
     p.save(os.path.join(OUT, 'gm_B.png')); return p
 
 # ---------------------------------------------------------------- A: the garage takes the strip; mudroom wall in the garage, drop zone in the hall
-def option_a():
+def option_a(fn='gm_A.png', two_doors=False, millwork=False):
+    """two_doors: two 9'-0" doors either side of a 1'-4" pier, FOR's east jamb kept. millwork: the west wall as one built-in run with doors."""
     p = Plan(SRC, K, OX, OY); p.label_px = 17
     p.white(WX[1] + 0.04, SW[1] + 0.04, GW[1] + 1.6, NW[0] - 0.02)                # strip, garage west wall, bifolds, door
     p.white(WX[1] + 0.04, NW[0] - 0.05, GW[1] + 0.1, NW[1] + 0.35)                # FOR's pivot door, threshold and the old wall corner
     p.white(WX[0], 36.05, WX[1] + 0.1, NW[1] + 0.35)                               # top of the strip's west wall, rebuilt to the garage corner
     DA = (DOOR16[1] - 18.0, DOOR16[1])                                               # 18'-0" door: FOR's east jamb kept, 2'-0" wider to the west
-    clear_cars(p, DA); widen_door(p, DA)
+    D2 = (DOOR16[1] - 9.0, DOOR16[1]); PIER = (D2[0] - 1.33, D2[0]); D1 = (PIER[0] - 9.0, PIER[0])
+    if two_doors:
+        clear_cars(p, None, [D1, D2]); widen_door(p, (D1[0], D2[1]))
+        p.white(PIER[0] - 0.02, 16.5, PIER[1] + 0.02, SW[1] + 0.08)
+        p.copy(81.0, 17.80, 81.0 + PIER[1] - PIER[0], SW[1] + 0.06, PIER[0], 17.80)  # FOR's own wall piece for the pier
+        for x in PIER: p.line([(x, SW[0]), (x, SW[1])], 2, BLACK)
+    else:
+        clear_cars(p, DA); widen_door(p, DA)
     # walls: FOR's own wall pieces copied, so the hatch matches
     p.white(WX[0] + 0.02, 35.36, WX[1] + 0.1, 36.2)                               # FOR's old corner mitre: the wall now runs on
     for y0 in (35.3, 36.2):
@@ -139,22 +148,46 @@ def option_a():
         p.ellipse(WX[1] + 0.12, yc - 1.0, WX[1] + 2.12, yc + 1.0, 2, BLACK, fill=WHITE)
         p.label(WX[1] + 1.12, yc, 'HPWH', 17)
     p.rect(WX[1] + 0.02, 23.7, WX[1] + 0.35, 25.9, 1, BLACK, fill=(170, 170, 170))
-    p.label(WX[1] + 1.45, 24.8, 'PANEL', 17)
-    p.rect(WX[1] + 0.02, 26.4, ZW - 0.2, 33.9, 2, BLACK, fill=WHITE)
-    for i in range(1, 5): p.line([(WX[1] + 0.02, 26.4 + i * 1.5), (ZW - 0.2, 26.4 + i * 1.5)], 1, THIN)
-    p.label(WX[1] + 1.0, 30.15, 'LOCKERS / BENCH', 17, rotate=90, bg=True)
-    p.rect(WX[1] + 0.02, 34.2, WX[1] + 1.52, NW[0] - 0.05, 1, THIN)
-    p.label(WX[1] + 0.77, 36.3, 'SHELVES', 17, rotate=90)
+    if millwork: p.label(WX[1] + 1.25, 24.8, 'PANEL', 16, rotate=90)
+    else: p.label(WX[1] + 1.45, 24.8, 'PANEL', 17)
+    if millwork:                                                                    # one built-in run, 2'-0" deep, the full west wall
+        FX = ZW                                                                     # 2'-2" deep: the 2'-0" heaters fit behind doors
+        p.line([(FX, SW[1] + 0.2), (FX, NW[0] - 0.05)], 3, BLACK)
+        p.line([(WX[1] + 0.02, SW[1] + 0.2), (FX, SW[1] + 0.2)], 2, BLACK)
+        for y in (23.45, 26.2, 34.0): p.line([(WX[1] + 0.02, y), (FX, y)], 2, BLACK)
+        p.label(FX + 0.55, 21.1, 'LOUVERED\nDOORS', 14, rotate=90, bg=True)
+        p.line([(WX[1] + 0.02, 26.2 + 0.05), (WX[1] + 0.02, 34.0)], 1, BLACK)
+        p.line([(FX - 0.95, 26.2), (FX - 0.95, 34.0)], 1, THIN, dash=(8, 6))     # bench front under the lockers
+        for i in range(1, 5): p.line([(WX[1] + 0.02, 26.2 + i * 1.56), (FX - 0.95, 26.2 + i * 1.56)], 1, THIN)
+        p.label(FX - 0.47, 30.1, 'LOCKERS / BENCH', 16, rotate=90, bg=True)
+        p.label(WX[1] + 1.0, 36.2, 'TALL STORAGE', 15, rotate=90, bg=True)
+    else:
+        p.rect(WX[1] + 0.02, 26.4, ZW - 0.2, 33.9, 2, BLACK, fill=WHITE)
+        for i in range(1, 5): p.line([(WX[1] + 0.02, 26.4 + i * 1.5), (ZW - 0.2, 26.4 + i * 1.5)], 1, THIN)
+        p.label(WX[1] + 1.0, 30.15, 'LOCKERS / BENCH', 17, rotate=90, bg=True)
+        p.rect(WX[1] + 0.02, 34.2, WX[1] + 1.52, NW[0] - 0.05, 1, THIN)
+        p.label(WX[1] + 0.77, 36.3, 'SHELVES', 17, rotate=90)
     # drop-zone bench in the hall, west of the house door (clear of the stair landing)
     p.rect(WX[1] + 0.1, NW[1] + 0.03, D[0] - 0.3, NW[1] + 1.03, 2, BLACK, fill=WHITE)
     p.label((WX[1] + D[0] - 0.2) / 2, NW[1] + 0.53, 'DROP ZONE BENCH', 16)
     # test SUVs, 6" inside each jamb of the 18' door
-    L = DA[0] + CLR; R = DA[1] - CLR - SUV[0]
+    if two_doors:                                                                    # each SUV centred in its own 9' door
+        L = (D1[0] + D1[1] - SUV[0]) / 2; R = (D2[0] + D2[1] - SUV[0]) / 2
+    else:
+        L = DA[0] + CLR; R = DA[1] - CLR - SUV[0]
     suv(p, L, 19.2); suv(p, R, 19.2)
-    gap(p, ZW - 0.2, L, GY, '3\'-2"', GREY); gap(p, L + SUV[0], R, GY, '3\'-8"', GREY); gap(p, R + SUV[0], E_IN, GY, '2\'-2"', GREY)
-    p.label((DA[0] + DA[1]) / 2, 17.25, '18\'-0" DOOR', 18, color=GREY, bg=True)
+    def ft(v):
+        i = round(v * 12); return '%d\'-%d"' % (i // 12, i % 12)
+    FACE = ZW if millwork else ZW - 0.2
+    gap(p, FACE, L, GY, ft(L - FACE), GREY); gap(p, L + SUV[0], R, GY, ft(R - L - SUV[0]), GREY); gap(p, R + SUV[0], E_IN, GY, ft(E_IN - R - SUV[0]), GREY)
+    if two_doors:
+        for d in (D1, D2): p.label((d[0] + d[1]) / 2, 17.25, '9\'-0" DOOR', 18, color=GREY, bg=True)
+    else:
+        p.label((DA[0] + DA[1]) / 2, 17.25, '18\'-0" DOOR', 18, color=GREY, bg=True)
     p.label(72.6, 36.55, '24\'-4" x 20\'-0" CLEAR', 18)
-    p.save(os.path.join(OUT, 'gm_A.png')); return p
+    p.save(os.path.join(OUT, fn)); return p
 
 if __name__ == '__main__':
-    for_test(); option_b(); option_a(); print('saved', OUT)
+    for_test(); option_b(); option_a()
+    option_a('gm_A2.png', two_doors=True); option_a('gm_A3.png', millwork=True)
+    print('saved', OUT)
