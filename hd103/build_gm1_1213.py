@@ -30,19 +30,20 @@ for i, (fn, nm, tag) in enumerate(names):
     sh.text(ax - 3, ay + 34, 'N', 8.5, INK, bold=True, raw=True)
 
 rows = [
-    ('Garage, clear', '19\'-4" x 20\'-0". 16\'-0" door.', 'As drawn.', '24\'-4" x 20\'-0", 22\'-4" to the locker wall. FOR\'s 16\'-0" door.'),
-    ('Two full-size SUVs', 'Only hugging the door jambs: 1\'-7" each side, 2\'-9" between. The closet bifolds swing into the left driver\'s door.',
-                           'With careful parking: 2\'-6" at each driver\'s door, 1\'-0" on the east. Needs an 18\'-0" door to drive both in.',
-                           'Easily, inside FOR\'s door: 4\'-9" at the left driver\'s door, 2\'-7" between, 1\'-7" east.'),
+    ('Garage, clear', '19\'-4" x 20\'-0". 16\'-0" door.', '19\'-4" x 20\'-0". 18\'-0" door, centered.', '24\'-4" x 20\'-0", 22\'-4" to the locker wall. 18\'-0" door: FOR\'s east jamb kept, 2\'-0" wider to the west.'),
+    ('Two full-size SUVs', 'Through the 16\' door, 6" inside each jamb: 2\'-2" at the walls, only 1\'-8" between. The closet bifolds swing into the left space.',
+                           'With careful parking: 1\'-9" at the left driver\'s door and the east wall, 2\'-6" between.',
+                           'Comfortable: 3\'-2" at the left driver\'s door, 3\'-8" between, 2\'-2" east.'),
     ('Mudroom', 'Cubbies in a 4\'-4" passage. No bench, no closed storage.',
-                'Lockers and bench, 6\'-6" long and 16" deep, opposite the garage door. 3\'-0" aisle. FOR\'s pivot door to the hall.',
-                'Lockers and bench, 7\'-6" long, and shelves on the garage\'s west wall. A 4\'-3" drop-zone bench in the hall at the house door.'),
+                'Lockers with a bench, 4\'-6" long and 16" deep, north of the house door\'s swing. 3\'-0" aisle. FOR\'s pivot door to the hall.',
+                'Lockers with a bench, 7\'-6" long, and shelves on the garage\'s west wall. A 4\'-8" x 1\'-0" drop-zone bench in the hall, west of the house door (hall 3\'-3" there).'),
     ('Water heater, panel', 'One heat pump water heater and the panel in a closet that opens into the garage.',
-                            'Same closet, opened to the mudroom with louvered doors. Water heater ducted to the garage.',
+                            'One heat pump water heater (not your two) and the panel in a sealed closet off the mudroom, panel at the door. Heater ducted to the garage in steel ducts.',
                             'Two heat pump water heaters and the panel on the garage wall, as you planned. Bollard or curb at the heaters.'),
-    ('Door into the house', 'Garage west wall, into the passage.', 'As drawn.', 'Garage north wall into the hall by the stair. 2\'-10", 20-minute, self-closing.'),
-    ('Under air', '3,521 SF (FOR).', '3,521 SF.', 'About 3,415 SF: about 105 SF of passage becomes garage (estimate, FOR to recompute).'),
-    ('Exterior', 'As drawn.', 'Garage door to 18\'-0" (about 2\'-0" wider).', 'No change.'),
+    ('Door into the house', 'Garage west wall, into the passage.', 'FOR\'s opening, 2\'-10" leaf.',
+                            'Garage north wall into the hall. 2\'-10", 20-minute, self-closing; open, it leaves 1\'-5" of hall.'),
+    ('Under air', '3,521 SF (FOR).', '3,521 SF.', 'About 3,415 to 3,450 SF: 70 to 105 SF of passage becomes garage, depending on whether FOR counted the closet (estimate, FOR to recompute).'),
+    ('Exterior', 'As drawn.', 'Garage door 18\'-0" (1\'-0" wider each side).', 'Garage door 18\'-0" (2\'-0" wider to the west). Nothing else.'),
 ]
 ty = py + ph + 30; LW = 130; CW = (RIGHT - X - LW) / 3
 for c, h in enumerate(('FOR', 'B', 'A')):
@@ -56,16 +57,18 @@ for lab, *cells in rows:
 sh.p.draw_line(fitz.Point(X, ty), fitz.Point(RIGHT, ty), color=LINE, width=0.5)
 CW2 = (RIGHT - X - 36) / 2
 e1 = sh.items(X, ty + 22, [
-    '#Recommendation: A',
-    'It fixes both concerns without touching the exterior: the garage gets 5\'-0" wider, the water heaters and panel go in the garage where you planned them, and the house drops to about 3,415 SF, close to the 3,400 SF target. The cost is that the mudroom becomes a locker wall in the garage plus a bench in the hall, not a conditioned room. Pick B if a conditioned mudroom matters more than garage width.',
+    '#Recommendation: A with the 18\'-0" door',
+    'The garage door is what limits two SUVs: through FOR\'s 16\'-0" door they arrive only 1\'-8" apart, whatever the garage width. A with an 18\'-0" door gives 3\'-8" between the cars, frees the left driver\'s side, puts both water heaters and the panel in the garage where you planned them, and takes the house to about 3,415 to 3,450 SF. The cost: the mudroom becomes a locker wall in the garage plus a bench in the hall, not a conditioned room, and the garage door gets 2\'-0" wider.',
+    'B keeps a conditioned mudroom, but the garage stays at its minimum width, it has one water heater, the area stays at 3,521 SF, and it still needs the 18\'-0" door.',
     'Not drawn: FOR\'s 7\'-6" east setback line is 4\'-4" east of the garage wall, so the garage could also widen east. That breaks the symmetry of the front about the entry.',
 ], CW2, 9.6)
 e2 = sh.items(X + CW2 + 36, ty + 22, [
     '#For FOR to confirm',
-    'Floor heights: one step down into the garage at the house door, landing on the hall side.',
+    'Floor heights: one step down into the garage at the house door, landing on the hall side. In A the step is in front of the left car\'s nose: add a wheel stop.',
     'Fire separation: Type X board on the garage walls and on the ceiling under the bedrooms; 20-minute self-closing door.',
-    'Overhead door 8\'-0" tall for full-size SUVs.',
-    'Hall wall where the garage meets the foyer, and the new garage corner on the covered entry side.',
+    'Water heaters: maker\'s clearances and air volume, drain pans, T&P and condensate drains.',
+    'Overhead door 18\'-0" wide and 8\'-0" tall for full-size SUVs; header and piers to the structural engineer (wind zone).',
+    'The new garage corner where the hall meets the foyer.',
 ], CW2, 9.6)
 assert max(e1, e2) < FR.y1 - 10, (e1, e2, FR.y1)
 fix_soft_hyphen(doc); doc.save(OUTPDF, garbage=3, deflate=True); print('saved', OUTPDF, os.path.getsize(OUTPDF))
