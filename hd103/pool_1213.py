@@ -136,5 +136,62 @@ def scheme_3():
     dim_v(p, 40.7, CF, CF + 4.0); dim_v(p, 62.4, CF, CF + 4.0)
     p.save(os.path.join(OUT, 'pc_3.png')); return p
 
+# ---------------------------------------------------------------- owner 12.13.26: 8' pool; grill and sink together; dining near the grill?
+P8 = ((DOORS[0] + DOORS[1]) / 2 - 4.5, (DOORS[0] + DOORS[1]) / 2 + 4.5)      # 8'-0" water on FOR's axis, 6" coping
+LR_IN = 36.10                                                                   # living room east wall, room face (8" wall)
+
+def kitchen_l(p):
+    """FOR's grill counter on the foyer wall plus a 3'-0" sink return on the solid part of the living room wall (y 44.24 to 49.6)."""
+    p.rect(CW + 0.02, CF, CW + 2.0, 49.3, 2, BLACK, fill=WHITE)
+    p.rrect(CW + 0.4, 47.05, CW + 1.6, 48.55, 0.2, 1, THIN, fill=WHITE)         # sink bowl
+    p.ellipse(CW + 0.92, 47.72, CW + 1.08, 47.88, 1, THIN)
+    p.label(CW + 2.45, 47.8, 'SINK', 13, rotate=90)
+    p.label(40.9, 46.75, 'GRILL', 13)
+
+def bar(p):
+    """FOR's east counter kept for the symmetry, as a dry bar with a beverage fridge; its sink comes out."""
+    p.white(58.38, CS + 0.07, CE - 0.08, CF - 0.07)
+    p.label(62.4, 45.25, 'BAR, BEVERAGE FRIDGE', 13)
+
+def chaises8(p, ys):
+    for y in ys:
+        chaise(p, P8[0] - 0.75 - 6.5, y, 'W'); chaise(p, P8[1] + 0.75, y, 'E')
+    yt = (ys[0] + 2.5 + ys[1]) / 2
+    for x in (P8[0] - 0.75 - 6.5 + 0.8, P8[1] + 0.75 + 6.5 - 0.8):
+        p.ellipse(x - 0.6, yt - 0.6, x + 0.6, yt + 0.6, 1, FURN, fill=WHITE)
+
+def scheme_k1():
+    """8' pool, L summer kitchen in the southwest corner, living room glass as FOR drew it."""
+    p = base()
+    pool(p, *P8); kitchen_l(p); bar(p)
+    chaises8(p, (54.6, 58.6))
+    dim_h(p, CW, P8[0] - 7.25, 63.4); dim_h(p, P8[1] + 7.25, CE, 63.4)
+    dim_h(p, CW, P8[0], 52.4); dim_h(p, P8[1], CE, 52.4)
+    dim_v(p, 43.2, CF, CF + 4.0); dim_v(p, 46.0, CS, COP_S)
+    dim_v(p, 35.2, 49.6, 63.6, color=RED)                                        # living room glass, kept
+    p.save(os.path.join(OUT, 'pk_1.png')); return p
+
+BQ = (50.4, 58.0)                                                               # banquette along the living room wall
+
+def scheme_k2():
+    """8' pool, the same L, and a banquette table for 6 on 8'-5" of living room wall that was glass."""
+    p = base()
+    pool(p, *P8); kitchen_l(p); bar(p)
+    p.white(35.85, 49.62, 36.88, BQ[1])                                          # FOR's sliders, south 8'-5"
+    p.copy(36.02, 45.0, 36.86, 49.4, 36.02, 49.62); p.copy(36.02, 45.0, 36.86, 45.0 + BQ[1] - 54.02, 36.02, 54.02)
+    p.line([(35.91, BQ[1]), (CW, BQ[1])], 2, BLACK)
+    p.rect(CW + 0.02, BQ[0], CW + 1.5, BQ[1], 2, FURN, fill=WHITE)                # built-in bench, 1'-6" deep
+    tx0, tx1, ty0, ty1 = CW + 1.62, CW + 4.62, BQ[0] + 0.3, BQ[0] + 7.3            # table 3'-0" x 7'-0"
+    p.rect(tx0, ty0, tx1, ty1, 2, FURN, fill=WHITE)
+    for yc in (ty0 + 1.17, ty0 + 3.5, ty0 + 5.83):
+        p.rrect(tx1 + 0.1, yc - 0.75, tx1 + 1.6, yc + 0.75, 0.25, 1, FURN, fill=WHITE)
+    p.label(CW + 0.75, (BQ[0] + BQ[1]) / 2, 'BENCH', 13, rotate=90)
+    chaises8(p, (59.0, 63.0))
+    dim_h(p, tx1 + 1.6, P8[0], 54.0); dim_h(p, P8[1], CE, 54.0)
+    dim_h(p, CW, P8[0] - 7.25, 62.25); dim_h(p, P8[1] + 7.25, CE, 62.25)
+    dim_v(p, 43.2, CF, CF + 4.0); dim_v(p, 46.0, CS, COP_S)
+    dim_v(p, 35.2, BQ[1], 63.6, color=RED)                                        # living room glass left
+    p.save(os.path.join(OUT, 'pk_2.png')); return p
+
 if __name__ == '__main__':
-    for_test(); scheme_1(); scheme_2(); scheme_3(); print('saved', OUT)
+    for_test(); scheme_1(); scheme_2(); scheme_3(); scheme_k1(); scheme_k2(); print('saved', OUT)
