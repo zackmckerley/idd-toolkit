@@ -53,10 +53,10 @@ def keyplan():
     box(im,27.25,36.0,30.75,44.0)                                                   # table outline over the chair symbols
     # scullery south run: drawers, 30" sink in a 33" base on x 39.24, dishwasher east of it, 3" filler
     white(im,36.36,18.68,42.80,20.64)
-    sink_sym(im,39.24-1.25,19.00,39.24+1.25,20.40,(39.24,18.85))                  # 30" x 17" bowl, faucet at the window side
-    for x0,y0,x1,y1 in ((40.66,18.68,40.66,20.64),(42.58,18.68,42.58,20.64),(40.66,20.64,42.58,20.64)): line(im,x0,y0,x1,y1,dash=True)
+    sink_sym(im,37.74-1.17,19.00,37.74+1.17,20.40,(37.74,18.85))                  # 28" x 17" bowl, CL 7'-2-1/2" from the east wall
+    for x0,y0,x1,y1 in ((39.16,18.68,39.16,20.64),(41.08,18.68,41.08,20.64),(39.16,20.64,41.08,20.64),(42.58,18.68,42.58,20.64)): line(im,x0,y0,x1,y1,dash=True)
     line(im,36.30,20.70,42.86,20.70,2)                                               # counter edge, redrawn
-    hlabel(im,41.62,19.66,'DW',18)
+    hlabel(im,40.12,19.66,'DW',18); hlabel(im,41.83,19.66,'T',18)
     # pantry: three bays and a filler to x 42.86, the east run's counter runs into the corner
     white(im,36.60,28.75,42.80,29.85); white(im,42.92,28.10,44.90,30.24); line(im,42.86,28.30,42.86,30.30,2)
     line(im,43.92,28.10,43.92,30.24,dash=True)                                       # lift-up upper in the corner
