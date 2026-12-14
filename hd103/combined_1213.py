@@ -41,7 +41,7 @@ def pocket_h(q, x0, x1, y, px0, px1):
 def pocket_v(q, y0, y1, x, py0, py1):
     q.line([(x, y0), (x, y1)], 4, BLACK); q.line([(x, py0), (x, py1)], 1, FURN, dash=(8, 6))
 
-OP = (69.05, 71.38)                     # dressing hall: 2'-4" pocket door in the west corner, pocket east to the Bath 3 wall (2'-3" of pocket)
+OP = (71.05, 73.38)                     # dressing hall: 2'-4" pocket door, pocket west; needs about 5" more wall than FOR's hall leaves (owner: shift the rooms to the west to suit)
 BD = (34.00, 36.33)                     # Bath 3: 2'-4" pocket door, pocket north (2'-4" of wall to the corridor wall)
 new = [
     (W4[0], S_IN, W4[1], DEN_D[0]), (W4[0], DEN_D[1], W4[1], ROW[1]),
@@ -58,12 +58,13 @@ q.door(hinge=(W4[0], DEN_D[1]), width=DOOR, along='S', swing='W', w=1)
 q.door(hinge=(WL[1], BR_D[0]), width=DOOR, along='N', swing='E', w=1)
 q.door(hinge=(LAU_D[0], LN[0]), width=DOOR, along='E', swing='S', w=1)
 ym = (ROW[0] + ROW[1]) / 2; xm = (BW[0] + BW[1]) / 2
-pocket_h(q, OP[0], OP[1], ym, OP[1], BW[0] - 0.04)
+pocket_h(q, OP[0], OP[1], ym, OP[0] - 2.41, OP[0])
 pocket_v(q, BD[0], BD[1], xm, BD[1], BD[1] + 2.3)
-# dressing hall: double-hung rods across the north wall, 3'-0" aisle from the door to the Bath 3 pocket door
-q.rect(WL[1] + 0.03, COR[0] - 2.0, BW[0] - 0.03, COR[0] - 0.03, 1, THIN)
-q.line([(WL[1] + 0.25, COR[0] - 1.0), (BW[0] - 0.25, COR[0] - 1.0)], 1, THIN, dash=(10, 7))
-q.label(71.35, 35.3, 'DRESSING')
+# dressing hall: double-hung rod on the west wall, shelves on the north wall
+q.rect(WL[1] + 0.03, ROW[1] + 0.03, WL[1] + 2.0, COR[0] - 0.03, 1, THIN)
+q.line([(WL[1] + 1.0, ROW[1] + 0.25), (WL[1] + 1.0, COR[0] - 0.25)], 1, THIN, dash=(10, 7))
+q.rect(WL[1] + 2.0, COR[0] - 1.0, BW[0] - 0.03, COR[0] - 0.03, 1, THIN)
+q.label(72.35, 36.25, 'DRESSING')
 # laundry: washer and dryer side by side under a counter on the east wall, sink counter on the south wall
 q.rect(W4[1] + 0.03, S_IN + 0.02, LE[0] - 0.03, S_IN + 2.0, 2, BLACK, fill=WHITE)
 q.copy(73.85, 37.15, 75.32, 38.65, 66.72 - 0.735, S_IN + 0.2, flip='v')
@@ -82,7 +83,7 @@ def bed(q, xc, ytop, w=5.0, L=6.67, ns=1.5):
     for dx in (-1.25, 1.25):
         q.rrect(xc + dx - 1.0, ytop - 1.75, xc + dx + 1.0, ytop - 0.55, 0.3, 1, FURN, fill=WHITE)
     q.line([(xc - w / 2, ytop - 2.4), (xc + w / 2, ytop - 2.4)], 1, FURN)
-BX = (LE[1] + E_IN) / 2                                                            # bed on the room's centre line; west nightstand against the pocket wall
+BX = OP[1] + 0.07 + 1.65 + 2.5                                                     # west nightstand clear of the dressing door: bed 0'-5" east of the room's centre
 bed(q, BX, ROW[0])
 q.label(77.15, 24.6, 'BEDROOM #3'); q.label(66.15, 35.2, 'HALL', rotate=90)
 # Bedroom 4: the reach-in becomes a walk-in, 6'-0" x 4'-8", entered from the bedroom by a 2'-0" pocket door

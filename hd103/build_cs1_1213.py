@@ -36,8 +36,8 @@ e2 = sh.items(X2, py + H2 + 28, [
 ], CWH, 9.2)
 e1 = sh.items(X2 + CWH + 24, py + H2 + 28, [
     '#Second floor',
-    '5. Bedroom 3 (layout C on SF-3): queen bed centred on the Bath 3 wall, facing straight out the south windows, 18" nightstands, about 4\'-0" from the foot of the bed to the window wall. East window kept. No TV wall: the view is the focus. Room 10\'-7" x 10\'-11" plus the 3\'-8" entry strip.',
-    '6. Dressing hall: 2\'-4" pocket door moved to the west corner, sliding east into the wall behind the bed. Rods double-hung across the north wall (about 9\'-0" of hanging), 3\'-0" aisle to the Bath 3 door.',
+    '5. Bedroom 3 (layout C on SF-3): queen bed on the Bath 3 wall (about 5" east of centre, clear of the dressing door), facing straight out the south windows, 18" nightstands, about 4\'-0" from the foot of the bed to the window wall. East window kept. No TV wall: the view is the focus. Room 10\'-7" x 10\'-11" plus the 3\'-8" entry strip.',
+    '6. Dressing hall: 2\'-4" pocket door sliding west. The pocket needs about 5" more wall than there is: shift the hall and the rooms west of it to suit. Rod double-hung on the west wall, shelves on the north wall.',
     '7. Bath 3: 2\'-4" pocket door from the dressing hall.',
     '8. Laundry 6\'-3" x 6\'-10": washer and dryer side by side under a 4\'-9" counter on the east wall, sink counter on the south wall, 3\'-6" clear in front of the machines.',
     '9. Bedroom 4: the reach-in becomes a walk-in, 6\'-0" x 4\'-8", with a 2\'-6" door swinging in clear of the rods and about 8\'-6" of rod (was 6\'-0"). The bedroom goes from 10\'-5" x 14\'-2" to 10\'-5" x 11\'-8"; bed and TV dresser move 1\'-0" south onto the new centre line.',
@@ -45,7 +45,7 @@ e1 = sh.items(X2 + CWH + 24, py + H2 + 28, [
 e3 = sh.items(X, py + H1 + 28, [
     '#For FOR to confirm',
     'South elevation: the laundry wall meets the ribbon window mid-pane; split the window at that wall (laundry and Bedroom 3 each get their own).',
-    'Bedroom 3 pockets: both walls framed for pockets with no pipes or wiring; the dressing pocket is about 1" tight for a 2\'-4" kit (shift the Bath 3 wall 1" east if needed: the toilet stays more than 15" from the vanity); rod ends on a side panel, not the pocket wall; sound insulation behind the headboard.',
+    'Bedroom 3: shift the hall wall about 5" west (hall stays about 3\'-0") so the 2\'-4" dressing pocket fits; both pocket walls free of pipes and wiring; sound insulation behind the headboard.',
     'Garage: fire separation and 20-minute self-closing door, the step at the house door, water heater air and drains, the 18\' header.',
     'Summer kitchen drain, outlets and grill clearance under the floor above. Pool setback from the north line and pool safety at the doors.',
 ], W1, 9.2)
