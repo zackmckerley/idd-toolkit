@@ -12,6 +12,16 @@ os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, '/home/claude/flrwork'); sys.path.insert(0, '/home/claude/flrwork/hd103')
 from idd_revise import BLACK, THIN, FURN, WHITE
 
+def tinted(pl, path, tint=(255, 236, 170), alpha=0.55):
+    """The plan with the changed areas tinted, no numbers."""
+    from PIL import Image, ImageDraw, ImageChops
+    im = pl.im.copy(); mask = Image.new('L', im.size, 0); md = ImageDraw.Draw(mask)
+    for c in pl.changes:
+        if abs(c['rect'][2] - c['rect'][0]) > 0.01: md.rectangle(pl.box(*c['rect']), fill=255)
+    t = ImageChops.multiply(im, Image.new('RGB', im.size, tint))
+    Image.composite(Image.blend(im, t, min(alpha * 1.6, 1.0)), im, mask).save(path)
+
+
 # ---------------------------------------------------------------- first floor
 sys.argv = [sys.argv[0], F1, OUT]
 import pool_1213 as PC
@@ -23,9 +33,12 @@ PC.dim_h(p, PC.CW, PC.P8[0] - 7.25, 63.4); PC.dim_h(p, PC.P8[1] + 7.25, PC.CE, 6
 PC.dim_v(p, 43.2, PC.CF, PC.CF + 4.0); PC.dim_v(p, 46.0, PC.CS, PC.COP_S)
 p.change(1, (57.2, 15.9, 83.4, 39.4), 'Garage', at=(70.0, 38.0))
 p.change(2, (PC.CW, PC.CS, 44.75, 49.35), 'Summer kitchen', at=(41.0, 50.6))
-p.change(3, (PC.P8[0] - 1.2, 64.4, PC.P8[0] - 1.2, 64.4), 'Pool', at=(PC.P8[0] - 1.2, 64.4))       # bubble only: a tint turns the water green
+for r in ((PC.P8[0], PC.COP_S, PC.P8[0] + 0.5, PC.SB), (PC.P8[1] - 0.5, PC.COP_S, PC.P8[1], PC.SB),
+          (PC.P8[0], PC.COP_S, PC.P8[1], PC.COP_S + 0.5), (PC.P8[0], PC.SB - 0.55, PC.P8[1], PC.SB)):
+    p.change(3, r, 'Pool coping')                                                  # tint the coping ring only: a tint turns the water green
+p.change(3, (PC.CW + 3.0, 54.4, PC.P8[0], 61.4), 'Chaises'); p.change(3, (PC.P8[1], 54.4, PC.CE - 3.0, 61.4), 'Chaises')
 p.change(4, (58.24, PC.CS, PC.CE, PC.CF), 'Counter removed', at=(62.4, 47.6))
-p.save(os.path.join(OUT, 'cs_f1.png')); p.save_marked(os.path.join(OUT, 'cs_f1_m.png'), bubble_px=26)
+p.save(os.path.join(OUT, 'cs_f1.png')); tinted(p, os.path.join(OUT, 'cs_f1_m.png'))
 
 # ---------------------------------------------------------------- second floor
 sys.argv = [sys.argv[0], F2, OUT]
@@ -86,21 +99,20 @@ def bed(q, xc, ytop, w=5.0, L=6.67, ns=1.5):
 BX = OP[1] + 0.07 + 1.65 + 2.5                                                     # west nightstand clear of the dressing door: bed 0'-5" east of the room's centre
 bed(q, BX, ROW[0])
 q.label(77.15, 24.6, 'BEDROOM #3'); q.label(66.15, 35.2, 'HALL', rotate=90)
-# Bedroom 4: the reach-in becomes a walk-in, 6'-0" x 4'-8", entered from the bedroom by a 2'-0" pocket door
-B4W, B4E = 45.25, 51.31                                                             # bedroom west wall face, FOR's closet east wall (west face)
-q.white(B4W + 0.05, 35.85, B4E - 0.02, 37.18)                                      # FOR's bifolds and closet front
-q.walls([(B4W, 34.42, 51.64, 34.77), (B4E, 34.77, 51.64, 37.1)],
-        [(B4E, 37.1, 51.64, 39.8), (44.9, 20.0, B4W, 40.0)], w=3, color=GREY)
-WD = (48.60, 51.10)                                                                # 2'-6" door, swings into the walk-in clear of the rods
-q.white(WD[0], 34.40, WD[1], 34.79)
-q.line([(WD[0], 34.42), (WD[0], 34.77)], 2, GREY); q.line([(WD[1], 34.42), (WD[1], 34.77)], 2, GREY)
-q.door(hinge=(WD[1], 34.77), width=WD[1] - WD[0], along='W', swing='N', w=1)
-# Bedroom 4 furniture: FOR's bed and TV dresser moved 1'-0" south, onto the centre of the room as it now is (y 22.73 to 34.42)
-DY = (22.73 + 34.42) / 2 - 29.60
+# Bedroom 4: the reach-in becomes a walk-in, 6'-0" x 5'-8"; its south face lines up with Bath 4's south wall (y 33.40), owner 12.13.26
+B4W, B4E, B4S = 45.25, 51.31, (33.40, 33.77)                                        # bedroom west wall face, FOR's closet east wall, new south wall
+DY = (22.73 + B4S[0]) / 2 - 29.60                                                   # FOR's bed and TV dresser onto the room's new centre line
 q.white(45.32, 25.20, 51.95, 34.05); q.copy(45.32, 25.20, 51.95, 34.05, 45.32, 25.20 + DY)
 q.white(54.25, 26.85, 55.55, 32.35); q.copy(54.25, 26.85, 55.55, 32.35, 54.25, 26.85 + DY)
-q.rect(B4W + 0.05, 34.82, B4W + 2.0, 37.35, 1, THIN)                                # hanging, west wall
-q.line([(B4W + 1.0, 35.05), (B4W + 1.0, 37.2)], 1, THIN, dash=(10, 7))
+q.white(B4W + 0.05, 35.85, B4E - 0.02, 37.18)                                      # FOR's bifolds and closet front
+q.walls([(B4W, B4S[0], 51.64, B4S[1]), (B4E, B4S[1], 51.64, 37.1)],
+        [(B4E, 37.1, 51.64, 39.8), (44.9, 20.0, B4W, 40.0)], w=3, color=GREY)
+WD = (48.60, 51.10)                                                                # 2'-6" door, swings into the walk-in clear of the rods
+q.white(WD[0], B4S[0] - 0.02, WD[1], B4S[1] + 0.02)
+q.line([(WD[0], B4S[0]), (WD[0], B4S[1])], 2, GREY); q.line([(WD[1], B4S[0]), (WD[1], B4S[1])], 2, GREY)
+q.door(hinge=(WD[1], B4S[1]), width=WD[1] - WD[0], along='W', swing='N', w=1)
+q.rect(B4W + 0.05, B4S[1] + 0.05, B4W + 2.0, 37.35, 1, THIN)                        # hanging, west wall
+q.line([(B4W + 1.0, B4S[1] + 0.3), (B4W + 1.0, 37.2)], 1, THIN, dash=(10, 7))
 q.line([(B4W + 0.25, 38.4), (B4E - 0.25, 38.4)], 1, THIN, dash=(10, 7))              # FOR's rod, north wall
 q.line([(B4W + 0.05, 37.4), (B4E - 0.05, 37.4)], 1, THIN)
 q.white(46.6, 37.6, 50.2, 39.25); q.label(48.3, 38.4 + 0.0, 'WALK-IN', 16, bg=True)
@@ -108,6 +120,6 @@ q.change(5, (WL[1], S_IN, E_IN, ROW[0]), 'Bedroom 3', at=(81.2, 27.6))
 q.change(6, (OP[0] - 0.1, ROW[0] - 0.4, OP[1] + 0.1, ROW[1] + 0.4), 'Opening', at=(70.2, 32.0))
 q.change(7, (BW[0] - 0.4, BD[0], BW[1] + 0.4, BD[1]), 'Pocket', at=(74.9, 35.0))
 q.change(8, (W4[1], S_IN, LE[0], LN[0]), 'Laundry', at=(66.4, 28.6))
-q.change(9, (B4W, 34.42, 51.64, 39.4), 'Walk-in', at=(46.3, 35.6))
-q.save(os.path.join(OUT, 'cs_f2.png')); q.save_marked(os.path.join(OUT, 'cs_f2_m.png'), bubble_px=26)
+q.change(9, (B4W, B4S[0], 51.64, 39.4), 'Walk-in', at=(46.3, 35.6))
+q.save(os.path.join(OUT, 'cs_f2.png')); tinted(q, os.path.join(OUT, 'cs_f2_m.png'))
 print('saved', OUT)
