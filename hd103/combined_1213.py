@@ -7,7 +7,7 @@ headboard on the Bath 3 wall facing the south windows (owner 12.13.26: keep the 
 hall, laundry side by side under a counter;
 Bedroom 4's reach-in becomes a walk-in."""
 import sys, os
-F1, F2, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+FOR3, F2, OUT = sys.argv[1], sys.argv[2], sys.argv[3]          # FOR's page 3 and page 4 at 400 dpi
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, '/home/claude/flrwork'); sys.path.insert(0, '/home/claude/flrwork/hd103')
 from idd_revise import BLACK, THIN, FURN, WHITE
@@ -23,14 +23,16 @@ def tinted(pl, path, tint=(255, 236, 170), alpha=0.55):
 
 
 # ---------------------------------------------------------------- first floor
+sys.argv = [sys.argv[0], FOR3, OUT]
+import garage_1213 as G
+G.NODIMS = True; G.option_a('gm_A3_nd.png', millwork=True)                         # scenario 3 with no dimensions or sizes
+F1 = os.path.join(OUT, 'gm_A3_nd.png')
 sys.argv = [sys.argv[0], F1, OUT]
 import pool_1213 as PC
 p = PC.base()
-PC.pool(p, *PC.P8); PC.kitchen_l(p)
+PC.pool(p, *PC.P8, label=False); p.label((PC.P8[0] + PC.P8[1]) / 2, (PC.COP_S + PC.SB) / 2, 'POOL', 19, bold=True); PC.kitchen_l(p)
 p.white(58.24, PC.CS + 0.06, PC.CE - 0.06, PC.CF + 0.08)                         # FOR's guest side counter removed
 PC.chaises8(p, (54.6, 58.6))
-PC.dim_h(p, PC.CW, PC.P8[0] - 7.25, 63.4); PC.dim_h(p, PC.P8[1] + 7.25, PC.CE, 63.4)
-PC.dim_v(p, 43.2, PC.CF, PC.CF + 4.0); PC.dim_v(p, 46.0, PC.CS, PC.COP_S)
 p.change(1, (57.2, 15.9, 83.4, 39.4), 'Garage', at=(70.0, 38.0))
 p.change(2, (PC.CW, PC.CS, 44.75, 49.35), 'Summer kitchen', at=(41.0, 50.6))
 for r in ((PC.P8[0], PC.COP_S, PC.P8[0] + 0.5, PC.SB), (PC.P8[1] - 0.5, PC.COP_S, PC.P8[1], PC.SB),

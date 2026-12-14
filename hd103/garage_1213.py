@@ -28,6 +28,7 @@ DOOR16 = (64.81, 80.82)    # FOR's 16'-0" overhead door, jambs as scanned
 CLR = 0.5                  # test cars parked 6" off a jamb, mirrors folded
 GY = 33.0                  # height of the gap strings, clear of the mirrors
 SUV = (6.67, 17.0)
+NODIMS = False             # owner 12.13.26: the sheet to FOR carries no dimensions; FOR uses its own
 
 def suv(p, x0, y0, color=(110, 110, 110), dash=None, label=True):
     w, l = SUV; x1, y1 = x0 + w, y0 + l
@@ -39,7 +40,7 @@ def suv(p, x0, y0, color=(110, 110, 110), dash=None, label=True):
         p.line([(x0 + 0.5, y0 + 12.6), (x1 - 0.5, y0 + 12.6)], 1, color)
         for xm in (x0 - 0.35, x1):                                                   # mirrors
             p.rect(xm, y0 + 11.9, xm + 0.35, y0 + 12.3, 1, color)
-    if label:
+    if label and not NODIMS:
         p.label((x0 + x1) / 2, y0 + 8.4, 'SUV\n6\'-8" x 17\'-0"', 18, color=color)
 
 def clear_cars(p, door, doors=None):
@@ -64,6 +65,7 @@ def widen_door(p, door):
         p.line([(x, 16.6), (x, SW[1])], 2, BLACK)
 
 def gap(p, x0, x1, y, txt, color=RED):
+    if NODIMS: return
     p.line([(x0, y), (x1, y)], 2, color)
     for x in (x0, x1): p.line([(x, y - 0.3), (x, y + 0.3)], 2, color)
     p.label((x0 + x1) / 2, y + 0.6, txt, 18, color=color, bg=True)
@@ -183,8 +185,8 @@ def option_a(fn='gm_A.png', two_doors=False, millwork=False):
     if two_doors:
         for d in (D1, D2): p.label((d[0] + d[1]) / 2, 17.25, '9\'-0" DOOR', 18, color=GREY, bg=True)
     else:
-        p.label((DA[0] + DA[1]) / 2, 17.25, '18\'-0" DOOR', 18, color=GREY, bg=True)
-    p.label(72.6, 36.55, '24\'-4" x 20\'-0" CLEAR', 18)
+        if not NODIMS: p.label((DA[0] + DA[1]) / 2, 17.25, '18\'-0" DOOR', 18, color=GREY, bg=True)
+    if not NODIMS: p.label(72.6, 36.55, '24\'-4" x 20\'-0" CLEAR', 18)
     p.save(os.path.join(OUT, fn)); return p
 
 if __name__ == '__main__':

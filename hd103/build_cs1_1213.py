@@ -14,7 +14,7 @@ LINE = (0.6, 0.6, 0.6)
 sh = S(doc); sh.frame2(['FIRST AND SECOND FLOOR', 'CHANGES FOR DESIGN DEVELOPMENT'], 'CS-1', 'NOT TO SCALE')
 sh.text(X, TOP, 'OWNER\'S CHANGES TO THE 12.11.26 CONCEPT SET, TO BE CARRIED INTO DESIGN DEVELOPMENT', 15, INK, serif=True, raw=True)
 py = TOP + 34; GAP = 34
-R1 = (33.0, 14.0, 86.0, 71.0); R2 = (43.0, 20.6, 85.0, 41.0)
+R1 = (35.4, 14.0, 84.6, 69.65); R2 = (43.0, 20.6, 85.0, 41.0)
 KK = (RIGHT - X - GAP) / ((R1[2] - R1[0]) + (R2[2] - R2[0]))                        # one scale for both floors
 H1 = KK * (R1[3] - R1[1]); assert py + H1 < FR.y1 - 12, (py + H1, FR.y1)
 P = 36.98; Y0 = 3474
