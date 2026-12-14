@@ -99,7 +99,7 @@
   "hex": "#D9CDB8",
   "rough": 0.55,
   "kind": "stone",
-  "texture": "acg/Travertine009",
+  "texture": "acg/Travertine009R",
   "tint": [
    0.94,
    1.01,
@@ -107,7 +107,7 @@
   ],
   "size_in": 48.0,
   "status": "PLACEHOLDER",
-  "source": "travertine-look wall tile; product to pick; texture ambientCG Travertine009 (vein-cut, no joints) tinted to the hex (12.14.26)"
+  "source": "travertine-look wall tile; product to pick; texture ambientCG Travertine009 (vein-cut, no joints) tinted to the hex (12.14.26); map turned 90 deg so the vein-cut lines run vertical on the vertical stack"
  },
  "GROUT-TL": {
   "name": "GROUT, COLOR-MATCHED TO TL-01",

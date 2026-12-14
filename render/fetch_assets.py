@@ -53,3 +53,20 @@ for aid in ('Marble023',):
             for n in zf.namelist():
                 if n.endswith(('_Color.jpg', '_NormalGL.jpg', '_Roughness.jpg')): zf.extract(n, dest)
     print(aid, 'got')
+# derived maps: an ambientCG set turned 90 degrees (folder <id>R), for vein-cut tile laid as a vertical stack (HD101 WT-01).
+# Content turned counterclockwise; the tangent normal turns with it: (x, y) -> (-y, x).
+def turned(aid):
+    src = os.path.join(HERE, 'acg', aid); dst = os.path.join(HERE, 'acg', aid + 'R')
+    if not os.path.exists(os.path.join(src, aid + '_2K-JPG_Color.jpg')): print(aid + 'R', 'source missing'); return
+    os.makedirs(dst, exist_ok=True)
+    from PIL import Image
+    import numpy as np
+    for k in ('Color', 'Roughness', 'Displacement'):
+        f = os.path.join(src, '%s_2K-JPG_%s.jpg' % (aid, k))
+        if os.path.exists(f): Image.open(f).transpose(Image.Transpose.ROTATE_90).save(os.path.join(dst, '%sR_2K-JPG_%s.jpg' % (aid, k)), quality=95)
+    n = np.rot90(np.asarray(Image.open(os.path.join(src, aid + '_2K-JPG_NormalGL.jpg')).convert('RGB')).astype(np.int16), 1)
+    Image.fromarray(np.dstack([255 - n[..., 1], n[..., 0], n[..., 2]]).astype(np.uint8)).save(os.path.join(dst, aid + 'R_2K-JPG_NormalGL.jpg'), quality=95)
+    print(aid + 'R', 'made')
+for aid in ('Travertine009',):
+    if aid not in ids: acg(aid)
+    turned(aid)
