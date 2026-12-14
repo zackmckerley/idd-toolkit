@@ -1967,3 +1967,8 @@ def rod_flush(X, Y, ceiling, D=22.0, H_=7.0, name='flush'):
 
 
 exec(open(os.path.join(HERE, 'house_stage.py')).read())   # the whole property (owner 11.11.26)
+
+
+# a project's own stage functions (HD101: render/projects/hd101/stages.py), exec'd here so they see everything above and register in STAGES
+for _ps in [p for p in os.environ.get('PR_STAGES', '').split(',') if p]:
+    exec(open(_ps).read())

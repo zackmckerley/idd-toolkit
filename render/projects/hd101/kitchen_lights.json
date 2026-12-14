@@ -1,0 +1,184 @@
+[
+{
+"type": "recess",
+"X": 48.88,
+"Y": 127.53,
+"tag": "R1",
+"note": "A-1.0.1 kitchen grid (4 in. recessed)"
+},
+{
+"type": "recess",
+"X": 48.88,
+"Y": 89.33,
+"tag": "R1",
+"note": "A-1.0.1 kitchen grid (4 in. recessed)"
+},
+{
+"type": "recess",
+"X": 48.88,
+"Y": 51.2,
+"tag": "R1",
+"note": "A-1.0.1 kitchen grid (4 in. recessed)"
+},
+{
+"type": "recess",
+"X": 48.88,
+"Y": 13.2,
+"tag": "R1",
+"note": "A-1.0.1 kitchen grid (4 in. recessed)"
+},
+{
+"type": "recess",
+"X": 147.55,
+"Y": 127.53,
+"tag": "R1",
+"note": "A-1.0.1 kitchen grid (4 in. recessed)"
+},
+{
+"type": "recess",
+"X": 147.55,
+"Y": 89.33,
+"tag": "R1",
+"note": "A-1.0.1 kitchen grid (4 in. recessed)"
+},
+{
+"type": "recess",
+"X": 147.55,
+"Y": 51.2,
+"tag": "R1",
+"note": "A-1.0.1 kitchen grid (4 in. recessed)"
+},
+{
+"type": "recess",
+"X": 147.55,
+"Y": 13.2,
+"tag": "R1",
+"note": "A-1.0.1 kitchen grid (4 in. recessed)"
+},
+{
+"type": "recess",
+"X": 41.88,
+"Y": 295.53,
+"tag": "R1",
+"note": "A-1.0.1 family room"
+},
+{
+"type": "recess",
+"X": 41.88,
+"Y": 241.6,
+"tag": "R1",
+"note": "A-1.0.1 family room"
+},
+{
+"type": "recess",
+"X": 41.88,
+"Y": 187.53,
+"tag": "R1",
+"note": "A-1.0.1 family room"
+},
+{
+"type": "recess",
+"X": 89.55,
+"Y": 295.53,
+"tag": "R1",
+"note": "A-1.0.1 family room"
+},
+{
+"type": "recess",
+"X": 89.55,
+"Y": 241.6,
+"tag": "R1",
+"note": "A-1.0.1 family room"
+},
+{
+"type": "recess",
+"X": 89.55,
+"Y": 187.53,
+"tag": "R1",
+"note": "A-1.0.1 family room"
+},
+{
+"type": "recess",
+"X": 137.21,
+"Y": 295.53,
+"tag": "R1",
+"note": "A-1.0.1 family room"
+},
+{
+"type": "recess",
+"X": 137.21,
+"Y": 241.6,
+"tag": "R1",
+"note": "A-1.0.1 family room"
+},
+{
+"type": "recess",
+"X": 137.21,
+"Y": 187.53,
+"tag": "R1",
+"note": "A-1.0.1 family room"
+},
+{
+"type": "recess",
+"X": 48.88,
+"Y": -27.8,
+"tag": "R1",
+"note": "A-1.0.1 dining room"
+},
+{
+"type": "recess",
+"X": 48.88,
+"Y": -101.8,
+"tag": "R1",
+"note": "A-1.0.1 dining room"
+},
+{
+"type": "recess",
+"X": 98.21,
+"Y": -27.8,
+"tag": "R1",
+"note": "A-1.0.1 dining room"
+},
+{
+"type": "recess",
+"X": 98.21,
+"Y": -101.8,
+"tag": "R1",
+"note": "A-1.0.1 dining room"
+},
+{
+"type": "recess",
+"X": 147.55,
+"Y": -27.8,
+"tag": "R1",
+"note": "A-1.0.1 dining room"
+},
+{
+"type": "recess",
+"X": 147.55,
+"Y": -101.8,
+"tag": "R1",
+"note": "A-1.0.1 dining room"
+},
+{
+"type": "pendant_hd",
+"X": 98.21,
+"Y": 127.67,
+"tag": "P1",
+"note": "A-1.0.1 island pendants (J-boxes)"
+},
+{
+"type": "pendant_hd",
+"X": 98.21,
+"Y": 70.33,
+"tag": "P1",
+"note": "A-1.0.1 island pendants (J-boxes)"
+},
+{
+"type": "pendant_hd",
+"X": 98.21,
+"Y": 13.2,
+"tag": "P1",
+"note": "A-1.0.1 island pendants (J-boxes)"
+}
+]

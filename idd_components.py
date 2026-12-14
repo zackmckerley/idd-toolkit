@@ -31,6 +31,8 @@ def shadow(v, x0, x1, y):
 def base(v, x0, x1, h=None, cap=0.75):
     """Base from the TRIM block (8-1/2 at 10 ft): board, cap, shoe line."""
     h = TRIM['base'] if h is None else h
+    if cap == 0:                                  # flat square base (HD101): one board, no cap, no shoe
+        _rect(v, x0, 0, x1, h, MED); return
     _rect(v, x0, 0, x1, h, OUTLINE); _line(v, (x0, h - cap), (x1, h - cap), FINE, MID); _line(v, (x0, h - cap * 2.2), (x1, h - cap * 2.2), FINE, LIGHT)
     _line(v, (x0, 0.75), (x1, 0.75), FINE, LIGHT)   # shoe
 def crown(v, x0, x1, H, drop=None):
@@ -637,9 +639,9 @@ def faucet_single(v, cx, y, h=8.0):
     _line(v, (cx - 0.7, y + h - 1.5), (cx + 0.7, y + h - 1.5), FINE, MID)
     _line(v, (cx, y + h), (cx + 3.0, y + h + 0.8), MED)
 
-def tub_filler_floor(v, cx, h=38.0, reach=8.0, toward=1):
+def tub_filler_floor(v, cx, h=38.0, reach=8.0, toward=1, owner=True):
     """Floor-mount freestanding tub filler seen from the side: a riser from a floor escutcheon, the spout arching over the rim toward the
-    tub (toward=+1 right, -1 left), a hand shower cradled on the riser."""
+    tub (toward=+1 right, -1 left), a hand shower cradled on the riser. owner=False in every view but the one the renderer builds it from."""
     d = toward
     _rect(v, cx - 2.0, 0, cx + 2.0, 0.5, MED); _rect(v, cx - 0.7, 0.5, cx + 0.7, h, MED, fill=(1, 1, 1))
     _arc(v, cx + d * reach / 2, h, reach / 2, 0 if d > 0 else 180, 180 if d > 0 else 0, MED)
@@ -650,3 +652,24 @@ def tub_filler_floor(v, cx, h=38.0, reach=8.0, toward=1):
 def linear_drain(v, x, w):
     """Tile-in linear drain seen face-on at the foot of a shower wall: the grate's edge on the floor line."""
     _rect(v, x, 0, x + w, 0.6, MED, fill=(0.2, 0.2, 0.2))
+
+
+def render_opening(v, x, w, y0, y1, beyond=False):
+    """Draws nothing: tells the render capture the wall is open here (a shower front, an open side) so the renderer cuts the wall.
+    beyond=False: the stage models what is behind it (the shower, the W.C.); True: the renderer puts its plain stand-in there."""
+    return None
+
+
+def freestanding_tub_end(v, x, w=30.0, h=22.0):
+    """A freestanding tub seen end-on in a side elevation (drawn only: the elevation that sees its long side owns it for the render)."""
+    freestanding_tub.__wrapped__(v, x, w=w, h=h, filler=None) if hasattr(freestanding_tub, '__wrapped__') else _tub_outline(v, x, w, h)
+
+def _tub_outline(v, x, w, h):
+    body = [(x, h), (x + 0.4, h - 6), (x + 1.4, h - 12), (x + 3.2, 5), (x + 5.5, 1.8), (x + 9, 0.8), (x + w - 9, 0.8), (x + w - 5.5, 1.8), (x + w - 3.2, 5), (x + w - 1.4, h - 12), (x + w - 0.4, h - 6), (x + w, h)]
+    _poly(v, body, OUTLINE, close=False)
+    _line(v, (x - 0.6, h), (x + w + 0.6, h), OUTLINE); _line(v, (x + 0.6, h - 1.5), (x + w - 0.6, h - 1.5), FINE, MID)
+
+def vanity_end_floating(v, x, depth, y0, y1, top, counter=1.25, overhang=0.5):
+    """A floating vanity seen end-on (drawn only: the elevation that sees its front owns it for the render)."""
+    _rect(v, x, y0, x + depth, y1, OUTLINE, fill=(1, 1, 1)); _rect(v, x, top - counter, x + depth + overhang, top, OUTLINE, fill=(1, 1, 1))
+    _line(v, (x + 1, y0 - 0.6), (x + depth - 1, y0 - 0.6), FINE, LIGHT, '[1.5 1.5] 0')

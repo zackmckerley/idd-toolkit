@@ -20,6 +20,7 @@ SLABS = {   # base (ground), cloud (soft movement), core (vein core), halo (vein
     'CAL-MONET':   dict(base='#F3EEE6', cloud='#E3DBD0', core='#4E3F4C', halo='#9C8C98', accent='#A88752', seed=11, drama=0.9),
     'CAL-VIOLA':   dict(base='#F2EDE8', cloud='#DCCFCB', core='#4A2232', halo='#8E5A6C', accent='#6E4A55', seed=23, drama=1.0),
     'ST-03-INSPO': dict(base='#EFE6D8', cloud='#DCCDB8', core='#6B5543', halo='#A99078', accent='#B08E62', seed=37, drama=0.75),
+    'QZ-01':       dict(base='#F5F4F1', cloud='#E9E7E3', core='#6F6E70', halo='#B9B7B3', accent='#B3A488', seed=41, drama=0.6),   # HD101 Calacatta-look quartz (placeholder until the slab is picked)
 }
 
 

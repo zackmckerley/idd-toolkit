@@ -156,6 +156,22 @@ def b_counter(a, ctx):
 
 
 def b_splash_slab(a, ctx):
+    if R('splash', None):
+        # a stone splash (HD101: QZ-01 to the uppers): one 3/4 in. slab, cut round the windows set in it, with the receptacles on its face
+        st = material(R('splash', 'STONE-TOP'))
+        holes = [(c['args']['x'], c['args']['x'] + c['args']['w'], c['args']['sill'], c['args']['head']) for c in V.get('calls', [])
+                 if c['comp'] == 'window' and c.get('depth', 0) == 0]
+        for r_ in subtract((a['x0'], a['x1'], a['y0'], a['y1']), holes): box(r_[0], r_[1], r_[2], r_[3], 0.0, 0.75, st, 'splash')
+        pm = material('PLATE-WHITE')
+        for c in V.get('calls', []):
+            if c['comp'] != 'outlet' or c.get('depth', 0) != 0: continue
+            cx, cy = c['args']['cx'], c['args'].get('cy') or 18.0
+            if not (a['x0'] <= cx <= a['x1'] and a['y0'] <= cy <= a['y1']): continue
+            hz = c['args'].get('horizontal'); pw, ph = (4.5, 2.75) if hz else (2.75, 4.5)
+            box(cx - pw / 2, cx + pw / 2, cy - ph / 2, cy + ph / 2, 0.75, 0.95, pm, 'plate')
+            for (xx, yy) in (((cx, cy + 1.1), (cx, cy - 1.1)) if not hz else ((cx - 1.1, cy), (cx + 1.1, cy))):
+                cyl(xx, yy, 1.02, 0.62, 0.14, 'd', pm, 'face')
+        return
     b_tile_grid({'x0': a['x0'], 'x1': a['x1'], 'y0': a['y0'], 'y1': a['y1'], 'module': (12, 4), 'grout': 0.0625}, ctx)
 
 
@@ -616,3 +632,104 @@ EXTRA_BUILDERS = {'arched_cased_opening': b_arched_cased_opening, 'undercounter_
                   # line-drawing only, or built whole elsewhere
                   'rev_cloud': None, 'hammered': None, 'glazing': None, 'miter_corner': None, 'sink_undermount_front': None,
                   'data_jack': None, 'jib_door': None, 'arched_opening': None}
+
+
+# ---------------------------------------------------------------- frameless slab kitchens and modern baths (HD101, 12.14.26)
+MATS.setdefault('GLASS-BLACK', {'hex': '#0E0E0F', 'rough': 0.06, 'kind': 'ceramic'})
+MATS.setdefault('METAL-BLACK', {'hex': '#1C1C1C', 'rough': 0.45, 'kind': 'metal', 'lin': [0.018, 0.018, 0.018]})
+
+def b_induction_cooktop(a, ctx):
+    """Black glass cooktop set in the counter: 1/4 in. proud, 21 in. deep, 1-1/2 in. from the splash."""
+    x, w, top = a['x'], a.get('w', 36.0), a.get('top', 36.0)
+    box(x, x + w, top, top + 0.25, 1.5, 22.5, material('GLASS-BLACK'), 'cooktop')
+    for (cx, cd, r) in ((x + w * 0.27, 8.0, 4.5), (x + w * 0.27, 17.0, 3.5), (x + w * 0.73, 8.0, 3.5), (x + w * 0.73, 17.0, 4.5)):
+        cyl(cx, top + 0.255, cd, r, 0.01, 'y', material('GLASS-DARK') if 'GLASS-DARK' in MATS else material('GAP'), 'zone')
+
+def b_wall_oven_combo(a, ctx):
+    """Combination wall oven in a 24 in. column: stainless doors 3/4 in. proud of the cabinet face, black glass windows, bar handles."""
+    x, w, y0, h, sp = a['x'], a.get('w', 30.0), a.get('y0', 28.0), a.get('h', 42.0), a.get('split', 0.45)
+    D = 24.0; y1 = y0 + h; ys = y1 - h * sp; ss = material('STAINLESS')
+    box(x, x + w, y0, y1, 0.0, D, material('GAP'), 'oven_cavity')
+    for (q0, q1) in ((ys, y1), (y0, ys)):
+        box(x + 0.25, x + w - 0.25, q0 + 0.2, q1 - 0.2, D, D + 0.75, ss, 'oven_door')
+        box(x + 4.0, x + w - 4.0, q0 + 3.0, q1 - 6.5, D + 0.75, D + 0.8, material('GLASS-BLACK'), 'oven_glass')
+        cyl(x + w / 2, q1 - 3.9, D + 2.0, 0.45, w - 6.0, 'x', ss, 'oven_handle')
+        for hx in (x + 4.0, x + w - 4.0): cyl(hx, q1 - 3.9, D + 1.35, 0.3, 1.3, 'd', ss, 'post')
+
+def b_fridge_french(a, ctx):
+    """Freestanding counter-depth French-door refrigerator, stainless, 27 in. deep with doors; vertical bar handles, freezer drawer."""
+    x, w, h = a['x'], a.get('w', 36.0), a.get('h', 70.0)
+    ss = material('STAINLESS'); gap = material('GAP'); D = 27.0; fz = round(h * 0.36, 2)
+    box(x + 0.5, x + w - 0.5, 0.5, h - 0.5, 0.0, D - 2.0, ss, 'fridge_body')
+    box(x, x + w / 2 - 0.1, fz + 0.15, h, D - 2.0, D, ss, 'fridge_door'); box(x + w / 2 + 0.1, x + w, fz + 0.15, h, D - 2.0, D, ss, 'fridge_door')
+    box(x, x + w, 4.0, fz - 0.15, D - 2.0, D, ss, 'freezer_drawer'); box(x + 1.5, x + w - 1.5, 0.6, 3.6, D - 2.5, D - 2.2, material('GRILLE') if 'GRILLE' in MATS else gap, 'fridge_grille')
+    for hx in (x + w / 2 - 1.6, x + w / 2 + 1.6):
+        cyl(hx, (fz + 8 + h - 10) / 2, D + 1.6, 0.4, h - 10 - fz - 8, 'y', ss, 'fridge_handle')
+    cyl(x + w / 2, fz - 3.5, D + 1.6, 0.4, w - 14.0, 'x', ss, 'freezer_handle')
+
+def b_led_tape(a, ctx):
+    """LED tape under a cabinet bottom, near the front of a 13 in. upper (lights the counter)."""
+    box(a['x0'] + 1.0, a['x1'] - 1.0, a['y'] - 0.18, a['y'] - 0.04, 9.5, 10.5, material('LED-STRIP'), 'led_tape')
+
+def b_slab_panel(a, ctx):
+    box(a['x'], a['x'] + a['w'], a['y0'], a['y1'], 0.0, float(a.get('depth') or 24.0), cab_mat(), 'slab_panel')
+
+def b_window_stool_stone(a, ctx):
+    """The counter stone wrapping a window opening set in a stone splash: stool, jamb returns and head lining, in front of the frame."""
+    x, w, sill, t = a['x'], a['w'], a['sill'], a.get('thick', 1.25)
+    st = stone_mat()
+    head = next((c['args']['head'] for c in V.get('calls', []) if c['comp'] == 'window' and abs(c['args']['x'] - x) < 0.5), sill + 18.0)
+    box(x - 0.02, x + w + 0.02, sill - t, sill, -2.4, 0.76, st, 'stool')
+    box(x - 0.02, x + 0.73, sill, head, -2.4, 0.0, st, 'jamb_stone'); box(x + w - 0.73, x + w + 0.02, sill, head, -2.4, 0.0, st, 'jamb_stone')
+    box(x + 0.73, x + w - 0.73, head - 0.75, head, -2.4, 0.0, st, 'head_stone')
+
+def b_faucet_single(a, ctx):
+    cx, y, h = a['cx'], a['y'], a.get('h', 8.0); m = metal_mat()
+    cyl(cx, y + h / 2, 3.0, 0.7, h, 'y', m, 'faucet_body'); cyl(cx, y + h - 0.6, 4.6, 0.45, 3.4, 'd', m, 'faucet_spout')
+    cyl(cx, y + h + 0.5, 2.4, 0.22, 2.6, 'd', m, 'faucet_lever')
+
+def b_vanity_floating(a, ctx):
+    """Floating slab vanity in the vanity finish: the box, slab drawer fronts with 1/8 in. reveals, bar pulls, a stone top with
+    undermount basins, LED under the box (recorded on the drawing as the dashed line)."""
+    x, w, h, ctr, bh = a['x'], a['w'], a.get('h', 34.0), a.get('counter', 1.25), a.get('box_h', 14.0)
+    D = 21.0; vm = material(R('vanity', 'VAN-01'), '-trim'); st = stone_mat(); gap = material('GAP')
+    box(x, x + w, h - bh, h, 0.0, D - 0.75, vm, 'vanity_box')
+    n = a.get('drawers', 2); dh = bh / n
+    for i in range(n):
+        y0 = h - bh + i * dh
+        box(x, x + w, y0, y0 + dh, D - 0.77, D - 0.75, gap, 'reveal')
+        box(x + 0.0625, x + w - 0.0625, y0 + 0.0625, y0 + dh - 0.0625, D - 0.75, D, vm, 'vanity_drawer')
+        _bar_pull(x + w / 2, y0 + dh - 2.0, min(12.0, w * 0.25), False, D)
+    box(x, x + w, h, h + ctr, 0.0, D + 0.5, st, 'vanity_top')
+    for sc in (a.get('sink_centers') or [a.get('sink_center') if a.get('sink_center') is not None else x + w / 2]):
+        box(sc - 8.5, sc + 8.5, h + ctr + 0.01, h + ctr + 0.035, 4.0, 16.5, material('PORCELAIN'), 'basin')   # a 1/32 in. insert on the top: never coplanar with it
+    box(x + 1.0, x + w - 1.0, h - bh - 0.15, h - bh - 0.02, 2.0, D - 3.0, material('LED-STRIP'), 'vanity_led')
+
+def b_tub_filler_floor(a, ctx):
+    if a.get('owner') is False: return
+    cx, h, reach, d = a['cx'], a.get('h', 38.0), a.get('reach', 8.0), a.get('toward', 1); m = metal_mat(); cd = 16.0
+    cyl(cx, 0.25, cd, 2.0, 0.5, 'y', m, 'filler_base'); cyl(cx, h / 2, cd, 0.7, h, 'y', m, 'filler_riser')
+    cyl(cx + d * reach / 2, h, cd, 0.55, reach, 'x', m, 'filler_spout'); cyl(cx + d * reach, h - 1.2, cd, 0.55, 2.4, 'y', m, 'filler_tip')
+    cyl(cx - d * 1.4, h * 0.55 + 3.5, cd, 0.55, 7.0, 'y', m, 'filler_handshower')
+
+def b_linear_drain(a, ctx):
+    box(a['x'], a['x'] + a['w'], 0.0, 0.06, 1.0, 3.5, metal_mat(), 'linear_drain')
+
+def b_shower_door_end(a, ctx):
+    """Frameless front: a fixed panel and a swing door hinged on the wall at one end, no header, wall-mount hinges and a pull."""
+    x, w, h, dw = a['x'], a['w'], a.get('h', 96), a.get('door_w', 26); at = a.get('door_at', 'L')
+    gl = material('GLASS-CLEAR'); mt = metal_mat()
+    dx0, dx1 = (x, x + dw) if at == 'L' else (x + w - dw, x + w)
+    fx0, fx1 = (x + dw + 0.25, x + w) if at == 'L' else (x, x + w - dw - 0.25)
+    box(fx0, fx1, 0.25, h, 0.0, 0.375, gl, 'fixed_glass'); box(dx0 + 0.25, dx1 - 0.25, 0.5, h - 0.5, 0.0, 0.375, gl, 'door_glass')
+    hx = dx0 if at == 'L' else dx1
+    for hy in (12.0, h - 12.0): box(hx - (0 if at == 'L' else 2.4), hx + (2.4 if at == 'L' else 0), hy - 1.5, hy + 1.5, -0.2, 0.6, mt, 'hinge')
+    lx = dx1 - 2.8 if at == 'L' else dx0 + 2.8
+    cyl(lx, 42, 1.4, 0.4, 12.0, 'y', mt, 'pull'); cyl(lx, 37, 0.7, 0.25, 1.4, 'd', mt, 'post'); cyl(lx, 47, 0.7, 0.25, 1.4, 'd', mt, 'post')
+
+EXTRA_BUILDERS.update({'induction_cooktop': b_induction_cooktop, 'wall_oven_combo': b_wall_oven_combo, 'fridge_french': b_fridge_french,
+                       'led_tape': b_led_tape, 'slab_panel': b_slab_panel, 'window_stool_stone': b_window_stool_stone,
+                       'faucet_single': b_faucet_single, 'vanity_floating': b_vanity_floating, 'tub_filler_floor': b_tub_filler_floor,
+                       'linear_drain': b_linear_drain, 'shower_door_end': b_shower_door_end,
+                       'render_opening': None, 'island_place': None, 'stool_clear': None,
+                       'freestanding_tub_end': None, 'vanity_end_floating': None})

@@ -69,6 +69,10 @@ _ppi = args[args.index('--ppi') + 1] if '--ppi' in args else 'auto'
 PPI = float(V['k']) * 17.0 / 1892.0 * 300.0 if _ppi == 'auto' else float(_ppi)
 MATS = json.load(open(os.path.join(HERE, 'materials.json')))
 ROOMS = json.load(open(os.path.join(HERE, 'room_finishes.json')))
+# a project other than Casa Grove brings its own codes and room roles (its TL-01 is not Casa Grove's): PR_MATS and PR_FINISHES name JSON
+# files whose keys replace these (HD101: render/projects/hd101/materials.json, finishes.json)
+if os.environ.get('PR_MATS'): MATS.update(json.load(open(os.environ['PR_MATS'])))
+if os.environ.get('PR_FINISHES'): ROOMS = json.load(open(os.environ['PR_FINISHES']))
 ASSETS = os.path.join(HERE, 'assets')
 L, H = float(V['length']), float(V['ceiling'])
 T = trim_for(H)
@@ -462,6 +466,8 @@ wall_mat = lambda: material(R('wall', 'PT-02'))
 
 def b_base(a, ctx):
     h = a.get('h') or T['base']
+    if (a.get('cap') is not None and float(a['cap']) == 0.0):   # a flat square base (HD101: 4 in. flat, no cap, no shoe)
+        box(a['x0'], a['x1'], 0.0, h, 0.0, 0.5, trim_mat(), 'base'); return
     sweep([(a['x0'], 0.0), (a['x1'], 0.0)], base_profile(h), trim_mat(), 'base')
 
 
@@ -518,9 +524,14 @@ def b_door_leaf(a, ctx, face_d=-0.25):
     gap = 0.0625
     x0, x1 = x + gap, x + w - gap
     back = face_d - 1.75
-    box(x0, x0 + st, 0.5, head - gap, back, face_d, m, 'stile'); box(x1 - st, x1, 0.5, head - gap, back, face_d, m, 'stile')
-    box(x0 + st, x1 - st, 0.5, rb, back, face_d, m, 'rail'); box(x0 + st, x1 - st, head - rt, head - gap, back, face_d, m, 'rail')
-    if panels == 2:
+    if panels == 'flush':                         # a flush slab door (HD101): one slab, no stiles or rails
+        box(x0, x1, 0.5, head - gap, back, face_d, m, 'door_slab')
+    else:
+        box(x0, x0 + st, 0.5, head - gap, back, face_d, m, 'stile'); box(x1 - st, x1, 0.5, head - gap, back, face_d, m, 'stile')
+    if panels != 'flush':
+        box(x0 + st, x1 - st, 0.5, rb, back, face_d, m, 'rail'); box(x0 + st, x1 - st, head - rt, head - gap, back, face_d, m, 'rail')
+    if panels == 'flush': pass
+    elif panels == 2:
         split = rb + (head - rt - rb) * 0.62
         box(x0 + st, x1 - st, split - mid / 2, split + mid / 2, back, face_d, m, 'rail')
         _panel(x0 + st, rb, x1 - st, split - mid / 2, face_d, m); _panel(x0 + st, split + mid / 2, x1 - st, head - rt, face_d, m)
@@ -1211,7 +1222,7 @@ if ROOM_MODE:
     V = ALL[idx]; roles = dict(room['roles'])
     for pat, ov in room.get('views', {}).items():
         if fnmatch.fnmatch((V['view'] or '').upper(), pat): roles.update(ov)
-    cam_dir = next(d_ for d_ in DIRS if WALLS[d_] == idx)
+    cam_dir = next(d_ for d_ in DIRS if WALLS.get(d_) == idx)
     M_cam = wall_matrix(cam_dir); depth_here = DEP if cam_dir in ('NORTH', 'SOUTH') else WID
     floor_rect = (0, WID, 0, DEP)
 else:

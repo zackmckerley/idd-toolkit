@@ -1,0 +1,44 @@
+[
+{
+"type": "recess",
+"X": 40.7,
+"Y": 101.8,
+"tag": "R1",
+"note": "A-1.1.1 primary bath"
+},
+{
+"type": "recess",
+"X": 40.6,
+"Y": 58.2,
+"tag": "R1",
+"note": "A-1.1.1"
+},
+{
+"type": "recess",
+"X": 22.9,
+"Y": 13.5,
+"tag": "R1",
+"note": "A-1.1.1 over the tub"
+},
+{
+"type": "recess",
+"X": 53.7,
+"Y": 13.5,
+"tag": "R1",
+"note": "A-1.1.1 over the tub"
+},
+{
+"type": "recess",
+"X": 106.9,
+"Y": 26.2,
+"tag": "R2",
+"note": "A-1.1.1 shower, wet rated"
+},
+{
+"type": "recess",
+"X": 100.1,
+"Y": 72.3,
+"tag": "R1",
+"note": "A-1.1.1 WC"
+}
+]

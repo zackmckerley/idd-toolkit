@@ -1,0 +1,160 @@
+{
+ "_note": "HD101 Stratford on 16th (Helios Development). Codes per the set's ID-001 and set/hd101_finishes.py. These replace the Casa Grove codes of the same name when PR_MATS points here.",
+ "PT-01": {
+  "name": "SW 7008 ALABASTER, EGGSHELL",
+  "hex": "#EDEAE0",
+  "rough": 0.55,
+  "kind": "paint",
+  "status": "VERIFIED",
+  "source": "sherwin-williams.com SW7008: hex EDEAE0, LRV 82"
+ },
+ "PT-01-SATIN": {
+  "name": "SW 7008 ALABASTER, SATIN (BATHS)",
+  "hex": "#EDEAE0",
+  "rough": 0.42,
+  "kind": "paint",
+  "status": "VERIFIED",
+  "source": "as PT-01"
+ },
+ "PT-02": {
+  "name": "SW 7008 ALABASTER, SEMI-GLOSS (DOORS, BASE)",
+  "hex": "#EDEAE0",
+  "rough": 0.25,
+  "kind": "paint",
+  "status": "VERIFIED",
+  "source": "as PT-01"
+ },
+ "PT-CEIL": {
+  "name": "SW 7008 ALABASTER, FLAT (CEILINGS)",
+  "hex": "#EDEAE0",
+  "rough": 0.8,
+  "kind": "paint",
+  "status": "VERIFIED",
+  "source": "as PT-01"
+ },
+ "CB-01": {
+  "name": "CABINET SLAB, WARM WHITE MATTE (MATCH SW 7008)",
+  "hex": "#ECE8DE",
+  "rough": 0.35,
+  "kind": "paint",
+  "status": "PLACEHOLDER",
+  "source": "TFL or thermofoil colour to pick from samples"
+ },
+ "CB-02": {
+  "name": "CABINET SLAB, WHITE OAK-GRAIN TFL",
+  "hex": "#CDB79A",
+  "rough": 0.5,
+  "kind": "wood",
+  "texture": "oak_veneer_01",
+  "tint": [
+   1.33,
+   1.58,
+   2.05
+  ],
+  "status": "PLACEHOLDER",
+  "source": "oak-grain TFL to pick from samples; Poly Haven oak_veneer_01 tinted toward a light natural white oak"
+ },
+ "QZ-01": {
+  "name": "QUARTZ, CALACATTA LOOK, 3 CM",
+  "hex": "#F5F4F1",
+  "rough": 0.1,
+  "kind": "stone",
+  "texture": "slabs/QZ-01",
+  "size_in": 126.0,
+  "status": "PLACEHOLDER",
+  "source": "render/make_slab.py QZ-01 (generated slab; replace with the picked slab's photograph)"
+ },
+ "TL-01": {
+  "name": "PORCELAIN 48 x 48, WARM LIGHT LIMESTONE LOOK, MATTE",
+  "hex": "#DED7CB",
+  "rough": 0.5,
+  "kind": "stone",
+  "texture": "acg/Concrete034",
+  "tint": [
+   1.51,
+   1.41,
+   1.24
+  ],
+  "size_in": 48.0,
+  "status": "PLACEHOLDER",
+  "source": "owner 12.13.26: 48 x 48 warm porcelain; product to pick from three samples; texture ambientCG Concrete034 (no joints) tinted to the hex: Poly Haven marble_01 is a tiled floor and drew false joints (12.14.26)"
+ },
+ "TL-02": {
+  "name": "PORCELAIN 12 x 24, SAME SERIES AS TL-01 (SHOWER FLOORS)",
+  "hex": "#DED7CB",
+  "rough": 0.55,
+  "kind": "stone",
+  "texture": "acg/Concrete034",
+  "tint": [
+   1.51,
+   1.41,
+   1.24
+  ],
+  "size_in": 24.0,
+  "status": "PLACEHOLDER",
+  "source": "as TL-01; texture ambientCG Concrete034 (no joints) tinted to the hex: Poly Haven marble_01 is a tiled floor and drew false joints (12.14.26)"
+ },
+ "WT-01": {
+  "name": "PORCELAIN 24 x 48, VEIN-CUT TRAVERTINE LOOK, MATTE",
+  "hex": "#D9CDB8",
+  "rough": 0.55,
+  "kind": "stone",
+  "texture": "acg/Travertine009",
+  "tint": [
+   0.94,
+   1.01,
+   1.16
+  ],
+  "size_in": 48.0,
+  "status": "PLACEHOLDER",
+  "source": "travertine-look wall tile; product to pick; texture ambientCG Travertine009 (vein-cut, no joints) tinted to the hex (12.14.26)"
+ },
+ "GROUT-TL": {
+  "name": "GROUT, COLOR-MATCHED TO TL-01",
+  "hex": "#B9B1A4",
+  "rough": 0.85,
+  "kind": "plastic",
+  "status": "PLACEHOLDER",
+  "source": "color-matched, a shade darker so the joints read"
+ },
+ "METAL-BLACK": {
+  "name": "MATTE BLACK (PULLS, FIXTURES, HARDWARE)",
+  "hex": "#1C1C1C",
+  "rough": 0.45,
+  "kind": "metal",
+  "lin": [
+   0.018,
+   0.018,
+   0.018
+  ],
+  "status": "PICKED",
+  "source": "owner 12.13.26: matte black house-wide"
+ },
+ "FRAME-WIN": {
+  "name": "WINDOW FRAMES (ARCHI-DIEM, FINISH NOT SCHEDULED)",
+  "hex": "#2A2A2A",
+  "rough": 0.45,
+  "kind": "metal",
+  "lin": [
+   0.025,
+   0.025,
+   0.025
+  ],
+  "status": "PLACEHOLDER",
+  "source": "dark frames assumed; confirm with Archi-Diem"
+ },
+ "PAVER": {
+  "name": "EXTERIOR PAVERS (ARCHI-DIEM, NOT IN THIS SET)",
+  "hex": "#CFC6B6",
+  "rough": 0.7,
+  "kind": "stone",
+  "texture": "concrete_pavement_02",
+  "tint": [
+   1.1,
+   1.05,
+   0.95
+  ],
+  "status": "PLACEHOLDER",
+  "source": "terrace paving per Archi-Diem"
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "_note": "HD101 roles per room (PR_FINISHES). Per-view overrides by fnmatch on the view title.",
+ "KITCHEN": {"roles": {"wall": "PT-01", "trim": "PT-02", "door": "PT-02", "cabinet": "CB-01", "counter": "QZ-01", "splash": "QZ-01", "hood": "CB-01",
+                       "metal": "METAL-BLACK", "door_hw": "METAL-BLACK", "floor": "GROUT-TL", "ceiling": "PT-CEIL", "grout": "GROUT-TL"},
+             "views": {"EAST WALL*": {"cabinet": "CB-02"}, "ISLAND*": {"cabinet": "CB-02"}}},
+ "PRIMARY BATH": {"roles": {"wall": "PT-01-SATIN", "trim": "PT-02", "door": "PT-02", "vanity": "CB-02", "cabinet": "CB-02", "counter": "QZ-01",
+                            "metal": "METAL-BLACK", "door_hw": "METAL-BLACK", "tile": "WT-01", "grout": "GROUT-TL", "floor": "GROUT-TL", "ceiling": "PT-CEIL"},
+                  "views": {}}
+}
