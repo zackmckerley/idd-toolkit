@@ -36,16 +36,16 @@ e2 = sh.items(X2, py + H2 + 28, [
 ], CWH, 9.2)
 e1 = sh.items(X2 + CWH + 24, py + H2 + 28, [
     '#Second floor',
-    '5. Bedroom 3 (layout C on SF-3): bed on the east wall so it faces across the south windows; the east window is removed. TV on the laundry wall over a 16" console, 2\'-6" clear at the foot of the bed. Room 10\'-7" x 10\'-11".',
-    '6. Dressing hall: 2\'-0" pocket door, pocket in the bedroom wall.',
+    '5. Bedroom 3 (layout C on SF-3): queen bed with its headboard on the Bath 3 wall, facing straight out the south windows, 18" nightstands, about 4\'-0" from the foot of the bed to the window wall. East window kept. No TV wall: the view is the focus. Room 10\'-7" x 10\'-11" plus the 3\'-8" entry strip.',
+    '6. Dressing hall: 2\'-4" cased opening, no door. A 2\'-4" pocket needs about 4\'-11" of wall and there is 4\'-8"; the Bath 3 door gives the privacy.',
     '7. Bath 3: 2\'-4" pocket door from the dressing hall.',
     '8. Laundry 6\'-3" x 6\'-10": washer and dryer side by side under a 4\'-9" counter on the east wall, sink counter on the south wall, 3\'-6" clear in front of the machines.',
-    '9. Bedroom 4: the reach-in becomes a walk-in, 6\'-0" x 4\'-8", with a 2\'-0" pocket door from the bedroom and about 8\'-6" of rod (was 6\'-0"). The bedroom goes from 10\'-5" x 14\'-2" to 10\'-5" x 11\'-8" and still takes the bed and TV wall as drawn.',
+    '9. Bedroom 4: the reach-in becomes a walk-in, 6\'-0" x 4\'-8", with a 2\'-6" door swinging in clear of the rods and about 8\'-6" of rod (was 6\'-0"). The bedroom goes from 10\'-5" x 14\'-2" to 10\'-5" x 11\'-8"; bed and TV dresser move 1\'-0" south onto the new centre line.',
 ], CWH, 9.2)
 e3 = sh.items(X, py + H1 + 28, [
     '#For FOR to confirm',
-    'East elevation without the Bedroom 3 window; Bedroom 3 egress through the south windows.',
-    'Pocket door walls framed for the pockets, with no pipes or wiring in them.',
+    'South elevation: the laundry wall meets the ribbon window mid-pane; split the window at that wall (laundry and Bedroom 3 each get their own).',
+    'Bath 3 pocket wall framed for the pocket, with no pipes or wiring in it; sound insulation in the wall behind the Bedroom 3 headboard.',
     'Garage: fire separation and 20-minute self-closing door, the step at the house door, water heater air and drains, the 18\' header.',
     'Summer kitchen drain, outlets and grill clearance under the floor above. Pool setback from the north line and pool safety at the doors.',
 ], W1, 9.2)

@@ -3,7 +3,8 @@
 GM_A3.png is garage_1213.py's scenario 3 (FOR's page 3 with the garage changes); FOR_P4.png is FOR's page 4 at 400 dpi.
 First floor: garage scenario 3 (GM-2); pool court PL-2 A without the bar (grill and sink as an L by the living room, FOR's
 guest side counter removed). Second floor: Bedroom 3 option C (SF-3) with pocket doors to the dressing hall and Bath 3, the bed
-on the east wall (east window removed, owner 12.13.26: keep the south view open), laundry side by side under a counter;
+headboard on the Bath 3 wall facing the south windows (owner 12.13.26: keep the south view open), cased opening to the dressing
+hall, laundry side by side under a counter;
 Bedroom 4's reach-in becomes a walk-in."""
 import sys, os
 F1, F2, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -40,7 +41,7 @@ def pocket_h(q, x0, x1, y, px0, px1):
 def pocket_v(q, y0, y1, x, py0, py1):
     q.line([(x, y0), (x, y1)], 4, BLACK); q.line([(x, py0), (x, py1)], 1, FURN, dash=(8, 6))
 
-OP = (71.40, 73.40)                     # dressing hall: 2'-0" pocket door, pocket west into the bedroom wall (2'-5" of wall)
+OP = (71.05, 73.38)                     # dressing hall: 2'-4" cased opening, no door (a 2'-4" pocket needs about 4'-11" of wall; there is 4'-8")
 BD = (34.00, 36.33)                     # Bath 3: 2'-4" pocket door, pocket north (2'-4" of wall to the corridor wall)
 new = [
     (W4[0], S_IN, W4[1], DEN_D[0]), (W4[0], DEN_D[1], W4[1], ROW[1]),
@@ -57,7 +58,6 @@ q.door(hinge=(W4[0], DEN_D[1]), width=DOOR, along='S', swing='W', w=1)
 q.door(hinge=(WL[1], BR_D[0]), width=DOOR, along='N', swing='E', w=1)
 q.door(hinge=(LAU_D[0], LN[0]), width=DOOR, along='E', swing='S', w=1)
 ym = (ROW[0] + ROW[1]) / 2; xm = (BW[0] + BW[1]) / 2
-pocket_h(q, OP[0], OP[1], ym, OP[0] - 2.15, OP[0])
 pocket_v(q, BD[0], BD[1], xm, BD[1], BD[1] + 2.3)
 # dressing hall: double-hung rod on the west wall, shelves on the north wall
 q.rect(WL[1] + 0.03, ROW[1] + 0.03, WL[1] + 2.0, COR[0] - 0.03, 1, THIN)
@@ -73,29 +73,38 @@ for y0, t in ((LN[0] - 0.08 - 4.6, 'W'), (LN[0] - 0.08 - 2.3, 'D')):
     q.label(LE[0] - 1.4, y0 + 1.12, t, 15)
 q.label(66.75, 25.55, 'LAUNDRY')
 O.den(q); O.bath3(q, door_from_bedroom=False)
-# Bedroom 3: east window removed, bed on the east wall, dresser and TV on the west wall on the bed's axis
-q.white(E_IN - 0.05, 23.96, 83.22, 32.16)
-q.walls([(E_IN, 23.96, 83.18, 32.16)], [(E_IN, 21.9, 83.18, 23.96), (E_IN, 32.16, 83.18, 34.0)], w=3, color=GREY)
-BAX = 27.0                                                                         # bed axis: TV on the laundry wall, which ends at y 29.4
-q.copy(57.70, 22.60, 66.45, 29.30, E_IN - 0.05 - 6.70, BAX - 4.375, rotate=90)   # FOR's bed and nightstands, turned
-q.rect(LE[1] + 0.03, BAX - 2.25, LE[1] + 1.33, BAX + 2.25, 2, FURN, fill=WHITE)     # 16" media console, 4'-6" long
-q.rect(LE[1] + 0.06, BAX - 1.6, LE[1] + 0.22, BAX + 1.6, 1, FURN, fill=(90, 90, 90)) # wall-mounted TV
-q.label(76.6, 33.0 - 0.05 - 1.2, 'BEDROOM #3'); q.label(66.15, 35.2, 'HALL', rotate=90)
+# Bedroom 3: queen bed with its headboard on the Bath 3 wall, facing the south windows; 18" nightstands; east window kept
+def bed(q, xc, ytop, w=5.0, L=6.67, ns=1.5):
+    q.rect(xc - w / 2 - 0.15 - ns, ytop - ns, xc - w / 2 - 0.15, ytop - 0.02, 2, FURN, fill=WHITE)
+    q.rect(xc + w / 2 + 0.15, ytop - ns, xc + w / 2 + 0.15 + ns, ytop - 0.02, 2, FURN, fill=WHITE)
+    q.rect(xc - w / 2 - 0.1, ytop - 0.3, xc + w / 2 + 0.1, ytop - 0.02, 2, FURN, fill=WHITE)          # headboard
+    q.rect(xc - w / 2, ytop - 0.3 - L, xc + w / 2, ytop - 0.3, 2, FURN, fill=WHITE)
+    for dx in (-1.25, 1.25):
+        q.rrect(xc + dx - 1.0, ytop - 1.75, xc + dx + 1.0, ytop - 0.55, 0.3, 1, FURN, fill=WHITE)
+    q.line([(xc - w / 2, ytop - 2.4), (xc + w / 2, ytop - 2.4)], 1, FURN)
+BX = OP[1] + 0.07 + 1.65 + 2.5                                                     # west nightstand clear of the opening: bed 0'-5" east of the room's centre
+bed(q, BX, ROW[0])
+q.label(77.15, 24.6, 'BEDROOM #3'); q.label(66.15, 35.2, 'HALL', rotate=90)
 # Bedroom 4: the reach-in becomes a walk-in, 6'-0" x 4'-8", entered from the bedroom by a 2'-0" pocket door
 B4W, B4E = 45.25, 51.31                                                             # bedroom west wall face, FOR's closet east wall (west face)
 q.white(B4W + 0.05, 35.85, B4E - 0.02, 37.18)                                      # FOR's bifolds and closet front
 q.walls([(B4W, 34.42, 51.64, 34.77), (B4E, 34.77, 51.64, 37.1)],
         [(B4E, 37.1, 51.64, 39.8), (44.9, 20.0, B4W, 40.0)], w=3, color=GREY)
-WD = (48.95, 50.95)
+WD = (48.60, 51.10)                                                                # 2'-6" door, swings into the walk-in clear of the rods
 q.white(WD[0], 34.40, WD[1], 34.79)
-pocket_h(q, WD[0], WD[1], 34.595, WD[0] - 2.1, WD[0])
+q.line([(WD[0], 34.42), (WD[0], 34.77)], 2, GREY); q.line([(WD[1], 34.42), (WD[1], 34.77)], 2, GREY)
+q.door(hinge=(WD[1], 34.77), width=WD[1] - WD[0], along='W', swing='N', w=1)
+# Bedroom 4 furniture: FOR's bed and TV dresser moved 1'-0" south, onto the centre of the room as it now is (y 22.73 to 34.42)
+DY = (22.73 + 34.42) / 2 - 29.60
+q.white(45.32, 25.20, 51.95, 34.05); q.copy(45.32, 25.20, 51.95, 34.05, 45.32, 25.20 + DY)
+q.white(54.25, 26.85, 55.55, 32.35); q.copy(54.25, 26.85, 55.55, 32.35, 54.25, 26.85 + DY)
 q.rect(B4W + 0.05, 34.82, B4W + 2.0, 37.35, 1, THIN)                                # hanging, west wall
 q.line([(B4W + 1.0, 35.05), (B4W + 1.0, 37.2)], 1, THIN, dash=(10, 7))
 q.line([(B4W + 0.25, 38.4), (B4E - 0.25, 38.4)], 1, THIN, dash=(10, 7))              # FOR's rod, north wall
 q.line([(B4W + 0.05, 37.4), (B4E - 0.05, 37.4)], 1, THIN)
 q.white(46.6, 37.6, 50.2, 39.25); q.label(48.3, 38.4 + 0.0, 'WALK-IN', 16, bg=True)
-q.change(5, (WL[1], S_IN, E_IN, ROW[0]), 'Bedroom 3', at=(81.2, 22.0 + 1.7))
-q.change(6, (OP[0] - 0.1, ROW[0] - 0.4, OP[1] + 0.1, ROW[1] + 0.4), 'Pocket', at=(72.4, 32.4))
+q.change(5, (WL[1], S_IN, E_IN, ROW[0]), 'Bedroom 3', at=(81.2, 27.6))
+q.change(6, (OP[0] - 0.1, ROW[0] - 0.4, OP[1] + 0.1, ROW[1] + 0.4), 'Opening', at=(70.2, 32.0))
 q.change(7, (BW[0] - 0.4, BD[0], BW[1] + 0.4, BD[1]), 'Pocket', at=(74.9, 35.0))
 q.change(8, (W4[1], S_IN, LE[0], LN[0]), 'Laundry', at=(66.4, 28.6))
 q.change(9, (B4W, 34.42, 51.64, 39.4), 'Walk-in', at=(46.3, 35.6))
