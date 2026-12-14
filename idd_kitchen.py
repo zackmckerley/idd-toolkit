@@ -270,3 +270,43 @@ def island_place(v, x, from_north, length, cab_depth, top_depth, top_offset=1.0,
     waterfalls the full depth. Call it once in the island's working-side view so a new kitchen renders its island where the plan has it
     (11.09.26: the Casa Grove island was hard-coded in the renderer's staging)."""
     return None
+
+
+# ---------------------------------------------------------------- frameless slab kitchens (HD101, 12.14.26)
+# Flat slab fronts that meet with a 1/8 in. reveal: pass style='flat' to drawer_stack, door_pair_cab and single_door_cab (STILE 0).
+# The components below are recorded for the 3-D render like the others; each one draws a real object, never a bare line.
+
+def induction_cooktop(v, x, w=36.0, top=COUNTER):
+    """Induction cooktop seen face-on: the black glass top, 1/4 in. proud of the counter. Nothing shows below the counter."""
+    _rect(v, x, top, x + w, top + 0.25, OUTLINE, fill=(0.12, 0.12, 0.12))
+
+def wall_oven_combo(v, x, w=30.0, y0=28.0, h=42.0, split=0.45):
+    """Combination wall oven (speed oven over a single oven) set in a tall column: two stainless doors with bar handles across the top
+    of each and a glass window; `split` is the speed oven's share of the height."""
+    y1 = y0 + h; ys = y1 - h * split
+    _rect(v, x, y0, x + w, y1, OUTLINE, fill=(1, 1, 1))
+    for a, b in ((ys, y1), (y0, ys)):
+        _rect(v, x + 0.5, a + 0.4, x + w - 0.5, b - 0.4, MED)
+        _rect(v, x + 4.0, a + 3.0, x + w - 4.0, b - 6.5, FINE, MID)
+        _rect(v, x + 3.0, b - 4.4, x + w - 3.0, b - 3.4, OUTLINE)
+
+def fridge_french(v, x, w=36.0, h=70.0):
+    """Freestanding counter-depth French-door refrigerator, stainless: two doors over a freezer drawer, bar handles."""
+    _rect(v, x, 0, x + w, h, OUTLINE, fill=(1, 1, 1))
+    fz = round(h * 0.36, 2)
+    _line(v, (x, fz), (x + w, fz), MED); _line(v, (x + w / 2, fz), (x + w / 2, h - 0.3), MED)
+    for hx in (x + w / 2 - 1.6, x + w / 2 + 1.6): _line(v, (hx, fz + 8), (hx, h - 10), OUTLINE)
+    _line(v, (x + 7, fz - 3.5), (x + w - 7, fz - 3.5), OUTLINE)
+    _rect(v, x + 1.5, 0.6, x + w - 1.5, 3.4, FINE, MID)
+
+def led_tape(v, x0, x1, y):
+    """LED tape in an aluminium channel under a cabinet bottom or a shelf at y (lights the counter below)."""
+    _line(v, (x0 + 1, y - 0.3), (x1 - 1, y - 0.3), FINE, LIGHT, '[1.5 1.5] 0')
+
+def slab_panel(v, x, w, y0, y1, depth=24.0, finish='cabinet'):
+    """A flat panel in the cabinet finish: an end or bookend panel, a hood breast cladding, a bridge face. `depth` is off the wall."""
+    _rect(v, x, y0, x + w, y1, OUTLINE, fill=(1, 1, 1))
+
+def window_stool_stone(v, x, w, sill, thick=1.25):
+    """Stone stool and jamb returns in a window opening that sits in a stone splash (the counter stone wraps the opening)."""
+    _rect(v, x, sill - thick, x + w, sill, OUTLINE, fill=(1, 1, 1))

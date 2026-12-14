@@ -73,6 +73,8 @@ def door_leaf(v, x, w, head, panels=2, swing='L', knob=False, pull='R', glass='c
         split = rail_b + (head - rail_t - rail_b) * 0.62
         _rect(v, x + st, rail_b, x + w - st, split - mid / 2, MED); _rect(v, x + st + 0.75, rail_b + 0.75, x + w - st - 0.75, split - mid / 2 - 0.75, FINE, MID)
         _rect(v, x + st, split + mid / 2, x + w - st, head - rail_t, MED); _rect(v, x + st + 0.75, split + mid / 2 + 0.75, x + w - st - 0.75, head - rail_t - 0.75, FINE, MID)
+    elif panels == 'flush':                      # flush slab door (HD101): no panel lines
+        pass
     else:
         _rect(v, x + st, rail_b, x + w - st, head - rail_t, MED); _rect(v, x + st + 0.75, rail_b + 0.75, x + w - st - 0.75, head - rail_t - 0.75, FINE, MID)
     if swing is None:   # pocket or sliding leaf: recessed pull at the leading edge (pull='L' or 'R'), no swing marks
@@ -178,7 +180,7 @@ def vanity_furniture(v, x, w, h=34, counter=1.25, legs=True, drawers=3, sink_cen
     if faucet_style == 'deck': faucet(v, sc, top + counter)
     elif faucet_style == 'wall': faucet_wall(v, sc, top + counter + 5.0)
     basin_hidden(v, sc, top, 17, 6)
-def vanity_floating(v, x, w, h=34, counter=1.25, box_h=14, drawers=2, sink_center=None):
+def vanity_floating(v, x, w, h=34, counter=1.25, box_h=14, drawers=2, sink_center=None, sink_centers=None, faucet_style='widespread'):
     top = h; _rect(v, x, top, x + w, top + counter, OUTLINE); shadow(v, x, x + w, top)
     _rect(v, x, top - box_h, x + w, top, OUTLINE)
     sc = sink_center if sink_center is not None else x + w / 2
@@ -187,7 +189,8 @@ def vanity_floating(v, x, w, h=34, counter=1.25, box_h=14, drawers=2, sink_cente
         y0 = top - box_h + i * dh; _rect(v, x + 0.5, y0 + 0.5, x + w - 0.5, y0 + dh - 0.5, MED)
         _line(v, (x + w / 2 - 4, y0 + dh - 1.2), (x + w / 2 + 4, y0 + dh - 1.2), OUTLINE)   # finger pull
     _line(v, (x + 1, top - box_h - 0.6), (x + w - 1, top - box_h - 0.6), FINE, LIGHT, '[1.5 1.5] 0')   # LED under the box
-    faucet(v, sc, top + counter); basin_hidden(v, sc, top, 17, 6)
+    for sc_ in (sink_centers or (sc,)):            # sink_centers: a double vanity (HD101); faucet_style 'single' = single-hole lever
+        (faucet_single if faucet_style == 'single' else faucet)(v, sc_, top + counter); basin_hidden(v, sc_, top, 17, 6)
 def faucet(v, cx, y, h=7):
     _rect(v, cx - 0.6, y, cx + 0.6, y + h - 2, MED); _arc(v, cx + 1.0, y + h - 2, 2.2, 90, 180, MED); _line(v, (cx + 1.0, y + h + 0.2), (cx + 3.2, y + h + 0.2), MED)
     _line(v, (cx + 3.2, y + h + 0.2), (cx + 3.2, y + h - 1.5), MED)
@@ -626,3 +629,24 @@ def arched_cased_opening(v, x, w, spring, r, cs=5.0):
     _poly(v, outer, OUTLINE, close=False)
     _poly(v, arc(r + cs - 1.0, x - cs + 1.0, x + w + cs - 1.0), FINE, LIGHT, close=False)   # backband line
     _line(v, (x - cs + 1.0, 0), (x - cs + 1.0, sp_out), FINE, LIGHT); _line(v, (x + w + cs - 1.0, 0), (x + w + cs - 1.0, sp_out), FINE, LIGHT)
+
+
+def faucet_single(v, cx, y, h=8.0):
+    """Single-hole lavatory faucet seen from the front: a slim body, the spout reaching toward the viewer, one lever on top."""
+    _rect(v, cx - 0.7, y, cx + 0.7, y + h, MED, fill=(1, 1, 1)); _rect(v, cx - 1.1, y, cx + 1.1, y + 0.5, FINE)
+    _line(v, (cx - 0.7, y + h - 1.5), (cx + 0.7, y + h - 1.5), FINE, MID)
+    _line(v, (cx, y + h), (cx + 3.0, y + h + 0.8), MED)
+
+def tub_filler_floor(v, cx, h=38.0, reach=8.0, toward=1):
+    """Floor-mount freestanding tub filler seen from the side: a riser from a floor escutcheon, the spout arching over the rim toward the
+    tub (toward=+1 right, -1 left), a hand shower cradled on the riser."""
+    d = toward
+    _rect(v, cx - 2.0, 0, cx + 2.0, 0.5, MED); _rect(v, cx - 0.7, 0.5, cx + 0.7, h, MED, fill=(1, 1, 1))
+    _arc(v, cx + d * reach / 2, h, reach / 2, 0 if d > 0 else 180, 180 if d > 0 else 0, MED)
+    _line(v, (cx + d * reach, h), (cx + d * reach, h - 2.5), MED)
+    _rect(v, cx - d * 0.7 - (1.2 if d > 0 else 0), h * 0.55, cx - d * 0.7 + (0 if d > 0 else 1.2), h * 0.55 + 7, FINE, fill=(1, 1, 1))
+    _rect(v, cx - 1.0, h * 0.42, cx + 1.0, h * 0.42 + 1.2, FINE)
+
+def linear_drain(v, x, w):
+    """Tile-in linear drain seen face-on at the foot of a shower wall: the grate's edge on the floor line."""
+    _rect(v, x, 0, x + w, 0.6, MED, fill=(0.2, 0.2, 0.2))

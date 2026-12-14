@@ -113,3 +113,8 @@ PROJECT = {'name': 'CASA GROVE', 'address1': '3350 THOMAS AVE', 'address2': 'COC
            'issue': ('FOR PRICING & COORDINATION', 'NOT FOR PERMIT'), 'base': 'FOR ARCHITECTURE CO.', 'drawn': 'ZM', 'checked': 'ZM',
            'base_set': 'FOR ARCHITECTURE CO. ARCHITECTURAL SET', 'base_date': 'LATEST ISSUE ON FILE, VERIFY BEFORE PRICING',
            'designer_set': 'YL DESIGNS SET YLD.068, 09.25.26'}
+# A project other than the worked example sets its title block from a JSON file: IDD_PROJECT=/path/project.json (keys as above, plus
+# issue1, issue2, coord1, coord2 for the title block, print_date and revs for idd_sheet).
+import os as _os, json as _json
+if _os.environ.get('IDD_PROJECT'):
+    PROJECT.update(_json.load(open(_os.environ['IDD_PROJECT'])))

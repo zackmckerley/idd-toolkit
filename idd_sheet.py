@@ -12,6 +12,8 @@ RULE = 0.5
 EXTRA_REVS = []
 PRINT_DATE = '11.09.26'          # owner comments 11.09.26 reissue (review draft was 11.07.26)
 REVS = [('0', '11.07.26', 'REVIEW DRAFT'), ('1', '11.09.26', 'OWNER COMMENTS'), ('2', '11.09.26', 'COORDINATED WITH FOR REV 1')]          # the review draft printed on 11 x 17                 # e.g. [('1', '11.05.26', 'BASE PLAN TO FOR REV 1')], set by a reissue driver
+if PROJECT.get('print_date'): PRINT_DATE = PROJECT['print_date']          # a project file (IDD_PROJECT) sets its own date and revisions
+if PROJECT.get('revs'): REVS = [tuple(r) for r in PROJECT['revs']]
 # Fonts (owner pick 11.07.26, option F): Inter for all drawing text, a serif for titles and sheet numbers to match the HELIOS lockup.
 INTER_R = '/usr/share/fonts/opentype/inter/Inter-Medium.otf'      # Medium, not Regular: the 11 x 17 print read too light (owner 11.07.26)
 INTER_B = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
@@ -202,14 +204,14 @@ class Sheet:
         TB_SCALE_AT[_key(self.p)] = (x0 + 14, yy + 31, x1, remap(scale_label or '').replace(' = ', ' TO '))
         yy += 74; p.line((x0, yy - 6), (x1, yy - 6), RULE)
         lab(yy + 14, 'ISSUE')
-        p.text(x0 + 14, yy + 32, 'REVIEW DRAFT', 10.5, bold=True, raw=True)
-        p.text(x0 + 14, yy + 46, 'NOT FOR CONSTRUCTION', 10, raw=True)
+        p.text(x0 + 14, yy + 32, PROJECT.get('issue1', 'REVIEW DRAFT'), 10.5, bold=True, raw=True)
+        p.text(x0 + 14, yy + 46, PROJECT.get('issue2', 'NOT FOR CONSTRUCTION'), 10, raw=True)
         p.text(x0 + 14, yy + 60, '11 x 17 PRINT IS 65% OF FULL SIZE:', 8.0, MID, raw=True)
         p.text(x0 + 14, yy + 72, 'NOTED SCALES ARE FULL SIZE. DO NOT SCALE.', 8.0, MID, raw=True)
         yy += 86; p.line((x0, yy), (x1, yy), RULE)
         lab(yy + 20, 'COORDINATED WITH')
-        p.text(x0 + 14, yy + 38, 'FOR ARCHITECTURE CO.', 10, raw=True)
-        p.text(x0 + 14, yy + 52, 'A-201 AND A-202, REV 1, 10.23.26', 9, raw=True)
+        p.text(x0 + 14, yy + 38, PROJECT.get('coord1', 'FOR ARCHITECTURE CO.'), 10, raw=True)
+        p.text(x0 + 14, yy + 52, PROJECT.get('coord2', 'A-201 AND A-202, REV 1, 10.23.26'), 9, raw=True)
         ry = yy + 66; p.line((x0, ry), (x1, ry), RULE)
         lab(ry + 20, 'REVISIONS')
         cols = [x0, x0 + 30, x0 + 92, x1]; hy = ry + 30; pitch = 18
