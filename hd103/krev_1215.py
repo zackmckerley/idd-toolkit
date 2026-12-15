@@ -84,9 +84,9 @@ def geom(dining_cy=44.0):
     g['sc_dw'] = (g['sc_sink'][1], g['sc_sink'][1] + 2.0); g['sc_draw'] = (g['sc_sink'][1] + 2.0, sc1 - 1 / 12); g['sc_run_end'] = g['sc_dw'][1] + 0.5
     g['sc_tall_x'] = sc1 - 13 / 12; g['sc_tall'] = (KS + CD, 25.80)
     # kitchen east wall: 13 in. deep full-height oak cabinets between the scullery door and the niche (owner 12.15.26)
-    g['ewall'] = (NICHE[1] - 38 / 12, NICHE[1]); g['ewall_x'] = KE; g['pan_x'] = NICHE[2] + 4 / 12   # three equal doors, the pair's joint on the range axis
+    g['wine'] = (NICHE[3] - 24.25 / 12, NICHE[3]); rec0 = OPEN_FOR[1] + (OPEN_FOR[0] - KS); mid = (rec0 + g['wine'][0]) / 2   # equal wall each side of the scullery door
+    g['ewall'] = (rec0, mid); g['coffee'] = (mid, g['wine'][0] - 0.02); g['ewall_x'] = KE; g['pan_x'] = NICHE[2] + 4 / 12
     g['open'] = OPEN_FOR                                                    # FOR's opening kept, 3'-0" pocket door
-    g['coffee'] = (NICHE[1], NICHE[1] + 36 / 12); g['wine'] = (NICHE[3] - 24.25 / 12, NICHE[3])
     return g
 
 # ------------------------------------------------------------------ plan
@@ -125,10 +125,10 @@ def plan(g, show_dims=True):
     p.sink(g['sc_sink'][0] + 0.12, 18.82, g['sc_sink'][1] - 0.12, 20.30, 'S')
     dashed_rect(p.cv, (g['sc_trash'][0], KS + 0.06, g['sc_trash'][1], KS + CD - 0.06)); p.note(sum(g['sc_trash']) / 2, 19.6, 'T', 12)
     dashed_rect(p.cv, (g['sc_dw'][0], KS + 0.06, g['sc_dw'][1], KS + CD - 0.06)); p.note(sum(g['sc_dw']) / 2, 19.6, 'DW', 12)
-    p.opening(KE - 0.04, g['ewall'][0], KE + 0.42, g['ewall'][1]); p.tall(KE, g['ewall'][0], NICHE[2], g['ewall'][1], 'CABINETS', seed=27, sz=16)
+    p.opening(KE + 0.01, g['ewall'][0], NICHE[2] + 0.02, NICHE[1] + 0.06); p.tall(KE, g['ewall'][0], NICHE[2], g['ewall'][1], 'CABINETS', seed=27, sz=16)
     p.wall_fill(KE, g['ewall'][0] - 0.33, g['pan_x'], g['ewall'][0]); p.wall_fill(NICHE[2], g['ewall'][0] - 0.33, g['pan_x'], NICHE[1])     # recess walls
     p.tall(g['pan_x'], scy1, sc1, 30.30, 'PANTRY', seed=25, sz=19)
-    p.late_dash((KE + 0.17, g['open'][1] + 0.05), (KE + 0.17, g['open'][1] + 3.0))                  # pocket
+    p.late_dash((KE + 0.17, g['open'][1] + 0.05), (KE + 0.17, g['open'][1] + 1.7)); p.late_dash((KE + 0.17, g['open'][0] - 1.7), (KE + 0.17, g['open'][0] - 0.05))                  # pocket
     # niche
     p.counter(NICHE[0] + 0.05, g['coffee'][0], NICHE[2], g['coffee'][1], seed=28)
     b = PB(NICHE[0] + 0.05, g['wine'][0], NICHE[2], g['wine'][1]); p.cv.rect(b, fill=(44, 46, 50), outline=(20, 20, 20))
@@ -353,7 +353,7 @@ def elev_south(cv, ox, oy, k, g):
 # ------------------------------------------------------------------ D: east wall, looking east (niche and scullery door)
 def east_wall(e, g, YN, beyond=False):
     xn = lambda y: (YN - y) * 12
-    n0, n1 = xn(NICHE[3]), xn(NICHE[1]); w0, w1 = xn(g['wine'][1]), xn(g['wine'][0]); c0, c1 = xn(g['coffee'][1]), xn(g['coffee'][0])
+    n0, n1 = xn(NICHE[3]), xn(g['coffee'][0]); w0, w1 = xn(g['wine'][1]), xn(g['wine'][0]); c0, c1 = xn(g['coffee'][1]), xn(g['coffee'][0])
     o0, o1 = xn(g['open'][1]), xn(g['open'][0]); jb = xn(JAMB); sw = xn(KS)
     # oak wainscot and stone band wrap from the south wall; 1 panel south of the opening, 3 between the opening and the niche
     rec = xn(g['ewall'][0])
@@ -385,14 +385,14 @@ def east_wall(e, g, YN, beyond=False):
         s = ls(e)
         e.label((w0 + w1) / 2, 76, 'WINE', s, (240, 230, 220)); e.label((c0 + c1) / 2 - 2, 59, 'COFFEE, BAR', s - 1, (90, 80, 70))
         e.label((o0 + o1) / 2, 62, 'OPENING,', s - 1, (96, 90, 84)); e.label((o0 + o1) / 2, 58, 'SCULLERY BEYOND', s - 1, (96, 90, 84))
-        e.label((c_a + c_b) / 2, 106, 'RECESSED', s - 1, LBL); e.label((c_a + c_b) / 2, 101, 'CABINETS', s - 1, LBL); e.label((rec + o0) / 2, 104, 'WALL LEFT OPEN', s - 1, (120, 112, 104))
+        e.label((c_a + c_b) / 2, 106, 'RECESSED', s - 1, LBL); e.label((c_a + c_b) / 2, 101, 'CABINETS', s - 1, LBL); e.label((rec + o0) / 2, 104, 'OPEN WALL', s - 1, (120, 112, 104)); e.label((o1 + sw) / 2, 104, 'OPEN WALL', s - 1, (120, 112, 104))
 
 def elev_east(cv, ox, oy, k, g):
     YN = JAMB; L = (YN - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall()
     east_wall(e, g, YN)
     e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
     xn = lambda y: (YN - y) * 12
-    e.dim([0, xn(NICHE[3]), xn(g['wine'][0]), xn(NICHE[1]), xn(g['ewall'][0]), xn(g['open'][1]), xn(g['open'][0]), L])
+    e.dim([0, xn(NICHE[3]), xn(g['wine'][0]), xn(g['coffee'][0]), xn(g['ewall'][0]), xn(g['open'][1]), xn(g['open'][0]), L])
     return e
 
 # ------------------------------------------------------------------ E: scullery south wall, looking south
@@ -438,8 +438,8 @@ def metrics(g):
              lintel_reveal=round((TD - CD) * 12, 2), lintel_clear=LINT - 36, lintel_sf=round((g['alcove'][1] - g['alcove'][0]) * ((132 - LINT) / 12 + CD), 1),
              sc_sink_off=round((sum(g['sc_sink']) / 2 - SC_WIN_C) * 12, 2), sc_clear=(inch(SCUL[2] - SCUL[0]), inch(SCUL[3] - (KS + CD))),
              sc_counter=inch(SCUL[2] - SCUL[0]), sc_tall_len=inch(g['sc_tall'][1] - g['sc_tall'][0]), sc_drawers=inch(g['sc_tray'][1] - g['sc_tray'][0]),
-             pantry_w=inch(SCUL[2] - g['pan_x']), pantry_lost=inch(g['pan_x'] - SCUL[0]), open_wall=round((g['ewall'][0] - OPEN_FOR[1]) * 24) / 2, sc_draw=inch(g['sc_draw'][1] - g['sc_draw'][0]), pantry_bay_clear=inch(SCUL[3] - g['sc_tall'][1]),
-             ewall_len=round((g['ewall'][1] - g['ewall'][0]) * 96) / 8, ewall_aisle=inch(g['ewall_x'] - x1), win_short=round((g['win_w'] - WIN_S[0]) * 12), niche=(round((NICHE[3] - NICHE[1]) * 24) / 2, inch(NICHE[2] - NICHE[0])),
+             pantry_w=inch(SCUL[2] - g['pan_x']), pantry_lost=inch(g['pan_x'] - SCUL[0]), open_wall=round((g['ewall'][0] - OPEN_FOR[1]) * 96) / 8, sc_draw=inch(g['sc_draw'][1] - g['sc_draw'][0]), pantry_bay_clear=inch(SCUL[3] - g['sc_tall'][1]),
+             ewall_len=round((g['ewall'][1] - g['ewall'][0]) * 96) / 8, ewall_aisle=inch(g['ewall_x'] - x1), win_short=round((g['win_w'] - WIN_S[0]) * 12), niche=(round((NICHE[3] - g['ewall'][0]) * 24) / 2, inch(NICHE[2] - NICHE[0])), door4=round((g['ewall'][1] - g['ewall'][0]) * 12) / 2, rec_ext=inch(NICHE[1] - g['ewall'][0]), wall_s=round((OPEN_FOR[0] - KS) * 24) / 2, axis_off=round(abs(g['ewall'][0] - g['rcl']) * 12, 1),
              wine=inch(g['wine'][1] - g['wine'][0]), coffee=inch(g['coffee'][1] - g['coffee'][0]), seat_e_to_wall=inch(KE - (x1 + 0.75 + 0.8)), seat_n=inch((tx1 - tx0) / 2), seat_e=24, west_mill=inch(g['broom'][1] - KS), broom_to_jamb=inch(JAMB + 2.1 / 12 - g['broom'][1]), north_longer=inch(g['broom'][1] - g['nblock'][1]),
              fridge_open_to_table=inch(x0 - (tf + LEAF)), tray=inch(g['sc_tray'][1] - g['sc_tray'][0]),
              island_sf=round((x1 - x0) * (y1 - y0), 1), freezer_to_counter=inch(g['freezer'][0] - g['baseN'][1]))

@@ -11,7 +11,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hd103_k3'
 PDF = sys.argv[2] if len(sys.argv) > 2 else os.path.join(OUT, '261215.HD103.KitchenScheme2Rev.pdf')
 WB, HB = 3400, 2200
 INK, SOFT, RUST = (40, 36, 32), (110, 104, 96), (150, 60, 40)
-FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 3  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
+FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 4  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
 TOTAL = 6
 
 def page(title, sub, n):
@@ -77,9 +77,9 @@ def p1(pim, g, m):
                        'the oak wainscot and the speed oven\'s head share a second line at 5\'-6". A stone table for four steps down off the island toward the dining.', 23, wd) + 14
     y = head(cv, x, y, 'YOUR 12.15 MARKUP')
     y = bullets(cv, x, y, ['Table chairs: drawn pushed in, backs 6 in. off the table edge. In use they come out to about 19 in.; the clearances on this page are for chairs in use.',
-                           f'East wall cabinets: recessed flush with the wall, continuing the wine and coffee niche at its 25 in. depth. The recess is {ftin(m["ewall_len"])} long, shorter than you boxed: '
-                           f'the scullery pocket door needs the wall beside it. It takes {m["pantry_lost"]} in. off the west end of the scullery pantry.',
-                           f'Wall left open: {ftin(m["open_wall"])} between the recess and the scullery door, in the oak wainscot of the south wall.',
+                           f'East wall: the wine, coffee and cabinet recess now runs {ftin(m["niche"][0])}, so the plain wall is the same {ftin(m["open_wall"])} on each side of the scullery door. Its south end lands on the range axis.',
+                           f'Inside the recess: the {m["wine"]} in. wine column, then four equal {m["door4"]:g} in. oak doors: two over a {m["coffee"]} in. coffee and bar, two on the cabinets.',
+                           f'Scullery door: with {ftin(m["open_wall"])} of wall each side, one pocket door no longer fits. Drawn as a pair of pocket leaves, one into each wall. The other choice is no door, as FOR drew it.',
                            'Scullery east storage: removed. That wall is bare.',
                            f'From rev 2, unchanged: broom closet north of the freezer ({m["broom"]} in., shadow joint, no pull); the wall starting at the south corner with FOR\'s window {m["win_short"]} in. shorter; '
                            f'table {ftin(m["table"][0])} x {ftin(m["table"][1])} with two chairs north and two east; island {ftin(m["island"][0])} x {ftin(m["island"][1])}; scullery east counter out.'], sz, wd) + 2
@@ -97,7 +97,7 @@ def p1(pim, g, m):
     y = qa(cv, x, y, 'The scullery.',
            f'One sink run and the pantry. Sink centered on the window, trash and a tray pull-out on its door side, the DW and {m["sc_draw"]} in. of drawers on its other side. '
            f'The east counter and the east storage are out: that wall is bare. The pantry runs {ftin(m["pantry_w"])} along the north wall. '
-           'FOR\'s opening stays, with an oak pocket door.', sz, wd)
+           'FOR\'s opening stays, with a pair of oak pocket leaves.', sz, wd)
     y = qa(cv, x, y, 'Wine and coffee.',
            f'In the niche: a {m["wine"]} in. full-height glass wine column beside a {m["coffee"]} in. coffee and bar, with drawers, a stone counter, a stone back wall with two lit shelves and oak doors above.', sz, wd)
     y = head(cv, x, y + 2, 'TRADE-OFFS')
@@ -105,7 +105,7 @@ def p1(pim, g, m):
                            'The oak is drawn smoked, one step darker than natural rift oak (page 6 shows both). Same oak, different finish, no cost change.',
                            'Everyday dishes and glasses go in the 27 in. drawers south of the range, diagonal from the island DW and clear of its open door; cutlery in the 17 in. drawers at the south end of the island.',
                            f'With the two east chairs in use, {m["seat_e_to_wall"]} in. remains to the coffee and wine: you can stand at them, but nobody passes behind.',
-                           'Storage is now about 2,100 in. of shelf and drawer frontage (my count, estimate), down from about 3,000 and just over the 2,000 guideline.',
+                           'Storage is now about 2,200 in. of shelf and drawer frontage (my count, estimate), down from about 3,000 and just over the 2,000 guideline.',
                            'The lintel is drawn at 6\'-0", not 5\'-6": at 5\'-6" a 26 in. deep box sits at forehead height over both counters. It is 36 in. over the range; the liner maker confirms capture.',
                            f'With the wall at the corner, FOR ends the south strip window {m["win_short"]} in. further east and re-centers its mullion. The scullery keeps its {ftin(m["sc_counter"])} sink counter.',
                            f'The dining sits {m["dining_shift_win"]} in. north of the west windows\' center and about 4 ft north of the foyer opening\'s center, to keep {m["seats_to_dining"]} in. between the casual and dining chairs. '
@@ -119,10 +119,7 @@ def p1(pim, g, m):
                            ('Dining chairs to sofa console', f'{m["dining_to_console"]} in.'),
                            ('Dining table ends', f'{m["dining_west"]} in. to the west windows (2 under the usual 36), {m["dining_east"]} in. to the foyer side'),
                            ('Range to scullery door', f'about {m["walk_range"]:.0f} ft (Scheme 2: about 28, to its moved opening)'),
-                           ('Storage', 'about 2,100 in. of shelf and drawer frontage (my count, estimate); guideline 2,000')], wd, sz)
-    y += 8; y = head(cv, x, y, 'KEPT FROM YOUR 12.14 PICKS')
-    y = para(cv, x, y, '36 in. induction range. 30 in. fridge and 18 in. freezer columns together. Island sink centered on the range. Casual table at 30 in. in the counter stone. '
-                       'Dining for 8 on its own. Oak on the bases and the tall wall.', sz, wd)
+                           ('Storage', 'about 2,200 in. of shelf and drawer frontage (my count, estimate); guideline 2,000')], wd, sz)
     assert y < HB - 80, ('page 1 overflows', y)
     return cv
 
@@ -164,9 +161,9 @@ def p3(a_im, ka, alt_im, kalt, g, m):
                               'Hood: liner with its blower serviced from below, or a remote blower; duct route and cap (the west wall faces SW 22nd Ave); make-up air: Florida exempts single-family hoods up to 800 CFM where no gravity-vent appliance is in the conditioned space (2014 HB 7147; FBC Residential M1503.6), so confirm against the liner chosen.',
                               'Fridge and freezer columns set about 4-1/2 in. forward in the 28-1/2 in. towers (Thermador installation guide).',
                               'Circuits: range (50A), wine column, espresso (with water and a drain), refrigerated drawers if chosen; 3 island receptacles (NEC 2020).',
-                              'Heavy-duty frame for the pocket door (drawn 8\'-0") in the 4 in. partition; the pocket sits in the wall left open; wainscot glued, no fasteners into the pocket.',
+                              'Heavy-duty frames for the pair of pocket leaves (drawn 8\'-0") in the 4 in. partition, one each side of the scullery opening; wainscot glued, no fasteners into the pockets.',
                               f'West wall: {m["west_mill"]} in. of millwork in a wall scaled at 210 in. on a base good to about 2 in. The broom closet width is the adjuster ({m["broom_to_jamb"]} in. to the dining window jamb as drawn); your CAD dimensions decide it. Ceiling drawn at 11\'-0".',
-                              'East wall: a new 25 in. deep recess south of the niche, 3\'-2" long, framed into the scullery and the end of the pantry. Confirm nothing structural or plumbed runs in that wall.',
+                              'East wall: the niche recess extended 4\'-2" south at its 25 in. depth, framed into the scullery and the end of the pantry. Confirm nothing structural or plumbed runs in that wall.',
                               'South strip window: glass to start 9 in. further east, clear of the pantry tower; mullion re-centered. 9 in. leaves about 1/2 in. of return at the tower face; 12 in. would give 3.'], 19, wd)
     assert ty < HB - 84, ('page 3 right overflows', ty)
     by = y + 40 + a_im.size[1] + 24; cw = a_im.size[0] // 2 - 30
@@ -227,28 +224,28 @@ def p5(d_im, kd, e_im, ke, sc_im, g, m):
     assert xs + sc_im.size[0] <= WB - 90, ('page 5 too wide', xs + sc_im.size[0])
     by = y + 40 + max(d_im.size[1], e_im.size[1], sc_im.size[1]) + 24; cw = (WB - 180 - 60) // 2
     t = head(cv, x, by, 'EAST WALL AND NICHE')
-    y1 = bullets(cv, x, t, [f'Oak cabinets recessed flush with the wall, 24 in. deep in a 25 in. recess, floor to ceiling, {ftin(m["ewall_len"])} long, continuing the niche: glassware, serving pieces, bar stock.',
-                            f'{ftin(m["open_wall"])} of wall left open between the cabinets and the scullery door, in the oak wainscot. One wainscot panel south of the door.',
-                            'Scullery opening kept open, with an oak pocket door sized to FOR\'s 3\'-1-1/2" opening, sliding north into the open wall.',
-                            f'Niche {ftin(m["niche"][0])} wide, {m["niche"][1]} in. deep, oak-framed to the ceiling.',
+    y1 = bullets(cv, x, t, [f'One recess, {ftin(m["niche"][0])} long and 25 in. deep, oak-framed to the ceiling: {m["wine"]} in. wine column, {m["coffee"]} in. coffee and bar, {m["ewall_len"]:g} in. of cabinets.',
+                            f'Four equal oak doors, {m["door4"]:g} in. each, across the coffee uppers and the cabinets; the wine column keeps its 24 in. door.',
+                            f'{ftin(m["open_wall"])} of plain wall each side of the scullery door, in the oak wainscot. The recess ends within 1/2 in. of the range axis.',
+                            'Scullery opening: a pair of oak pocket leaves, one into each wall, for FOR\'s 3\'-1-1/2" opening. The other choice is no door.',
                             f'{m["wine"]} in. glass-door wine column, 84 in. tall, hinged on the coffee side, oak door above. Confirm its cutout depth against the {m["niche"][1]} in. niche.',
                             f'{m["coffee"]} in. coffee and bar: two drawers (refrigerated drawers an option), stone counter and back wall, two lit stone shelves (the lower on the 5\'-6" line), plumbed espresso machine. Water from the powder room wall.'], 21, cw)
     t = head(cv, x + cw + 60, by, 'SCULLERY')
     y2 = bullets(cv, x + cw + 60, t, [f'Counter {ftin(m["sc_counter"])}, wall to wall: {m["tray"]} in. tray pull-out, 15 in. trash, 36 in. sink centered on the window, 24 in. DW, {m["sc_draw"]} in. drawers.',
                                       'East wall bare: the tall storage is out.',
                                       f'Pantry {ftin(m["pantry_w"])} along the north wall, to the ceiling. The kitchen recess takes {m["pantry_lost"]} in. off its west end.',
-                                      f'Clear floor {ftin(m["sc_clear"][0])} x {ftin(m["sc_clear"][1])}, less a 25 x 14 in. corner at the recess.'], 21, cw)
+                                      f'Clear floor {ftin(m["sc_clear"][0])} x {ftin(m["sc_clear"][1])}, less a 25 x 26 in. corner at the recess.'], 21, cw)
     assert max(y1, y2) < HB - 84, ('page 5 overflows', max(y1, y2))
     return cv
 
 # ------------------------------------------------------------------ page 6: market, wood tone, cost
-BUDGET = [('Cabinetry and wainscot', '$87K to $116K', 'about 81 LF of fronts (talls counted twice) at $1,000 to $1,300 from a local custom shop, plus about 100 SF of wainscot'),
+BUDGET = [('Cabinetry and wainscot', '$89K to $118K', 'about 83 LF of fronts (talls counted twice) at $1,000 to $1,300 from a local custom shop, plus about 100 SF of wainscot'),
           ('Stone, fabricated and set', '$30K to $55K', 'about 240 SF; book-matched, mitered work runs above the $100 to $160 counter rate; one fabricator quote settles it'),
           ('Lintel frame, liner, blower, duct', '$8K to $14K', 'custom hoods run $5K to $15K'),
           ('Appliances', '$52K to $62K', 'columns $16.2K (12.13 prices); wine column $9.5K as priced at 18 in., more at the 24 in. drawn; range, ovens, DWs, espresso'),
           ('Table base, bronze plinth and pulls, LED, pendant', '$8K to $14K', ''),
           ('Sinks, faucets, disposers, pocket door, recess framing, appliance install', '$10K to $18K', ''),
-          ('Kitchen and scullery, total', '$195K to $279K', 'about 6 to 8 percent of a $3.4MM sale')]
+          ('Kitchen and scullery, total', '$197K to $281K', 'about 6 to 8 percent of a $3.4MM sale')]
 SAVE = ['Scullery fronts in matte lacquer in place of oak veneer: about $8K to $12K less.',
         'Wine column out, drawers and shelves in its place: about $10K less. The two $3.5MM to $4.0MM east Shenandoah comps both have one.',
         'Last, the lintel and back wall in 12 mm book-matched porcelain slab: about $3K to $6K less and a third to a half lighter, but it gives up the match with the island and table stone.',
