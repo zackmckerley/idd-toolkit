@@ -1,9 +1,11 @@
 """HD103 kitchen hearth wall study (owner 12.15.26: "my wif is saying i need more countertop space ... around the oven"; "show me a markup of
 this. im worried it looses some of my symmetry in the kitchen. we can adjust the fridge if needed").
 
-Two HELIOS sheets: the west wall as drawn (rev 15) beside options A and B at 1/2 in., and the plan as drawn beside option B at 3/8 in.
+Second pass, owner: "do i really need a seaprate freezer and fridge, do you think the oven is too close to the the wall?" Option C added.
+
+Two HELIOS sheets: the west wall as drawn (rev 15) and options A, B and C at 1/2 in.; the plan of option C at 3/8 in. with the notes.
     python3 khearth_markup_1215.py OUTDIR OUT.pdf
-Geometry is krev_1215.geom(hearth='r15' | 'A' | 'B'). The range, island, sink, pendants and south window do not move in either option."""
+Geometry is krev_1215.geom(hearth='r15' | 'A' | 'B' | 'C'). The range, island, sink, pendants and south window do not move in any option."""
 import sys, os
 OUT, OUTPDF = sys.argv[1], sys.argv[2]; sys.argv = [sys.argv[0], OUT, OUTPDF]
 import pymupdf as fitz
@@ -49,7 +51,9 @@ def elev(g, kind, k=6, ml=8, mr=6):
     else:
         st, nt = w['a0'], w['b1'] - w['a1']
         bracket(e, 0, w['a0'], 114, K.ftin(st), T); bracket(e, w['a1'], w['b1'], 114, K.ftin(nt), T)
-        if kind == 'B':
+        if kind == 'C': bracket(e, 0, w['p1'] + 3 + 1.5, 10, '3-3/4"', T - 1)
+        else: tag(cv, e.X(w['a0'] / 2), e.Y(10), 'OVEN AT THE WALL', T - 2)
+        if kind in ('B', 'C'):
             cv.rect(e.box(w['b1'] + 0.5, 0, fn, 120), outline=RED, width=3); tag(cv, e.X((w['b1'] + fn) / 2), e.Y(62), 'DRYWALL', T - 1); tag(cv, e.X((w['b1'] + fn) / 2), e.Y(55), 'PIER', T - 1)
     return cv.im
 
@@ -62,10 +66,14 @@ def plan(g, kind):
         for (a, b), d in ((g['baseS'], -0.75), (g['baseN'], 0.75)): tag(cv, P(tf + 0.25, 0)[0], P(0, (a + b) / 2 + d)[1], '27 IN.', T, anchor='lm')      # clear of the view markers
     else:
         for (a, b), d in ((g['baseS'], -0.6), (g['baseN'], 0.6)):
-            cv.rect(PB(KW, a, tf, b), outline=RED, width=4); tag(cv, P(tf + 0.25, 0)[0], P(0, (a + b) / 2 + d)[1], '45 IN.', T, anchor='lm')
+            cv.rect(PB(KW, a, tf, b), outline=RED, width=4); tag(cv, P(tf + 0.25, 0)[0], P(0, (a + b) / 2 + d)[1], f'{round((b - a) * 12)} IN.', T, anchor='lm')
         cv.rect(PB(KW, g['fin'][0], tf, g['fin'][1]), outline=RED, width=4); tag(cv, P(tf + 0.25, 0)[0], P(0, sum(g['fin']) / 2)[1], 'DRYWALL PIER', T, anchor='lm')
-        fx0 = g['pan_x']; fx1 = fx0 + (R.SCUL[2] - g['pan_x']) / 4
-        cv.rect(PB(fx0, R.SCUL[3], fx1, R.SC_N), fill=(255, 255, 255), outline=RED, width=4); tag(cv, P((fx0 + fx1) / 2, 0)[0], P(0, (R.SCUL[3] + R.SC_N) / 2)[1], 'FRZR', T - 4)
+        if kind == 'B':
+            fx0 = g['pan_x']; fx1 = fx0 + (R.SCUL[2] - g['pan_x']) / 4
+            cv.rect(PB(fx0, R.SCUL[3], fx1, R.SC_N), fill=(255, 255, 255), outline=RED, width=4); tag(cv, P((fx0 + fx1) / 2, 0)[0], P(0, (R.SCUL[3] + R.SC_N) / 2)[1], 'FRZR', T - 4)
+        if kind == 'C':
+            cv.rect(PB(KW, g['fridge'][0], tf, g['fridge'][1]), outline=RED, width=4); tag(cv, P(tf + 0.25, 0)[0], P(0, sum(g['fridge']) / 2)[1], '36 IN. FRIDGE', T, anchor='lm')
+            cv.rect(PB(KW, g['ovens'][0], tf, g['ovens'][1]), outline=RED, width=4); tag(cv, P(tf + 0.25, 0)[0], P(0, sum(g['ovens']) / 2 - 0.2)[1], 'OVENS FRAMED', T, anchor='lm')
     k = 27.0 / C.R; im = im.crop((0, 0, im.size[0], im.size[1] - 30)); return im.resize((int(im.size[0] * k * 2), int(im.size[1] * k * 2)), Image.LANCZOS)
 
 def wrap(sh, t, size, width):
@@ -80,16 +88,20 @@ def sh_len(t, size): return idd_sheet.FREG.text_length(t, fontsize=size) if hasa
 
 NOTES = [
     ('WHAT I QUESTIONED AND KEPT', [
-        'The range, island, sink, pendants and south window. None of them moves in either option; the range stays on the island centerline.',
+        'The range, island, sink, pendants and south window. None of them moves in any option; the range stays on the island centerline.',
         'Wall ovens in the south tower, and the fridge at the north end, nearest the table.']),
-    ('WHAT SHOULD CHANGE, IN BOTH OPTIONS', [
+    ('WHAT SHOULD CHANGE, IN EVERY OPTION', [
         'The 18 in. pull-out pantry comes out. The scullery pantry is 6\'-7" long.',
-        'The broom closet comes off this wall. It spends 20 in. of the best wall in the house on brooms, facing the dining table. Brooms go behind a scullery pantry door or in the garage wall. This reverses your call of this morning.',
-        'Counters go from 27 in. to 45 in. each side of the range. The drawers and the hood panels split in two each side, 22-1/2 in. apiece.']),
-    ('THE ONE DECISION: THE FREEZER', [
-        'Option A keeps the 18 in. freezer beside the fridge. The towers are 2\'-7-1/2" and 4\'-1-1/2": not matched.',
-        'Option B, recommended, moves the freezer to the first bay of the scullery pantry. The towers match at 2\'-7-1/2" and a 1\'-11-1/2" plain drywall pier closes the north end, so less cabinetry faces the dining table.',
-        'What B costs: frozen food and ice are about 24 ft from the range (walking path, estimate), and the scullery pantry drops from four bays to three. FOR to confirm the pantry is 24 in. clear in depth for the column.']),
+        'The broom closet comes off this wall. It spends 20 in. of the best wall in the house on brooms, facing the dining table. Brooms go behind a scullery pantry door or in the garage wall. This reverses your call of this morning.']),
+    ('THE DECISION: THE FRIDGE AND FREEZER', [
+        'Option A keeps the 30 in. and 18 in. columns together. 45 in. of counter each side, but the towers are 2\'-7-1/2" and 4\'-1-1/2": not matched.',
+        'Option B splits them. 45 in. each side and matched 2\'-7-1/2" towers, but the freezer is in the scullery pantry, about 24 ft from the range (walking path, estimate), and the pantry drops from four bays to three.',
+        'Option C, recommended, is one 36 in. panel-ready fridge with two freezer drawers below. Towers match at 3\'-1-1/2", the freezer stays in the kitchen, the scullery pantry keeps four bays, and the counters are 39 in. each side.',
+        'What C costs: 6 in. less counter each side than A and B; less cold storage than the pair (roughly a fifth, estimate; check the spec sheets); and every visible comp sale at $3.5MM and up had separate columns, while the $3.25MM west side record had a single unit (12.13.26 comp read). It is about $4.6K cheaper than the pair (12.13.26 comparison, estimate).']),
+    ('THE OVENS AND THE SOUTH WALL', [
+        'As issued in rev 15 the ovens are 18-3/4 in. off the south wall. No problem.',
+        'Options A and B push them to 3/4 in. off the wall, which is a problem: the cabinet doors above and below cannot open past 90 degrees, their pulls hit the plaster, and you stand at the oven with the wall at your elbow. Either would need a 3 in. filler at the wall, taking the south counter to 42 in.',
+        'Option C frames the ovens with 3 in. of walnut each side, so they stand 3-3/4 in. off the wall and the oven tower comes out the same width as the fridge tower.']),
     ('LOOKED AT AND NOT RECOMMENDED', [
         'Keeping both 4\'-1-1/2" towers and sliding the range 9-1/2 in. north. It gains only 9-1/2 in. a side, and the island and casual table move with the range, cutting the gap to the dining chairs from 42 in. to about 32 in.'])]
 
@@ -104,27 +116,26 @@ def notes(sh, x, y, width):
     return y
 
 def build():
-    os.makedirs(OUT, exist_ok=True); R.set_wood('smoked'); G = {h: R.geom(hearth=h) for h in ('r15', 'A', 'B')}
+    os.makedirs(OUT, exist_ok=True); R.set_wood('smoked'); G = {h: R.geom(hearth=h) for h in ('r15', 'A', 'B', 'C')}
     doc = fitz.open()
     # sheet 1: elevations
     sh = S(doc); sh.frame2(['HEARTH WALL STUDY', 'WEST WALL OPTIONS'], 'SK-241.1', '1/2" = 1\'-0"')
     ims = {h: elev(G[h], h) for h in G}; w, h_ = ims['r15'].size[0] / 2, ims['r15'].size[1] / 2; gap = 26; cw = (X1 - X0 - gap) / 2
     assert w <= cw and 2 * (h_ + 26) + 14 <= Y1 - Y0, ('elevations do not fit', w, cw, h_)
-    ya = Y0; yb = Y0 + h_ + 26 + 14
-    cells = (('r15', X0, ya, 'AS DRAWN, REV 15: 27 IN. OF COUNTER EACH SIDE OF THE RANGE'), ('A', X0, yb, 'OPTION A: 45 IN. EACH SIDE, FREEZER STAYS, TOWERS NOT MATCHED'),
-             ('B', X0 + cw + gap, yb, 'OPTION B, RECOMMENDED: 45 IN. EACH SIDE, MATCHED TOWERS, FREEZER TO THE SCULLERY'))
+    ya = Y0; yb = Y0 + h_ + 26 + 14; xb = X0 + cw + gap
+    cells = (('r15', X0, ya, 'AS DRAWN, REV 15: 27 IN. OF COUNTER EACH SIDE OF THE RANGE'), ('C', xb, ya, 'OPTION C, RECOMMENDED: ONE 36 IN. FRIDGE AND FREEZER, MATCHED TOWERS, 39 IN. EACH SIDE'),
+             ('A', X0, yb, 'OPTION A: 45 IN. EACH SIDE, COLUMNS STAY TOGETHER, TOWERS NOT MATCHED'), ('B', xb, yb, 'OPTION B: 45 IN. EACH SIDE, MATCHED TOWERS, FREEZER TO THE SCULLERY'))
     for hk, x, y, cap in cells:
         sh.text(x + 4, y + 12, cap, 11, INK, bold=True, raw=True); sh.image(ims[hk], x, y + 22, 'hearth_' + hk); gscale(sh, x + 30, y + 22 + (132 + 6 + 22) * 3.0, 36.0)
-    yy = notes(sh, X0 + cw + gap + 10, ya + 12, cw - 30); assert yy < yb - 4, ('notes overflow', yy, yb)
-    # sheet 2: plans
-    sh = S(doc); sh.frame2(['HEARTH WALL STUDY', 'PLAN, OPTION B'], 'SK-241.2', '3/8" = 1\'-0"')
-    pa, pb = plan(G['r15'], 'r15'), plan(G['B'], 'B'); pw, ph = pa.size[0] / 2, pa.size[1] / 2; gap = 40
-    assert 2 * pw + gap <= X1 - X0 and ph + 44 <= Y1 - Y0, ('plans do not fit', pw, ph)
-    x = X0 + (X1 - X0 - 2 * pw - gap) / 2; y = Y0 + 26
-    for im, cap, nm in ((pa, 'AS DRAWN, REV 15', 'plan_r15'), (pb, 'OPTION B, RECOMMENDED: MATCHED TOWERS, FREEZER IN THE SCULLERY PANTRY', 'plan_B')):
-        sh.text(x, Y0 + 12, cap, 11, INK, bold=True, raw=True); sh.image(BK.plan_image(im, 54.0), x, y, nm); sh.p.draw_rect(fitz.Rect(x, y, x + pw, y + ph), color=GREY, width=0.5)
-        gscale(sh, x + pw - 8 * 27 - 70, y + 52, 27.0, (0, 2, 4, 8), 2, back=True); x += pw + gap
-    sh.text(X0 + (X1 - X0 - 2 * pw - gap) / 2, y + ph + 16, 'Option A is the same plan with the 18 in. freezer left beside the fridge, where B shows the drywall pier. Red line: the range and island centerline, which does not move.', 9.5, INK, raw=True)
+    # sheet 2: the plan of option C, with the notes
+    sh = S(doc); sh.frame2(['HEARTH WALL STUDY', 'PLAN, OPTION C'], 'SK-241.2', '3/8" = 1\'-0"')
+    pc = plan(G['C'], 'C'); pw, ph = pc.size[0] / 2, pc.size[1] / 2
+    assert ph + 44 <= Y1 - Y0, ('plan does not fit', pw, ph)
+    x = X0; y = Y0 + 26
+    sh.text(x, Y0 + 12, 'OPTION C, RECOMMENDED', 11, INK, bold=True, raw=True); sh.image(BK.plan_image(pc, 54.0), x, y, 'plan_C'); sh.p.draw_rect(fitz.Rect(x, y, x + pw, y + ph), color=GREY, width=0.5)
+    gscale(sh, x + pw - 8 * 27 - 70, y + 52, 27.0, (0, 2, 4, 8), 2, back=True)
+    sh.text(x, y + ph + 16, 'Red line: the range and island centerline, which does not move.', 9.5, INK, raw=True)
+    yy = notes(sh, x + pw + 44, Y0 + 12, X1 - (x + pw + 44) - 10); assert yy < Y1, ('notes overflow', yy)
     idd_sheet.fix_soft_hyphen(doc); doc.set_metadata({'title': os.path.splitext(os.path.basename(OUTPDF))[0], 'author': 'Zack McKerley', 'subject': 'Villa Shenandoah kitchen hearth wall study'})
     doc.save(OUTPDF, garbage=3, deflate=True); print('saved', OUTPDF, doc.page_count, os.path.getsize(OUTPDF))
 

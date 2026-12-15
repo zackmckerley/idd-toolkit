@@ -58,17 +58,20 @@ def ls(e, base=10.0):
 
 def geom(dining_cy=44.0, hearth='r15'):
     """hearth: 'r15' as issued; 'A' and 'B' are the 12.15.26 wider-hearth studies (pull-out pantry and broom closet out, 45 in. of counter
-    each side of the range, range unmoved): A keeps the freezer on the wall, B moves it to the scullery so the two towers match."""
+    each side of the range, range unmoved): A keeps the freezer on the wall, B moves it to the scullery so the two towers match.
+    'C' swaps the column pair for one 36 in. fridge with freezer drawers: matched 37-1/2 in. towers, the ovens framed by 3 in. stiles (so they
+    stand 3-3/4 in. off the south wall), 39 in. of counter each side."""
     g = {}; g['hearth'] = hearth
     y = KS                                      # towers start at the south wall (owner 12.15.26)
-    wide = hearth in ('A', 'B'); PW = 0 if wide else 18; CW = 45 if wide else 27; FZ = 0 if hearth == 'B' else 18
-    g['pantry'] = (y + 0.75 / 12, y + (0.75 + PW) / 12); g['ovens'] = (g['pantry'][1], g['pantry'][1] + 30 / 12)
+    wide = hearth in ('A', 'B', 'C'); PW = 0 if wide else 18; CW = {'A': 45, 'B': 45, 'C': 39}.get(hearth, 27); FZ = 0 if hearth in ('B', 'C') else 18
+    OS = 3.0 if hearth == 'C' else 0.0; FW = 36 if hearth == 'C' else 30; g['oven_stile'] = OS      # C: 3 in. stiles each side of the 30 in. ovens
+    g['pantry'] = (y + 0.75 / 12, y + (0.75 + PW) / 12); g['ovens'] = (g['pantry'][1], g['pantry'][1] + (30 + 2 * OS) / 12)
     g['sblock'] = (y, g['ovens'][1] + 0.75 / 12); y = g['sblock'][1]
     g['alcove'] = (y, y + (2 * CW + 36) / 12)
     g['baseS'] = (y, y + CW / 12); g['range'] = (g['baseS'][1], g['baseS'][1] + 3.0); g['baseN'] = (g['range'][1], g['alcove'][1])
     g['rcl'] = sum(g['range']) / 2
     y = g['alcove'][1]
-    g['fridge'] = (y + 0.75 / 12, y + 30.75 / 12); g['freezer'] = (g['fridge'][1], g['fridge'][1] + FZ / 12)
+    g['fridge'] = (y + 0.75 / 12, y + (0.75 + FW) / 12); g['freezer'] = (g['fridge'][1], g['fridge'][1] + FZ / 12)
     g['nblock'] = (y, g['freezer'][1] + 0.75 / 12)
     g['broom'] = (g['nblock'][1], g['nblock'][1]) if wide else (g['nblock'][1] + 1 / 12, g['nblock'][1] + 19 / 12)      # broom closet north of the freezer, same 28-1/2 in. depth; none in A and B
     g['fin_n'] = KS + 212.5 / 12                                           # north face of the drywall return: fixed by the pier move, whatever the millwork does
@@ -260,10 +263,10 @@ def lintel(e, a, b, bottom=DATUM, seed=43):
     e.fill(a, bottom, b, bottom + 0.75, (150, 140, 126))
     e.cv.glow(e.box(a + 4, bottom - 9, b - 4, bottom - 0.5), blur=10, strength=0.42)
 
-def oven_tower(e, a, b, seed=93):
+def oven_tower(e, a, b, seed=93, stile=0.0):
     """Wall oven 18 to 47, speed oven 48 to 66: the speed oven head on the 66 in. datum."""
     e.oak(a, 4, b, 132, seed=seed); e.toe(a, b)
-    e.doors(a, b, 4, 18, 1, seed=seed + 1); e.oven(a + 1.5, b - 1.5, 18, 47); e.oven(a + 1.5, b - 1.5, 48, DATUM)
+    e.doors(a, b, 4, 18, 1, seed=seed + 1); e.oven(a + 1.5 + stile, b - 1.5 - stile, 18, 47); e.oven(a + 1.5 + stile, b - 1.5 - stile, 48, DATUM)
     e.doors(a, b, DATUM, 84, 1, seed=seed + 2); e.doors(a, b, 84, 132, 1, seed=seed + 3)
     e.label((a + b) / 2, 30.5, 'OVEN', ls(e, 11), (230, 230, 230)); e.label((a + b) / 2, 57, 'SPEED', ls(e, 11), (230, 230, 230))
 
@@ -372,6 +375,7 @@ def west_labels(e, g, uppers_alt=False):
     if p1 - p0 > 1: e.label((p0 + p1) / 2, 92, 'PANTRY', s, (244, 238, 230))
     if b1 - z1 > 1: e.label((z1 + b1) / 2, 92, 'BROOM', s, (244, 238, 230))
     e.label((f0 + f1) / 2, 92, 'FRIDGE', s, (244, 238, 230))
+    if g.get('hearth') == 'C': e.label((f0 + f1) / 2, 24, 'FREEZER', s, (244, 238, 230))
     if z1 - f1 > 1: e.label((f1 + z1) / 2, 92, 'FRZR', s, (244, 238, 230))
     e.dim([0, a0, w['rs'], w['re'], a1, b1, (g['fin'][1] - KS) * 12])
 
@@ -392,8 +396,11 @@ def draw_west(e, g, L, uppers_alt=False):
     e.cv.line([(e.X(rc), e.Y(pz)), (e.X(rc + 10), e.Y(pz)), (e.X(rc + 10), e.Y(pz - 2.5))], fill=(70, 70, 72), width=max(2, int(e.k * 0.45)))
     e.oak(r1, 0, p0, 132, seed=60); e.oak(o1, 0, a0, 132, seed=61)
     if p1 - p0 > 1: tall_doors(e, p0, p1, seed=90); pull_v(e, p1 - 3.0, 30, 54)
-    oven_tower(e, p1, o1)
-    tall_doors(e, f0, f1, seed=11); pull_v(e, f0 + 2.0, 30, 54)               # fridge hinged north: pull on the south edge
+    oven_tower(e, p1, o1, stile=g.get('oven_stile', 0.0))
+    if g.get('hearth') == 'C':                                                 # one 36 in. unit: fridge door over two freezer drawers
+        tall_doors(e, f0, f1, low=(34, 84), seed=11); e.doors(f0, f1, 4, 19, 1, seed=15); e.doors(f0, f1, 19, 34, 1, seed=16); pull_v(e, f0 + 2.0, 44, 68)
+        for yy in (16.5, 31.5): e.fill(f0 + 9, yy, f1 - 9, yy + 1, (92, 78, 62))
+    else: tall_doors(e, f0, f1, seed=11); pull_v(e, f0 + 2.0, 30, 54)               # fridge hinged north: pull on the south edge
     if z1 - f1 > 1: tall_doors(e, f1, z1, seed=14); pull_v(e, f1 + 2.0, 30, 54)
     e.oak(a1, 0, f0, 132, seed=62)
     if b1 - z1 > 0.5: e.oak(z1, 0, b1, 132, seed=63) if g.get('hearth', 'r15') != 'r15' else tall_doors(e, z1, b1, seed=88)                                              # broom closet: one more door in the same run, same 1/8 in. joints (owner 12.15: no separator)   # shadow joint, touch latch   # broom closet, in the tower plane
