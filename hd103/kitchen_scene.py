@@ -291,7 +291,7 @@ so.rotation_euler = (math.radians(58), 0, math.radians(-68))                    
 
 # ---------------------------------------------------------------- cameras
 VIEWS = {'foyer': ((172, 236, 60), (10, 92, 50), 24, 0.0), 'corner': ((172, 14, 60), (0, 112, 52), 22, 0.0), 'detail': ((68, 124, 58), (0, 80, 58), 26, 0.0),
-         'east': ((104, Y(G['ewall'][0] / 2 + G['NICHE'][3] / 2), 60), (RW, Y(G['ewall'][0] / 2 + G['NICHE'][3] / 2), 60), 19, 0.03), 'scullery2': ((SC0 + 5, 74, 60), (SC1 - 8, 14, 44), 16, 0.0), 'scullery': (((SC0 + SC1) / 2 + 6, 108, 60), ((SC0 + SC1) / 2 + 6, 0, 60), 17, -0.02)}
+         'east': ((104, Y(G['ewall'][0] / 2 + G['NICHE'][3] / 2), 60), (RW, Y(G['ewall'][0] / 2 + G['NICHE'][3] / 2), 60), 19, 0.03), 'scullery2': ((SC0 + 5, 78, 60), (SC1 - 6, 20, 60), 16, -0.10), 'scullery': (((SC0 + SC1) / 2 + 6, 108, 60), ((SC0 + SC1) / 2 + 6, 0, 60), 17, -0.02)}
 def render(view, w, h, samples, out):
     loc, tgt, lens, shift = VIEWS[view]
     cam = bpy.data.cameras.new('cam'); cam.lens = lens; cam.sensor_width = 36; cam.shift_y = shift; cam.clip_start = 0.05

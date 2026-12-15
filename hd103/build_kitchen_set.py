@@ -115,7 +115,7 @@ def sheet_render(doc, path, caption, no, title):
     x = X0 + (X1 - X0 - w) / 2; y = Y0 + (Y1 - Y0 - h - 30) / 2 + 26
     jp = os.path.join(OUT, 'render_' + no.replace('.', '_') + '.jpg'); im.save(jp, quality=92); sh.p.insert_image(fitz.Rect(x, y, x + w, y + h), filename=jp)
     sh.text(x, y - 10, caption, 11.5, INK, bold=True, raw=True)
-    sh.text(x, y + h + 14, 'Computer rendering for design review. Stone, wood and leather are generated stand-ins for the picked finishes; the view outside is a stock image, not the site.', 8.5, INK, raw=True)
+    sh.text(x, y + h + 14, 'Rendering for design review: built from these drawings, then finished with an image model. Stone, wood and leather stand in for the picked finishes; the view outside is not the site.', 8.5, INK, raw=True)
 
 def build():
     os.makedirs(OUT, exist_ok=True); g = R.geom(); R.set_wood('smoked')
