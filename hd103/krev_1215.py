@@ -211,6 +211,7 @@ def plan(g, show_dims=True):
     p.note(21.95, sum(g['baseN']) / 2, 'HEARTH', 11, LBL)
     p.marker(25.6, g['rcl'] + 2.4, 'A', 'W'); p.marker(25.6, g['rcl'] - 2.6, 'B', 'E'); p.marker(33.3, 20.2, 'C', 'S')
     p.marker(33.0, 24.9, 'D', 'E'); p.marker(39.6, 23.4, 'E', 'S'); p.marker(33.0, 29.2, 'F', 'W')
+    p.marker(42.4, 26.7, 'G', 'N'); p.marker(43.5, 23.3, 'H', 'E'); p.marker(37.9, 21.9, 'J', 'W')          # scullery: north, east and west walls (owner 12.15: all elevations)
     if show_dims:
         p.dimline((tf, g['rcl'] + 1.0), (x0, g['rcl'] + 1.0), ftin(round((x0 - tf) * 12)), (0, -15))
         p.dimline((x1, g['rcl'] + 1.0), (g['ewall_x'], g['rcl'] + 1.0), ftin(round((g['ewall_x'] - x1) * 12)), (0, -15))
@@ -475,7 +476,7 @@ def elev_east(cv, ox, oy, k, g):
 
 # ------------------------------------------------------------------ E: scullery south wall, looking south
 def elev_scullery(cv, ox, oy, k, g):
-    sc0, _, sc1, _ = SCUL; L = (sc1 - sc0) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall()
+    sc0, _, sc1, _ = SCUL; L = (sc1 - sc0) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall(SCP)
     xr = lambda x: (sc1 - x) * 12
     e.stone(0, 36, L, 72, seed=55); e.window(xr(SC_WIN[1]), xr(SC_WIN[0]), 72, 96)
     tl = xr(g['sc_tall_x']); f1 = xr(g['sc_run_end']); d0, d1 = xr(g['sc_dw'][1]), xr(g['sc_dw'][0]); s0, s1 = xr(g['sc_sink'][1]), xr(g['sc_sink'][0])
@@ -487,8 +488,82 @@ def elev_scullery(cv, ox, oy, k, g):
     e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
     s = ls(e)
     for a, b, t in ((d0, d1, 'DW'), (s0, sx, 'SINK'), (t0, t1, 'TRASH')): e.label((a + b) / 2, 22, t, s, (60, 50, 40))
+    e.label(L * 0.24, 58, 'PORCELAIN SPLASH', s - 1, (120, 110, 100))
     e.dim([0, d0, d1, s1, t1, L])
     return e
+
+# ------------------------------------------------------------------ G, H, J: the other three scullery walls (owner 12.15: "you missed some in the scullery")
+PLAS = (229, 220, 205)                          # limestone-tone plaster
+SCP = (236, 230, 219)                           # scullery paint, color-matched to the plaster
+SC_N = 30.30                                    # back of the pantry (north wall face)
+
+def sc_band(e, a, b):
+    e.fill(a, SOF, b, 132, (246, 244, 240)); e.fill(a, SOF - 0.5, b, SOF, (58, 50, 44))
+
+def counter_section(e, a, b, wall):
+    """The scullery sink counter cut in section: 24 in. carcass, lacquer front, toe set back, stone top 25-3/4 in. deep, splash to 6'-0" on the wall."""
+    sg = 1 if wall == 'R' else -1; w = b if wall == 'R' else a
+    def bx(d0, d1, y0, y1, col, outline=None):
+        xa, xb = w - sg * d0, w - sg * d1; e.fill(min(xa, xb), y0, max(xa, xb), y1, col, outline=outline)
+    bx(0, 21, 0, 4, (70, 62, 54)); bx(0, 24, 4, 34.75, (196, 192, 186), (120, 116, 110)); bx(24, 24.75, 4, 34.75, LACQ8, (120, 116, 110))
+    bx(0, 0.75, 36, 72, LIME, (150, 140, 128)); bx(0, 25.75, 34.75, 36, LIME, (120, 112, 100))
+
+def elev_sc_north(cv, ox, oy, k, g):
+    sc0, _, sc1, _ = SCUL; L = (sc1 - sc0) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall(SCP)
+    px = (g['pan_x'] - sc0) * 12; n = 4; w = (L - px) / n
+    e.toe(px, L); e.doors(px, L, 4, 84, n, color=LACQ8); e.doors(px, L, 84, SOF, n, color=LACQ8)
+    for j in range(n): pull_v(e, px + j * w + (w - 3.0 if j % 2 == 0 else 2.0), 30, 54)             # two pairs, pulls at the meeting edges
+    sc_band(e, px, L)
+    e.cv.shadow([(e.X(px), e.Y(132)), (e.X(px + 1.5), e.Y(132)), (e.X(px + 1.5), e.Y(0)), (e.X(px), e.Y(0))], off=(5, 0), blur=6, strength=0.35)
+    e.fill(0, 0, px, 132, SCP); e.cv.line([(e.X(px), e.Y(0)), (e.X(px), e.Y(132))], fill=(110, 104, 96), width=2)      # back of the kitchen recess, 26 in. in front of the pantry
+    e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
+    s = ls(e)
+    e.label(px + 1.5 * w, 104, 'PANTRY', s, (110, 100, 90)); e.label(px + 1.5 * w, 98, 'LACQUER', s - 1, (110, 100, 90)); e.label((px + L) / 2, 126, 'DRYWALL BAND', s - 1, (120, 114, 106))
+    e.label(px / 2, 70, 'PAINTED', s - 1, (120, 112, 104)); e.label(px / 2, 65, 'DRYWALL', s - 1, (120, 112, 104)); e.label(px / 2, 56, 'BACK OF', s - 1, (140, 132, 124)); e.label(px / 2, 51, 'RECESS', s - 1, (140, 132, 124))
+    e.dim([0, px] + [px + j * w for j in range(1, n + 1)])
+    return e
+
+def elev_sc_east(cv, ox, oy, k, g):
+    L = (SC_N - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall(PLAS)
+    xn = lambda y: (SC_N - y) * 12; pf = xn(SCUL[3]); cf = xn(KS + CD)
+    e.cv.glow(e.box(pf + 4, 119, L - 4, 129), blur=9, strength=0.5); e.fill(pf - 8, 132, L + 8, 141, (255, 255, 255))      # LED wash from a ceiling slot; nothing above the ceiling line
+    cut_block(e, 0, pf, 0, SOF); cut_block(e, 0, pf, SOF, 132)
+    counter_section(e, cf, L, 'R')
+    e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
+    s = ls(e); mid = (pf + cf) / 2
+    e.label(mid, 68, 'LIMESTONE-TONE PLASTER', s, LBL); e.label(mid, 62, 'FLOOR TO CEILING', s - 1, LBL); e.label(mid, 114, 'LED WASH FROM A CEILING SLOT', s - 1, (140, 120, 90))
+    e.label(pf / 2, 66, 'PANTRY', s - 1, (90, 86, 80)); e.label(pf / 2, 61, 'IN SECTION', s - 1, (90, 86, 80)); e.label(pf / 2, 126, 'BAND', s - 1, (90, 86, 80))
+    e.label((cf + L) / 2 - 1, 20, 'COUNTER', s - 1, (90, 86, 80)); e.label((cf + L) / 2 - 1, 15, 'IN SECTION', s - 1, (90, 86, 80))
+    e.dim([0, pf, cf, L])
+    return e
+
+def elev_sc_west(cv, ox, oy, k, g):
+    L = (SC_N - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall(SCP)
+    xi = lambda y: (y - KS) * 12; cf = xi(KS + CD); o0, o1 = xi(g['open'][0]), xi(g['open'][1]); rb = xi(g['ewall'][0] - 0.33); pf = xi(SCUL[3])
+    e.cv.gradient_v(e.box(o0, 0, o1, 96), (214, 210, 204), (232, 229, 224))                             # FOR's opening, no door: the kitchen beyond
+    for x in (o0, o1): e.fill(x - 0.5, 0, x + 0.5, 96, (150, 144, 136))
+    e.fill(o0, 96, o1, 97, (150, 144, 136))
+    e.cv.shadow([(e.X(rb - 1.5), e.Y(132)), (e.X(rb), e.Y(132)), (e.X(rb), e.Y(0)), (e.X(rb - 1.5), e.Y(0))], off=(-5, 0), blur=6, strength=0.35)
+    e.fill(rb, 0, pf, 132, SCP); e.cv.line([(e.X(rb), e.Y(0)), (e.X(rb), e.Y(132))], fill=(110, 104, 96), width=2)      # back of the kitchen recess, 25 in. into the room
+    cut_block(e, pf, L, 0, SOF); cut_block(e, pf, L, SOF, 132)
+    counter_section(e, 0, cf, 'L')
+    e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
+    s = ls(e)
+    e.label((o0 + o1) / 2, 62, 'OPENING,', s - 1, (96, 90, 84)); e.label((o0 + o1) / 2, 57, 'KITCHEN BEYOND', s - 1, (96, 90, 84))
+    e.label((o1 + rb) / 2, 110, 'PAINTED', s - 1, (120, 112, 104)); e.label((o1 + rb) / 2, 105, 'DRYWALL', s - 1, (120, 112, 104))
+    e.label((rb + pf) / 2, 70, 'BACK OF', s - 1, (120, 112, 104)); e.label((rb + pf) / 2, 65, 'RECESS', s - 1, (120, 112, 104))
+    e.label((pf + L) / 2, 66, 'PANTRY', s - 1, (90, 86, 80)); e.label((pf + L) / 2, 61, 'IN SECTION', s - 1, (90, 86, 80)); e.label((pf + L) / 2, 126, 'BAND', s - 1, (90, 86, 80))
+    e.label(cf / 2 + 1, 20, 'COUNTER', s - 1, (90, 86, 80)); e.label(cf / 2 + 1, 15, 'IN SECTION', s - 1, (90, 86, 80))
+    e.dim([0, o0, o1, rb, pf, L])
+    return e
+
+def vdim(e, ys, off=22, sz=12):
+    """Vertical dimension string outside the left end of an elevation: floor to ceiling, one tick per height."""
+    f = e.cv.pxs; xb = e.X(0) - 5 * e.k - off * f
+    e.cv.line([(xb, e.Y(ys[0])), (xb, e.Y(ys[-1]))], fill=(90, 90, 90), width=1)
+    for y in ys: e.cv.line([(xb - 5 * f, e.Y(y)), (xb + 5 * f, e.Y(y))], fill=(90, 90, 90), width=1)
+    for a, b in zip(ys, ys[1:]):
+        if e.Y(a) - e.Y(b) > 16 * f: e.cv.text((xb - 8 * f, (e.Y(a) + e.Y(b)) / 2), ftin(b - a), sz, (70, 70, 70), anchor='rm')
 
 def elev_img(fn, L, g, k=3.4, **kw):
     cv = Canvas(int((L + 40) * k), int((132 + 34) * k), (255, 255, 255)); cv.pxs = k / 3.4
