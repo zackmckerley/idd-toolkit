@@ -11,7 +11,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hd103_k3'
 PDF = sys.argv[2] if len(sys.argv) > 2 else os.path.join(OUT, '261215.HD103.KitchenScheme2Rev.pdf')
 WB, HB = 3400, 2200
 INK, SOFT, RUST = (40, 36, 32), (110, 104, 96), (150, 60, 40)
-FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 10  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
+FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 11  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
 TOTAL = 7
 
 def page(title, sub, n):
@@ -50,8 +50,8 @@ def numbers(cv, x, y, rows, w, sz=21, col=470, bold_last=False):
 
 def swatches(cv, x, y, sz=130, gap=230):
     items = [(R.tex_oak(sz, sz, True, 3), 'WALNUT-TONED WOOD', 'towers, bases, wainscot'),
-             (R.tex_stone(sz, sz, seed=5), 'HONED BEIGE LIMESTONE', 'back wall, island, table, counters'),
-             (Image.new('RGB', (sz, sz), R.LACQ8), 'GREIGE MATTE LACQUER', 'hood cabinets'),
+             (R.tex_stone(sz, sz, seed=5), 'HONED BEIGE LIMESTONE', 'island, table, counters; porcelain to match on the walls'),
+             (Image.new('RGB', (sz, sz), R.LACQ8), 'GREIGE MATTE LACQUER', 'hood cabinets, scullery fronts'),
              (Image.new('RGB', (sz, sz), K.BRONZE), 'DARK BRONZE', 'pulls, plinth, pendants'),
              (Image.new('RGB', (sz, sz), (38, 38, 40)), 'BLACK', 'faucets, ovens, pot filler')]
     for i, (im, a, b) in enumerate(items):
@@ -76,7 +76,8 @@ def p1(pim, g, m):
                        'Towers, counters and cabinets sit flush, 28-1/2 in. deep, the length of the wall. The range, the island sink and the island sit on one axis, with a limestone table for four stepping down off the island and four stools along its east side. '
                        'Colors follow your inspiration image: honed beige limestone, greige lacquer, walnut, black fittings.', 23, wd) + 14
     y = head(cv, x, y, 'YOUR LATEST COMMENTS, AS DRAWN')
-    y = bullets(cv, x, y, ['Drywall band: every tall cabinet now stops at 10\'-0" under 1 ft of drywall, flush with the cabinet faces behind a 1/2 in. shadow reveal: the west wall, the east recess and the scullery pantry. With the south wall and the north return, the millwork sits in a drywall frame.',
+    y = bullets(cv, x, y, ['Six savings you picked, about $19K to $33K together (estimate): scullery fronts in matte lacquer, a flat wood face on the east side of the island, stock bronze pulls, the scullery opening left open with no door, limestone-look porcelain on the back wall and the recess, and wood shelves at the coffee bar. The wine column stays.',
+                           'Drywall band: every tall cabinet now stops at 10\'-0" under 1 ft of drywall, flush with the cabinet faces behind a 1/2 in. shadow reveal: the west wall, the east recess and the scullery pantry. With the south wall and the north return, the millwork sits in a drywall frame.',
                            'Fourth stool: four counter stools on the east side of the island, 24 in. apiece.',
                            'Walls: the walls I added are now drawn the way FOR draws theirs, hatched outside walls and plain partitions. The fridge and freezer door swings are off the plan.',
                            'Lights: one slim linear pendant over the island and a matching one over the table, undersides on the 6\'-0" line. Page 7 is the lighting plan, now with a chandelier over the dining table and the scullery downlights re-laid.',
@@ -85,7 +86,7 @@ def p1(pim, g, m):
     y = head(cv, x, y, 'EARLIER 12.15 DECISIONS, STILL DRAWN')
     y = bullets(cv, x, y, [f'Dining: Option 1. The table and the four casual seats stay, and FOR moves the 2\'-8" pier to the south end of the dining windows, so the glass centers within {m["win_off"]} in. of the table.',
                            f'East wall: one recess, {ftin(m["niche"][0])} long, with {m["wine"]} in. wine, {m["coffee"]} in. coffee and bar and {m["ewall_len"]:g} in. of cabinets; {ftin(m["open_wall"])} of plain drywall each side of the scullery door.',
-                           f'Scullery: window and sink centered on the room (FOR moves the window {m["sc_win_move"]} in. east), east wall bare, door a pair of pocket leaves or none.',
+                           f'Scullery: window and sink centered on the room (FOR moves the window {m["sc_win_move"]} in. east), east wall bare, the opening left open as FOR drew it.',
                            'West wall: drywall return at the north end; pot filler over the range; casual chairs pushed in, dining chairs half way in.'], sz, wd) + 2
     y = head(cv, x, y + 2, 'TRADE-OFFS')
     y = bullets(cv, x, y, [f'With the east chairs or the stools in use, about {m["seat_e_to_wall"]} in. remains behind them: you can reach the coffee and wine, but it is a squeeze to pass.',
@@ -115,7 +116,7 @@ def p2(f_im, kf, g, m):
     ty = bullets(cv, xr, ty, ['One plane. Towers, counters and hood cabinets sit flush the length of the wall, between the south wall and a drywall return.',
                               'One axis. The range, the sink and the island line up, and you read it from the foyer side.',
                               'Three materials, from your inspiration image: walnut-toned wood, honed beige limestone, greige lacquer. Black only at the fittings and ovens.',
-                              'An island that reads as furniture: limestone block with waterfall ends, a reeded face behind four stools, a bronze plinth with a line of light under it.',
+                              'An island that reads as furniture: limestone block with waterfall ends, a flat walnut-toned face behind four stools, a bronze plinth with a line of light under it.',
                               'A limestone table for four on a fluted drum, stepping down off the island.',
                               'Appliances recede. The hood is inside the lacquer cabinets, the columns sit flush in the towers, the second sink and dishwasher are in the scullery, coffee and wine are in the recess.',
                               'Two slim linear pendants, island and table, hang on the 6\'-0" line of the hood cabinets, so they do not cut the hearth.'], 21, wd)
@@ -133,12 +134,11 @@ def p3(a_im, ka, alt_im, kalt, g, m):
     ty = bullets(cv, xr, ty, [f'Greige lacquer cabinets across the full {ftin(m["alcove"])} hearth, flush with the towers: four doors wide, two equal rows, 6\'-0" to 8\'-0" and 8\'-0" to 10\'-0", under the drywall band.',
                               'The hood liner (42 in. minimum) sits in the underside of the two middle cabinets, with LED along the whole underside. The middle doors are fixed panels or shallow storage in front of the duct.',
                               'Why it replaced the stone lintel: about $4K to $8K less (estimate), no steel frame, no 700 to 1,100 lb of stone to hang. What it gives up: the stone running from the counter to the ceiling.',
-                              'Back wall: honed limestone from the counter to the cabinets, one slab each side of a center joint, with the pot filler.'], 19, wd) + 4
+                              'Back wall: limestone-look porcelain slab from the counter to the cabinets, with the pot filler. Real limestone stays on the counters, the island and the table.'], 19, wd) + 4
     ty = head(cv, xr, ty, 'FOR TO CONFIRM')
     ty = bullets(cv, xr, ty, ['Hood: liner with its blower serviced from below, or a remote blower; duct route and cap (the west wall faces SW 22nd Ave); make-up air: Florida exempts single-family hoods up to 800 CFM where no gravity-vent appliance is in the conditioned space (2014 HB 7147; FBC Residential M1503.6), so confirm against the liner chosen.',
                               'Fridge and freezer columns set about 4-1/2 in. forward in the 28-1/2 in. towers (Thermador installation guide).',
                               'Circuits: range (50A), wine column, espresso (with water and a drain), refrigerated drawers if chosen; 3 island receptacles (NEC 2020).',
-                              'Heavy-duty frames for the pair of pocket leaves (drawn 8\'-0") in the 4 in. partition, one each side of the scullery opening; no fasteners into the pockets.',
                               f'West wall: {m["west_mill"]} in. of millwork in a wall scaled at 210 in. on a base good to about 2 in. With the 4-1/2 in. return it reaches 2 in. past FOR\'s present window jamb, so it depends on the pier move. The broom closet width is the adjuster; your CAD dimensions decide it. Ceiling drawn at 11\'-0".',
                               'East wall: the niche recess extended 4\'-2" south at its 25 in. depth, framed into the scullery and the end of the pantry. Confirm nothing structural or plumbed runs in that wall.',
                               'West dining windows (owner 12.15): the 2\'-8" pier moves from the north end to the south end, beside the broom closet, so the glass centers on the dining table. Check against the second floor windows above and the SW 22nd Ave elevation.',
@@ -155,7 +155,7 @@ def p3(a_im, ka, alt_im, kalt, g, m):
     y3 = bullets(cv, x + cw + 60, y3, [f'South tower {ftin(m["block_in"])} at the corner: 18 in. pull-out pantry, ovens. North tower {ftin(m["block_in"])}: fridge, freezer.',
                                        f'{m["broom"]} in. broom closet north of the freezer, in the same plane and depth as the towers, behind a 1 in. shadow joint. Touch latch, no pull. A 4-1/2 in. drywall return closes the north end.',
                                        f'Hearth {ftin(m["alcove"])}: {m["base"]} in. drawers, range, {m["base"]} in. drawers.',
-                                       'Towers, counters and hood cabinets all 28-1/2 in. deep, on the range handle line. Full-height bronze edge pulls.',
+                                       'Towers, counters and hood cabinets all 28-1/2 in. deep, on the range handle line. Stock bronze bar pulls, 24 in. on the tall doors.',
                                        'Lines: 5\'-6" (speed oven, wainscot), 6\'-0" (hood cabinets, window sill), 7\'-0" (tower door split), 8\'-0" (window head, scullery door), 10\'-0" (top of every tall cabinet, drywall above).'], 19, cw)
     ym = max(y1, y3) + 8; ym = head(cv, x, ym, 'MATERIALS'); ym = swatches(cv, x, ym, sz=120, gap=240)
     assert ym < HB - 76, ('page 3 bottom overflows', ym)
@@ -172,7 +172,7 @@ def p4(b_im, kb, c_im, kc, g, m):
     by = y + 40 + b_im.size[1] + 24; cw = (b_im.size[0] - 60) // 2
     rb = y + 40 + c_im.size[1] + 24; rw = WB - 90 - xr
     cols = [('THE ISLAND', [f'{ftin(m["island"][0])} x {ftin(m["island"][1])} stone block with waterfall ends and a 3 in. mitered top, centered on the range and running {m["island_past_hearth"]:.0f} in. past the hearth at each end.',
-                            'Cook\'s side, north to south: 8 in. pull-out, DW, sink on the range axis, 15 in. trash, 17 in. drawers. East side: a 12 in. overhang with three counter stools, 30 in. apiece, facing the hearth; the reeded oak face sits behind them (view F).',
+                            'Cook\'s side, north to south: 8 in. pull-out, DW, sink on the range axis, 15 in. trash, 17 in. drawers. East side: a 12 in. overhang with three counter stools, 30 in. apiece, facing the hearth; a flat wood face sits behind them (view F).',
                             'Recessed bronze plinth with an LED line under it, so the block floats. Open, the DW door sits in the path from the range to the fridge.',
                             f'{m["aisle"]} in. to the range and the towers, {m["east_aisle"]} in. to the east wall, {ftin(m["south_pass"])} to the south wall. Three receptacles in the island (NEC 2020).']),
             ('THE TABLE', [f'{ftin(m["table"][0])} x {ftin(m["table"][1])} slab of the island stone at 30 in., on a 16 in. fluted stone drum and a steel subframe bolted through the island end.',
@@ -207,9 +207,8 @@ def p5(d_im, kd, e_im, ke, sc_im, g, m):
     y1 = bullets(cv, x, t, [f'One recess, {ftin(m["niche"][0])} long and 25 in. deep, framed in wood to 10\'-0" under the drywall band: {m["wine"]} in. wine column, {m["coffee"]} in. coffee and bar, {m["ewall_len"]:g} in. of cabinets.',
                             f'Four equal oak doors, {m["door4"]:g} in. each, across the coffee uppers and the cabinets; the wine column keeps its 24 in. door.',
                             f'{ftin(m["open_wall"])} of plain drywall each side of the scullery door, floor to ceiling, so the recess reads built in on both sides. The recess ends within 1/2 in. of the range axis.',
-                            'Scullery opening: a pair of oak pocket leaves, one into each wall, for FOR\'s 3\'-1-1/2" opening. The other choice is no door.',
                             f'{m["wine"]} in. glass-door wine column, 84 in. tall, hinged on the coffee side, oak door above. Confirm its cutout depth against the {m["niche"][1]} in. niche.',
-                            f'{m["coffee"]} in. coffee and bar: two drawers (refrigerated drawers an option), stone counter and back wall, two lit stone shelves (the lower on the 5\'-6" line), plumbed espresso machine. Water from the powder room wall.'], 21, cw)
+                            f'{m["coffee"]} in. coffee and bar: two drawers (refrigerated drawers an option), stone counter, porcelain back wall, two lit wood shelves (the lower on the 5\'-6" line), plumbed espresso machine. Water from the powder room wall.'], 21, cw)
     t = head(cv, x + cw + 60, by, 'SCULLERY')
     y2 = bullets(cv, x + cw + 60, t, [f'Counter {ftin(m["sc_counter"])}, wall to wall, symmetric about the sink: {m["tray"]} in. tray pull-out, {m["sc_trash"]} in. trash and recycling, 36 in. sink, 24 in. DW, {m["sc_draw"]} in. pull-out.',
                                       f'Window and sink centered on the room: the window moves {m["sc_win_move"]} in. east of where FOR has it.',
@@ -220,16 +219,15 @@ def p5(d_im, kd, e_im, ke, sc_im, g, m):
     return cv
 
 # ------------------------------------------------------------------ page 6: market, wood tone, cost
-BUDGET = [('Cabinetry, lacquer hood cabinets and wainscot', '$89K to $120K', 'about 90 LF of fronts (talls counted twice) at $1,000 to $1,300 from a local custom shop, plus about 70 SF of wainscot'),
-          ('Stone, fabricated and set', '$19K to $32K', 'about 186 SF of honed limestone at $100 to $170: island, table, counters, back wall, recess, scullery'),
+BUDGET = [('Cabinetry, lacquer hood cabinets and scullery, wainscot', '$79K to $104K', 'about 90 LF of fronts (talls counted twice), wood in the kitchen and lacquer in the scullery, local custom shop; about 70 SF of wainscot'),
+          ('Stone and porcelain, fabricated and set', '$15K to $25K', 'limestone on the island, table and counters; limestone-look porcelain on the back wall and the recess'),
           ('Hood liner, blower, duct', '$5K to $9K', ''),
           ('Appliances', '$52K to $62K', 'columns $16.2K (12.13 prices); wine column $9.5K as priced at 18 in., more at the 24 in. drawn; range, ovens, DWs, espresso'),
-          ('Table base, bronze plinth and pulls, LED, two linear pendants', '$9K to $16K', ''),
-          ('Sinks, faucets, pot filler, disposers, pocket doors, recess and drywall band framing, appliance install', '$14K to $23K', 'stools, other furniture and downlights not included'),
-          ('Kitchen and scullery, total', '$188K to $262K', 'about 6 to 8 percent of a $3.4MM sale')]
-SAVE = ['Scullery fronts in matte lacquer in place of wood veneer: about $8K to $12K less.',
-        'Wine column out, drawers and shelves in its place: about $10K less. The two $3.5MM to $4.0MM east Shenandoah comps both have one.',
-        'Limestone-look porcelain slab in place of stone on the back wall and recess: about $2K to $4K less.',
+          ('Table base, bronze plinth, stock pulls, LED, two linear pendants', '$7K to $11K', ''),
+          ('Sinks, faucets, pot filler, disposers, recess and drywall band framing, appliance install', '$11K to $18K', 'stools, other furniture, downlights and the chandelier not included'),
+          ('Kitchen and scullery, total', '$169K to $229K', 'about 5 to 7 percent of a $3.4MM sale')]
+SAVE = ['Taken on 12.15: lacquer scullery fronts, flat island face, stock pulls, no scullery door, porcelain on the walls, wood coffee shelves. About $19K to $33K (estimate).',
+        'Still available: wine column out, drawers and shelves in its place, about $10K less. Kept, because both $3.5MM to $4.0MM east Shenandoah comps have one.',
         'Do not save on the island, the table or the towers.']
 FINDS = ['The best kitchens treat appliances as part of the building: flush columns, ovens set in the wall units, one stone wrapping the island and the hood surround, bronze channels (AIA, Arclinea).',
          'Stone islands are cut so the veins run from the top down the sides and read as one block (Wallpaper, Henge).',

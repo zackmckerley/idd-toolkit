@@ -202,7 +202,6 @@ def plan(g, show_dims=True):
     p.opening(KE + 0.01, g['ewall'][0], NICHE[2] + 0.02, NICHE[1] + 0.06); p.tall(KE, g['ewall'][0], NICHE[2], g['ewall'][1], 'CABINETS', seed=27, sz=16)
     p.wall_fill(KE, g['ewall'][0] - 0.33, g['pan_x'], g['ewall'][0]); p.wall_fill(NICHE[2], g['ewall'][0] - 0.33, g['pan_x'], NICHE[1])     # recess walls
     p.tall(g['pan_x'], scy1, sc1, 30.30, 'PANTRY', seed=25, sz=19)
-    p.late_dash((KE + 0.17, g['open'][1] + 0.05), (KE + 0.17, g['open'][1] + 1.7)); p.late_dash((KE + 0.17, g['open'][0] - 1.7), (KE + 0.17, g['open'][0] - 0.05))                  # pocket
     # niche
     p.counter(NICHE[0] + 0.05, g['coffee'][0], NICHE[2], g['coffee'][1], seed=28)
     b = PB(NICHE[0] + 0.05, g['wine'][0], NICHE[2], g['wine'][1]); p.cv.rect(b, fill=(204, 204, 207), outline=INKP, width=2)
@@ -316,7 +315,7 @@ def west_labels(e, g, uppers_alt=False):
     w = _wx(g); p0, p1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']; rc = (w['rs'] + w['re']) / 2
     s = ls(e)
     if not uppers_alt:
-        e.label(rc, 108, 'LACQUER CABINETS', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc, 126, 'DRYWALL BAND, 10\'-0" TO THE CEILING', s - 1, (120, 114, 106)); e.label(rc - 22, 44, 'LIMESTONE BACK WALL', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
+        e.label(rc, 108, 'LACQUER CABINETS', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc, 126, 'DRYWALL BAND, 10\'-0" TO THE CEILING', s - 1, (120, 114, 106)); e.label(rc - 22, 44, 'LIMESTONE-LOOK PORCELAIN', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
     else:
         e.label(rc, 112, 'STONE HOOD', s, (110, 100, 90)); e.label((a0 + rc - 21) / 2, 112, 'LACQUER', s, (120, 112, 100)); e.label((rc + 21 + a1) / 2, 112, 'LACQUER', s, (120, 112, 100))
     e.label((p0 + p1) / 2, 92, 'PANTRY', s, (244, 238, 230)); e.label((nb + b1) / 2, 92, 'BROOM', s, (244, 238, 230))
@@ -334,10 +333,10 @@ def draw_west(e, g, L, uppers_alt=False):
     pz = 52.0; e.cv.d.ellipse((e.X(rc) - 1.4 * e.k, e.Y(pz) - 1.4 * e.k, e.X(rc) + 1.4 * e.k, e.Y(pz) + 1.4 * e.k), fill=(70, 70, 72))
     e.cv.line([(e.X(rc), e.Y(pz)), (e.X(rc + 10), e.Y(pz)), (e.X(rc + 10), e.Y(pz - 2.5))], fill=(70, 70, 72), width=max(2, int(e.k * 0.45)))
     e.oak(r1, 0, p0, 132, seed=60); e.oak(o1, 0, a0, 132, seed=61)
-    tall_doors(e, p0, p1, seed=90); pull_v(e, p1 - 3.0, 14, 82)
+    tall_doors(e, p0, p1, seed=90); pull_v(e, p1 - 3.0, 30, 54)
     oven_tower(e, p1, o1)
-    tall_doors(e, f0, f1, seed=11); pull_v(e, f0 + 2.0, 14, 82)               # fridge hinged north: pull on the south edge
-    tall_doors(e, f1, z1, seed=14); pull_v(e, f1 + 2.0, 14, 82)
+    tall_doors(e, f0, f1, seed=11); pull_v(e, f0 + 2.0, 30, 54)               # fridge hinged north: pull on the south edge
+    tall_doors(e, f1, z1, seed=14); pull_v(e, f1 + 2.0, 30, 54)
     e.oak(a1, 0, f0, 132, seed=62); e.oak(z1, 0, nb, 132, seed=63)
     e.fill(nb, 0, nb + 1, 132, (58, 50, 44)); tall_doors(e, nb + 1, b1 - 0.75, seed=88); e.oak(b1 - 0.75, 0, b1, 132, seed=64)   # shadow joint, touch latch   # broom closet, in the tower plane
     for x in (a0, a1, nb, b1): e.cv.line([(e.X(x), e.Y(0)), (e.X(x), e.Y(132))], fill=shade(K.OAK, 0.5), width=1)
@@ -363,7 +362,7 @@ def elev_hero(cv, ox, oy, k, g):
     cv.shadow([(e.X(i0), e.Y(36)), (e.X(i1), e.Y(36)), (e.X(i1), e.Y(0)), (e.X(i0), e.Y(0))], off=(0, 8), blur=10, strength=0.25)
     e.stone(i0, 0, i0 + 2, 36, seed=72); e.stone(i1 - 2, 0, i1, 36, seed=73)
     e.fill(i0 + 2, 0, i1 - 2, 4, K.BRONZE); cv.glow(e.box(i0 + 4, 0.2, i1 - 4, 1.4), blur=5, strength=0.5)
-    reeded(e, i0 + 2, i1 - 2, 4, 33)
+    e.oak(i0 + 2, 4, i1 - 2, 33, seed=30)                                                 # flat wood face behind the stools (owner 12.15 savings)
     n = 4; w_ = (i1 - i0 - 4) / n
     for j in range(1, n): e.reveal_v(i0 + 2 + j * w_, 4, 33)
     e.stone(i0, 33, i1, 36, seed=77); e.fill(i0, 33, i1, 33.3, (196, 188, 176))
@@ -441,7 +440,7 @@ def east_wall(e, g, YN, beyond=False):
     # oak cabinets recessed flush with the wall, continuing the niche; the wall is left open from there to the scullery door
     c_a, c_b = n1, rec; cw_ = (c_b - c_a) / 2
     for j in range(2):
-        tall_doors(e, c_a + j * cw_, c_a + (j + 1) * cw_, seed=110 + j); pull_v(e, c_a + cw_ - 2.0 if j == 0 else c_a + cw_ + 2.0, 14, 82)
+        tall_doors(e, c_a + j * cw_, c_a + (j + 1) * cw_, seed=110 + j); pull_v(e, c_a + cw_ - 2.0 if j == 0 else c_a + cw_ + 2.0, 30, 54)
     e.fill(c_b - 0.4, 0, c_b + 0.4, 132, shade(K.OAK, 0.55))
     # niche: oak-framed, stone-lined coffee bay, wine column
     e.oak(n0, 0, n1, 132, seed=101)
@@ -452,7 +451,7 @@ def east_wall(e, g, YN, beyond=False):
     e.stone(c0, 36, c1, 84, seed=95)
     for yy in (DATUM, 76):
         e.cv.shadow([(e.X(c0), e.Y(yy)), (e.X(c1), e.Y(yy)), (e.X(c1), e.Y(yy - 1)), (e.X(c0), e.Y(yy - 1))], off=(0, 5), blur=4, strength=0.3)
-        e.stone(c0, yy, c1, yy + 1.5, seed=96 + int(yy)); e.fill(c0, yy, c1, yy + 0.35, (150, 140, 128)); e.cv.glow(e.box(c0 + 2, yy - 6, c1 - 2, yy - 0.5), blur=6, strength=0.35)
+        e.oak(c0, yy, c1, yy + 1.5, seed=97); e.fill(c0, yy, c1, yy + 0.35, (150, 140, 128)); e.cv.glow(e.box(c0 + 2, yy - 6, c1 - 2, yy - 0.5), blur=6, strength=0.35)
     espresso(e, (c0 + c1) / 2 + 4)
     e.doors(c0, c1, 84, 132, 2, seed=103)
     e.fill(n0, SOF, rec, 132, (246, 244, 240)); e.fill(n0, SOF - 0.5, rec, SOF, (58, 50, 44))                 # drywall band over the recess
@@ -482,8 +481,8 @@ def elev_scullery(cv, ox, oy, k, g):
     e.stone(0, 36, L, 72, seed=55); e.window(xr(SC_WIN[1]), xr(SC_WIN[0]), 72, 96)
     tl = xr(g['sc_tall_x']); f1 = xr(g['sc_run_end']); d0, d1 = xr(g['sc_dw'][1]), xr(g['sc_dw'][0]); s0, s1 = xr(g['sc_sink'][1]), xr(g['sc_sink'][0])
     t0, t1 = xr(g['sc_trash'][1]), xr(g['sc_trash'][0]); y0, y1 = xr(g['sc_tray'][1]), xr(g['sc_tray'][0])
-    e.toe(0, L); e.doors(0, d0, 4, 33.5, 1, seed=61)
-    e.doors(d0, d1, 4, 33.5, 1, seed=60); e.doors(s0, s1, 4, 33.5, 2, seed=58); e.doors(t0, t1, 4, 33.5, 1, seed=57); e.doors(y0, y1, 4, 33.5, 1, seed=59)
+    e.toe(0, L); e.doors(0, d0, 4, 33.5, 1, color=LACQ8)
+    e.doors(d0, d1, 4, 33.5, 1, color=LACQ8); e.doors(s0, s1, 4, 33.5, 2, color=LACQ8); e.doors(t0, t1, 4, 33.5, 1, color=LACQ8); e.doors(y0, y1, 4, 33.5, 1, color=LACQ8)
     e.gola(0, y1, 34.75); e.counter(0, L)
     sx = (s0 + s1) / 2; cv.line([(e.X(sx), e.Y(36)), (e.X(sx), e.Y(52)), (e.X(sx + 6), e.Y(52)), (e.X(sx + 6), e.Y(48))], fill=(70, 70, 72), width=3)
     e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
