@@ -60,14 +60,17 @@ def geom(dining_cy=44.0, hearth='r15'):
     """hearth: 'r15' as issued; 'A' and 'B' are the 12.15.26 wider-hearth studies (pull-out pantry and broom closet out, 45 in. of counter
     each side of the range, range unmoved): A keeps the freezer on the wall, B moves it to the scullery so the two towers match.
     'C' swaps the column pair for one 36 in. French door fridge with freezer drawers: matched 37-1/2 in. towers, the ovens framed by 3 in. stiles (so they
-    stand 3-3/4 in. off the south wall), 39 in. of counter each side."""
+    stand 3-3/4 in. off the south wall), 39 in. of counter each side, and the 23-1/2 in. left at the north end is a closet behind a flush painted
+    door. 'D' is C without the closet: that width goes to the fridge-side counter (58 in. against 39), as a 19 in. niche under a walnut upper,
+    with the three hood panels still centered on the range."""
     g = {}; g['hearth'] = hearth
     y = KS                                      # towers start at the south wall (owner 12.15.26)
-    wide = hearth in ('A', 'B', 'C'); PW = 0 if wide else 18; CW = {'A': 45, 'B': 45, 'C': 39}.get(hearth, 27); FZ = 0 if hearth in ('B', 'C') else 18
-    OS = 3.0 if hearth == 'C' else 0.0; FW = 36 if hearth == 'C' else 30; g['oven_stile'] = OS      # C: 3 in. stiles each side of the 30 in. ovens
+    wide = hearth in ('A', 'B', 'C', 'D'); one = hearth in ('C', 'D'); PW = 0 if wide else 18; CW = {'A': 45, 'B': 45, 'C': 39, 'D': 39}.get(hearth, 27); FZ = 0 if hearth in ('B', 'C', 'D') else 18
+    CWN = 58 if hearth == 'D' else CW; g['one_unit'] = one; g['closet'] = hearth == 'C'
+    OS = 3.0 if one else 0.0; FW = 36 if one else 30; g['oven_stile'] = OS      # C: 3 in. stiles each side of the 30 in. ovens
     g['pantry'] = (y + 0.75 / 12, y + (0.75 + PW) / 12); g['ovens'] = (g['pantry'][1], g['pantry'][1] + (30 + 2 * OS) / 12)
     g['sblock'] = (y, g['ovens'][1] + 0.75 / 12); y = g['sblock'][1]
-    g['alcove'] = (y, y + (2 * CW + 36) / 12)
+    g['alcove'] = (y, y + (CW + 36 + CWN) / 12); g['hood_n'] = y + (2 * CW + 36) / 12      # the lacquer hood panels stay centered on the range
     g['baseS'] = (y, y + CW / 12); g['range'] = (g['baseS'][1], g['baseS'][1] + 3.0); g['baseN'] = (g['range'][1], g['alcove'][1])
     g['rcl'] = sum(g['range']) / 2
     y = g['alcove'][1]
@@ -186,7 +189,7 @@ def plan(g, show_dims=True):
     p.tall(KW, g['ovens'][0], tf, g['ovens'][1], 'OVENS', seed=3, sz=19)
     p.counter(KW, g['baseS'][0], ce, g['baseS'][1], seed=2); p.counter(KW, g['baseN'][0], ce, g['baseN'][1], seed=4)
     p.range36(KW + 0.05, g['range'][0])
-    dashed_rect(p.cv, (KW, g['alcove'][0], ce, g['alcove'][1]), fill=(120, 90, 60))                   # stone lintel above, on the counter line
+    dashed_rect(p.cv, (KW, g['alcove'][0], ce, g['hood_n']), fill=(120, 90, 60))                   # stone lintel above, on the counter line
     p.tall(KW, g['fridge'][0], tf, g['fridge'][1], 'FRIDGE', seed=5, sz=19)
     if has('freezer'): p.tall(KW, g['freezer'][0], tf, g['freezer'][1], 'FRZR', seed=8, sz=18)
     pass          # both hinged north
@@ -375,29 +378,33 @@ def west_labels(e, g, uppers_alt=False):
     if p1 - p0 > 1: e.label((p0 + p1) / 2, 92, 'PANTRY', s, (244, 238, 230))
     if b1 - z1 > 1: e.label((z1 + b1) / 2, 92, 'BROOM', s, (244, 238, 230))
     e.label((f0 + f1) / 2, 92, 'FRIDGE', s, (244, 238, 230))
-    if g.get('hearth') == 'C': e.label((f0 + f1) / 2, 24, 'FREEZER', s, (244, 238, 230))
+    if g.get('one_unit'): e.label((f0 + f1) / 2, 24, 'FREEZER', s, (244, 238, 230))
+    if g.get('closet'): e.label(b1 + 12, 68, 'CLOSET', s - 2, (120, 114, 106)); e.label(b1 + 12, 62, 'FLUSH', s - 2, (120, 114, 106)); e.label(b1 + 12, 57, 'DOOR', s - 2, (120, 114, 106))
+    hn = (g['hood_n'] - KS) * 12
     if z1 - f1 > 1: e.label((f1 + z1) / 2, 92, 'FRZR', s, (244, 238, 230))
-    e.dim([0, a0, w['rs'], w['re'], a1, b1, (g['fin'][1] - KS) * 12])
+    e.dim([0, a0, w['rs'], w['re']] + ([hn] if a1 - hn > 1 else []) + [a1, b1, (g['fin'][1] - KS) * 12])
 
 def draw_west(e, g, L, uppers_alt=False):
     w = _wx(g); p0, p1, o1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['o1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']
-    rs, re_ = w['rs'], w['re']; rc = (rs + re_) / 2; r1 = 0
+    rs, re_ = w['rs'], w['re']; rc = (rs + re_) / 2; r1 = 0; hn = (g['hood_n'] - KS) * 12; one = g.get('one_unit', False)
     e.stone(a0, 36, a1, LINT, seed=41)                                          # limestone back wall; greige lacquer cabinets above conceal the hood liner (owner 12.15)
     ns = 2 if rs - a0 > 40 else 1                                              # side panels and drawer banks split in two once a side passes 40 in.
-    e.doors(a0, rs, LINT, SOF, ns, color=LACQ8); e.doors(rs, re_, LINT, SOF, 1, color=LACQ8); e.doors(re_, a1, LINT, SOF, ns, color=LACQ8);      # one level, three panels on the drawer and range lines e.fill(a0, LINT, a1, LINT + 0.6, shade(LACQ8, 0.8))
+    e.doors(a0, rs, LINT, SOF, ns, color=LACQ8); e.doors(rs, re_, LINT, SOF, 1, color=LACQ8); e.doors(re_, hn, LINT, SOF, ns, color=LACQ8);      # one level, three panels on the drawer and range lines e.fill(a0, LINT, a1, LINT + 0.6, shade(LACQ8, 0.8))
+    if a1 - hn > 1: e.oak(hn, LINT, a1, SOF, seed=64); e.doors(hn, a1, LINT, SOF, 1, seed=65)      # D: walnut upper over the counter niche, part of the fridge tower
     e.cv.shadow([(e.X(a0), e.Y(LINT)), (e.X(a1), e.Y(LINT)), (e.X(a1), e.Y(LINT - 1.5)), (e.X(a0), e.Y(LINT - 1.5))], off=(0, 8), blur=8, strength=0.35)
     e.cv.glow(e.box(a0 + 4, LINT - 9, a1 - 4, LINT - 0.5), blur=10, strength=0.42)
     hw = (rs - a0) / ns
     for j in range(ns): e.drawers(a0 + j * hw, a0 + (j + 1) * hw, n=3, seed=5 + 2 * j)
     e.counter(a0, rs); e.range36(rs)
     for j in range(ns): e.drawers(re_ + j * hw, re_ + (j + 1) * hw, n=3, seed=6 + 2 * j)
+    if a1 - hn > 1: e.drawers(hn, a1, n=3, seed=12)
     e.counter(re_, a1)
     pz = 52.0; e.cv.d.ellipse((e.X(rc) - 1.4 * e.k, e.Y(pz) - 1.4 * e.k, e.X(rc) + 1.4 * e.k, e.Y(pz) + 1.4 * e.k), fill=(70, 70, 72))
     e.cv.line([(e.X(rc), e.Y(pz)), (e.X(rc + 10), e.Y(pz)), (e.X(rc + 10), e.Y(pz - 2.5))], fill=(70, 70, 72), width=max(2, int(e.k * 0.45)))
     e.oak(r1, 0, p0, 132, seed=60); e.oak(o1, 0, a0, 132, seed=61)
     if p1 - p0 > 1: tall_doors(e, p0, p1, seed=90); pull_v(e, p1 - 3.0, 30, 54)
     oven_tower(e, p1, o1, stile=g.get('oven_stile', 0.0))
-    if g.get('hearth') == 'C':                                                 # one 36 in. unit: French door fridge over two freezer drawers
+    if one:                                                                    # one 36 in. unit: French door fridge over two freezer drawers
         tall_doors(e, f0, f1, n_low=2, n_up=2, low=(34, 84), seed=11); e.doors(f0, f1, 4, 19, 1, seed=15); e.doors(f0, f1, 19, 34, 1, seed=16)      # French door: an 18 in. leaf leaves 30 in. of the 48 in. aisle
         fm = (f0 + f1) / 2; pull_v(e, fm - 3.0, 44, 68); pull_v(e, fm + 2.0, 44, 68)
         for yy in (16.5, 31.5): e.fill(f0 + 9, yy, f1 - 9, yy + 1, (92, 78, 62))
@@ -415,6 +422,9 @@ def draw_west(e, g, L, uppers_alt=False):
     wall_bg(e, r1, SOF, min(fn, L), 132); wall_bg(e, b1 + 0.5, 0, min(fn, L), SOF)                       # band and return: one drywall surface, the wall itself
     e.fill(r1, SOF - 0.5, min(b1 + 0.5, L), SOF, REVC); e.fill(b1, 0, min(b1 + 0.5, L), SOF, REVC)        # 1/2 in. shadow reveal, top and north end
     if L > fn: e.cv.line([(e.X(fn), e.Y(0)), (e.X(fn), e.Y(132))], fill=(150, 146, 140), width=1)       # outside corner of the return
+    if g.get('closet'):                                                        # C: flush painted door in the drywall, 18 in. leaf, head on the cabinet line
+        d0, d1 = b1 + 3.0, b1 + 21.0; lw_ = max(1, round(e.k * 0.22))
+        for a_, b_ in (((d0, 0.5), (d0, SOF)), ((d1, 0.5), (d1, SOF)), ((d0, SOF), (d1, SOF))): e.cv.line([(e.X(a_[0]), e.Y(a_[1])), (e.X(b_[0]), e.Y(b_[1]))], fill=(150, 145, 138), width=lw_)
 
 # ------------------------------------------------------------------ F: the view from the east aisle and the foyer: island in front of the hearth
 def elev_hero(cv, ox, oy, k, g):
