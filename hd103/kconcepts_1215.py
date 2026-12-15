@@ -202,7 +202,7 @@ def leg_pair(e, a, b, top=28.0):
 
 def drum(e, cx, bottom=64.0, d=20.0):
     """Round drum pendant, seen from the side."""
-    e.cv.line([(e.X(cx), e.Y(132)), (e.X(cx), e.Y(bottom + 7))], fill=(90, 80, 70), width=1)
+    e.fill(cx - 0.3, bottom + 7, cx + 0.3, 132, K.BRONZE); e.fill(cx - 2.5, 130.6, cx + 2.5, 132, K.BRONZE)      # bronze stem and canopy, heavier than a door joint
     e.fill(cx - d / 2, bottom, cx + d / 2, bottom + 7, K.BRONZE)
     e.cv.glow(e.box(cx - d / 2 + 2, bottom - 7, cx + d / 2 - 2, bottom - 1), blur=12, strength=0.35)
 

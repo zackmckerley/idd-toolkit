@@ -190,8 +190,8 @@ class Elev:
         for lx in (cx - 9, cx + 8): s.fill(lx, 0, lx + 1.1, seat - 2.5, BRONZE)
     def chair_back(s, cx, seat=18.0, color=FABRIC, back_top=33.0):
         """Dining chair seen from behind (the sitter faces away)."""
-        s.fill(cx - 9.5, 0.5, cx + 9.5, back_top, shade(color, 0.8))
-        for lx in (cx - 9, cx + 8): s.fill(lx, 0, lx + 1.1, 4, BRONZE)
+        s.fill(cx - 9.5, seat - 2.5, cx + 9.5, back_top, shade(color, 0.8)); s.fill(cx - 9.5, seat - 2.5, cx + 9.5, seat - 1.8, shade(color, 0.6))
+        for lx in (cx - 9, cx + 7.9): s.fill(lx, 0, lx + 1.1, seat - 2.5, BRONZE)
     def pendant_linear(s, x0, x1, bottom, top_ceiling):
         cx = (x0 + x1) / 2
         for px in (x0 + 6, x1 - 6): s.cv.line([(s.X(px), s.Y(top_ceiling)), (s.X(px), s.Y(bottom + 2))], fill=(90, 80, 70), width=1)
