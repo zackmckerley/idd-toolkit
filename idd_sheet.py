@@ -107,11 +107,12 @@ def finish_scales(doc):
             for sc in dict.fromkeys(other): lines.append(sc)
         if 'srf' not in [f[4] for f in pg.get_fonts()]: pass
         if 'cg' not in [f[4] for f in pg.get_fonts()]: pg.insert_font(fontname='cg', fontbuffer=REG_BUF)
-        sz = 10.0 if len(lines) == 1 else 8.5
+        sz = 10.0 if len(lines) == 1 else 8.5 if len(lines) <= 3 else 7.0        # four lines must stay inside the SCALE box
+        pitch = sz + (3.5 if len(lines) <= 3 else 1.8)
         for i, t in enumerate(lines[:4]):
             z = sz
             while _FR.text_length(t, fontsize=z) > x1 - x - 10 and z > 6.5: z -= 0.25
-            pg.insert_text((x, y + i * (z + 3.5)), t, fontsize=z, fontname='cg', color=INK)
+            pg.insert_text((x, y + i * pitch), t, fontsize=z, fontname='cg', color=INK)
 
 class _PrintFont:
     """Width calculations everywhere in the generators go through this, so they match the size actually printed."""
