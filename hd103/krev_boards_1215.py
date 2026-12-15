@@ -11,7 +11,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hd103_k3'
 PDF = sys.argv[2] if len(sys.argv) > 2 else os.path.join(OUT, '261215.HD103.KitchenScheme2Rev.pdf')
 WB, HB = 3400, 2200
 INK, SOFT, RUST = (40, 36, 32), (110, 104, 96), (150, 60, 40)
-FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 8  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
+FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 9  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
 TOTAL = 7
 
 def page(title, sub, n):
@@ -78,7 +78,7 @@ def p1(pim, g, m):
     y = head(cv, x, y, 'YOUR LATEST COMMENTS, AS DRAWN')
     y = bullets(cv, x, y, ['Fourth stool: four counter stools on the east side of the island, 24 in. apiece.',
                            'Walls: the walls I added are now drawn the way FOR draws theirs, hatched outside walls and plain partitions. The fridge and freezer door swings are off the plan.',
-                           'Lights: one slim linear pendant over the island and a matching one over the table, undersides on the 6\'-0" line. Page 7 is a first lighting plan.',
+                           'Lights: one slim linear pendant over the island and a matching one over the table, undersides on the 6\'-0" line. Page 7 is the lighting plan, now with a chandelier over the dining table and the scullery downlights re-laid.',
                            'Colors: taken from your inspiration image. The stone is now a honed beige limestone look, not a veined slab; the wood is a walnut tone; the floor reads as light oak in the renders.',
                            'Hood: greige lacquer cabinets in place of the stone lintel. It is cheaper, by about $4K to $8K (estimate), and it removes the steel frame and the 700 to 1,100 lb of stone. You lose the stone running to the ceiling.'], sz, wd) + 2
     y = head(cv, x, y, 'EARLIER 12.15 DECISIONS, STILL DRAWN')
@@ -270,19 +270,19 @@ def p7(lim, g, m):
     x = 90 + pw + 80; wd = WB - 90 - x; y = 196; F_ = R.lights(g); nd = len(F_['D']); ft = sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) for a, b in F_['L'])
     y = head(cv, x, y, 'WHAT IS ON THE PLAN')
     y = numbers(cv, x, y, [('Circle with a cross', f'{nd} recessed downlights, 2 in. aperture, trimless'), ('Heavy line', '2 linear pendants: about 6 ft over the island, 3 ft 6 in. over the table'),
-                           ('Dashed amber line', f'about {round(ft)} ft of LED strip in 7 runs')], wd, 21, col=330) + 10
+                           ('Dashed amber line', f'about {round(ft)} ft of LED strip in 7 runs'), ('Double amber ring', '1 chandelier, centered on the dining table')], wd, 21, col=330) + 10
     y = head(cv, x, y, 'FOUR LAYERS')
-    y = bullets(cv, x, y, ['General: downlights centered in each aisle, about 3 ft apart, and four around the dining table. None over the island or the table, where the pendants do the work.',
+    y = bullets(cv, x, y, ['General: downlights centered in each aisle, about 3 ft apart, and four around the dining table. None over the island or the table, where the pendants do the work. Scullery: three over the counter edge so the light lands on the sink and not behind you, and two in front of the pantry.',
                            'Task: LED under the hood cabinets along the whole hearth, and under the two coffee shelves.',
                            'Accent: LED under the island plinth on both long sides, inside the wine column, and a wash down the south oak wall and the scullery stone from a slot at the window head.',
-                           'Decorative: the two linear pendants, slim bronze, undersides at 6\'-0", on the island centerline.'], 21, wd) + 6
+                           'Decorative: the two linear pendants, slim bronze, undersides at 6\'-0", on the island centerline (your pick), and a chandelier over the dining table (your pick).'], 21, wd) + 6
     y = head(cv, x, y, 'COLOR AND CONTROL')
     y = bullets(cv, x, y, ['2700K throughout, 90+ CRI, all dimmable (assumed: tell me if you want 3000K).',
                            'Six dimmed zones: aisle downlights, dining downlights, pendants, hearth and shelf LED, accent LED (plinth, wine, wall wash), scullery.',
                            'One scene keypad at the foyer opening and one at the scullery door.'], 21, wd) + 6
     y = head(cv, x, y, 'OPEN FOR YOU')
-    y = bullets(cv, x, y, ['Pendant style: I drew slim linear bars so they do not cut the hearth. Your inspiration image has glass globes; say if you want those over the island instead.',
-                           'A chandelier over the dining table, or downlights only as drawn.',
+    y = bullets(cv, x, y, ['Chandelier: for a 9 ft table, about 5 ft long if linear or 36 in. if round, underside 30 to 34 in. over the table. Style is yours to pick.',
+                           '2700K or 3000K.',
                            'Whether to wash the east drywall for art.'], 21, wd) + 6
     y = head(cv, x, y, 'LIMITS')
     y = para(cv, x, y, 'This is a layout to react to, not an electrical drawing. Counts and lengths come from the plan; fixture selections, circuiting and joist coordination are still to do. Downlights are not in the kitchen budget on page 6.', 21, wd)

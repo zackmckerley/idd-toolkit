@@ -499,16 +499,19 @@ def island_len(g): return (g['yn'] - KS) * 12
 def lights(g):
     tf = KW + TD; x0, y0, x1, y1 = g['isl']; cx, cy = g['dining_cx'], g['dining_cy']; ys = (20.6, 23.6, 26.435, 29.3, 32.3)
     D = [(tf + 2.0, y) for y in ys] + [(x1 + 2.4, y) for y in ys + (35.0,)] + [(cx + sx, cy + sy) for sx in (-3.0, 3.0) for sy in (-3.3, 3.3)]
-    D += [(38.6, 21.9), (42.6, 21.9), (38.6, 25.6), (42.6, 25.6)]
+    sc = (SCUL[0] + SCUL[2]) / 2; pc = (g['pan_x'] + SCUL[2]) / 2                 # scullery: three over the counter edge (light on the work, not behind you), two washing the pantry
+    D += [(sc + d_, KS + CD - 0.3) for d_ in (-2.6, 0.0, 2.6)] + [(pc - 1.65, SCUL[3] - 2.0), (pc + 1.65, SCUL[3] - 2.0)]
     L = [((KW + TD - 0.15, g['alcove'][0] + 0.3), (KW + TD - 0.15, g['alcove'][1] - 0.3)), ((x0 + 0.3, y0 + 0.4), (x0 + 0.3, y1 - 0.4)), ((x1 - 1.2, y0 + 0.4), (x1 - 1.2, y1 - 0.4)),
          ((NICHE[2] - 0.3, g['coffee'][0] + 0.2), (NICHE[2] - 0.3, g['coffee'][1] - 0.2)), ((NICHE[2] - 0.3, g['wine'][0] + 0.2), (NICHE[2] - 0.3, g['wine'][1] - 0.2)),
          ((KW + TD + 0.2, KS + 0.25), (KE - 0.2, KS + 0.25)), ((SCUL[0] + 0.3, KS + 0.25), (SCUL[2] - 0.3, KS + 0.25))]
-    return dict(D=D, L=L, P=[((x0 + 2.0, a_), (x0 + 2.0, b_)) for a_, b_ in g['linears']])
+    return dict(D=D, L=L, P=[((x0 + 2.0, a_), (x0 + 2.0, b_)) for a_, b_ in g['linears']], C=(cx, cy))
 
 def lighting_plan(g):
     im, _ = plan(g, show_dims=False); cv = Canvas(im.size[0], im.size[1]); cv.im = im; cv.d = ImageDraw.Draw(im); F_ = lights(g); AMB = (196, 120, 30)
     for a, b in F_['L']: C.dashed(cv, [P(*a), P(*b)], dash=7, gap=5, fill=AMB, width=4)
     for a, b in F_['P']: cv.line([P(*a), P(*b)], fill=(40, 38, 36), width=9); cv.line([P(*a), P(*b)], fill=AMB, width=3)
+    q = P(*F_['C'])
+    for r_ in (30, 20): cv.d.ellipse((q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_), outline=AMB, width=4)      # chandelier over the dining table
     for x_, y_ in F_['D']:
         q = P(x_, y_); cv.d.ellipse((q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9), fill=(255, 255, 255), outline=(30, 30, 30), width=2); cv.line([(q[0] - 9, q[1]), (q[0] + 9, q[1])], fill=(30, 30, 30), width=1); cv.line([(q[0], q[1] - 9), (q[0], q[1] + 9)], fill=(30, 30, 30), width=1)
     return cv.im
