@@ -8,7 +8,7 @@ HEAVY, OUTLINE, MED, FINE, SHADOW = 0.9, 0.6, 0.4, 0.25, 1.1
 
 def _line(v, a, b, w=MED, c=None, dashes=None):
     c = INK if c is None else c   # resolved at call time so beyond() can grey a whole component
-    sh = v.p.new_shape(); sh.draw_line(fitz.Point(v.X(a[0]), v.Y(a[1])), fitz.Point(v.X(b[0]), v.Y(b[1]))); sh.finish(color=c, width=w, dashes=dashes); sh.commit()
+    sh = v.p.new_shape(); sh.draw_line(fitz.Point(v.X(a[0]), v.Y(a[1])), fitz.Point(v.X(b[0]), v.Y(b[1]))); sh.finish(color=c, width=w, dashes=dashes, closePath=False); sh.commit()   # open: a closed line strokes back over itself and fills its dashes
 def _rect(v, x0, y0, x1, y1, w=MED, c=None, fill=None, dashes=None):
     c = INK if c is None else c
     x0, x1 = min(x0, x1), max(x0, x1); y0, y1 = min(y0, y1), max(y0, y1)   # normalize so mirrored (right-to-left) rects still draw

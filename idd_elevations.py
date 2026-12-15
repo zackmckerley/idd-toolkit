@@ -68,7 +68,7 @@ class ElevationView:
     def X(self, xi): return self.ox + xi * self.k
     def Y(self, yi): return self.oy - yi * self.k
     def line(self, a, b, width=0.5, color=INK, dashes=None):
-        sh = self.p.new_shape(); sh.draw_line(fitz.Point(a), fitz.Point(b)); sh.finish(color=color, width=width, dashes=dashes); sh.commit()
+        sh = self.p.new_shape(); sh.draw_line(fitz.Point(a), fitz.Point(b)); sh.finish(color=color, width=width, dashes=dashes, closePath=False); sh.commit()
     def rect(self, x0, y0, x1, y1, width=0.5, color=INK, fill=None, dashes=None):
         sh = self.p.new_shape(); sh.draw_rect(fitz.Rect(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
         sh.finish(color=color, fill=fill, width=width, dashes=dashes); sh.commit()
