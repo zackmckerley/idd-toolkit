@@ -97,17 +97,17 @@ def p1(pim, g, m):
     y = bullets(cv, x, y, ['The light lacquer uppers and the 42 in. stone-clad hood you picked on 12.14 become one stone lintel on a steel frame. Page 3 shows the version that keeps the uppers and the hood.',
                            'The oak is drawn smoked, one step darker than natural rift oak (page 6 shows both). Same oak, different finish, no cost change.',
                            'Everyday dishes and glasses go in the 27 in. drawers south of the range, diagonal from the island DW and clear of its open door; cutlery in the 12 in. pull-out beside the DW.',
-                           f'With three at the table, the west seat leaves {m["seat_w_to_tower"]} in. to the freezer tower and the east seat {m["seat_e_to_wall"]} in. to the coffee bar. Two seats leave both aisles clear.',
+                           f'With three at the table, the west seat leaves {m["seat_w_to_tower"]} in. to the freezer tower and the east seat {m["seat_e_to_wall"]} in. to the wine column, about {m["seat_e_to_wall"] - 24} in. with its door open. Two seats leave both aisles clear.',
                            f'The dining sits {m["dining_shift_win"]} in. north of the west windows\' center and about 4 ft north of the foyer opening\'s center, to keep {m["seats_to_dining"]} in. between the casual and dining chairs. '
                            'On 11.25 you were open to shifting the foyer wall to center the dining; that is now about a 4 ft move for FOR to study.'], sz, wd) + 2
     y = head(cv, x, y, 'KEY NUMBERS')
     L = m['legs']
-    y = numbers(cv, x, y, [('Work triangle', f'{m["tri"]:.1f} ft ({L[0]:.1f} / {L[1]:.1f} / {L[2]:.1f})'),
+    y = numbers(cv, x, y, [('Work triangle', f'{m["tri"]:.1f} ft ({L[0]:.2f} / {L[1]:.2f} / {L[2]:.2f})'),
                            ('Range aisle, handle to island', f'{m["aisle"]} in. ({m["aisle_counter"]} at the counters)'),
                            ('Island to east wall', f'{m["east_aisle"]} in.'), ('Walkway at the south wall', ftin(m['south_pass'])),
                            ('Casual chairs to dining chairs', f'{m["seats_to_dining"]} in. ({m["table_to_dining_chairs"]} from the table edge)'),
                            ('Dining chairs to sofa console', f'{m["dining_to_console"]} in.'),
-                           ('Dining table ends', f'{m["dining_west"]} in. to the west windows, {m["dining_east"]} in. to the foyer side'),
+                           ('Dining table ends', f'{m["dining_west"]} in. to the west windows (2 under the usual 36), {m["dining_east"]} in. to the foyer side'),
                            ('Range to scullery door', f'about {m["walk_range"]:.0f} ft (Scheme 2: about 28, to its moved opening)')], wd, sz)
     y += 8; y = head(cv, x, y, 'KEPT FROM YOUR 12.14 PICKS')
     y = para(cv, x, y, '36 in. induction range. 30 in. fridge and 18 in. freezer columns together. Island sink centered on the range. Casual table at 30 in. in the counter stone. '
@@ -146,12 +146,13 @@ def p3(a_im, ka, alt_im, kalt, g, m):
     ty = head(cv, xr, ty, 'HOW THE LINTEL WORKS')
     ty = bullets(cv, xr, ty, [f'A stone-clad box on a steel frame across the full {ftin(m["alcove"])} hearth. Its face sits on the counter line, 2-3/4 in. behind the towers, so it shows a reveal at each tower and does not overhang the counters.',
                               f'Its underside is 5\'-6", {m["lintel_clear"]:.0f} in. above the range, the same line as the speed oven\'s head and the top of the wainscot. The liner (42 in. minimum) and LED sit in the underside, the liner\'s front within 3 in. of the face.',
-                              'Four slabs: two book-matched on the lintel, two on the back wall, seams on the range centerline. Same stone as the island and table.'], 19, wd) + 4
+                              'Four slabs: two book-matched on the lintel, two on the back wall, seams on the range centerline. Same stone as the island and table.',
+                              'The underside covers both 27 in. counters at 30 in., the same headroom as at the range. Raising it to 6\'-0" (36 in. over the range, on the window sill line) gives more; the liner maker would need to confirm capture at that height.'], 19, wd) + 4
     ty = head(cv, xr, ty, 'FOR TO CONFIRM')
-    ty = bullets(cv, xr, ty, ['Lintel: steel frame anchored to the west wall or the structure above. About 700 to 1,100 lb in 2 to 3 cm stone (estimate); about half that in honeycomb-backed stone or 12 mm porcelain slab.',
+    ty = bullets(cv, xr, ty, ['Lintel: steel frame anchored to the west wall or the structure above. About 700 to 1,100 lb in 2 to 3 cm stone (estimate); lighter in 12 mm porcelain slab (7 to 9 lb/SF) or honeycomb-backed stone (about 3 to 4 lb/SF).',
                               'Hood: liner with its blower serviced from below, or a remote blower; duct route and cap (the west wall faces SW 22nd Ave); make-up air over 400 CFM (FBC Residential M1503.6).',
                               'Fridge and freezer columns set about 4-1/2 in. forward in the 28-1/2 in. towers (Thermador installation guide).',
-                              'Circuits: range (50A), wine column, espresso, refrigerated drawers if chosen; 3 island receptacles (NEC 2020).',
+                              'Circuits: range (50A), wine column, espresso (with water and a drain), refrigerated drawers if chosen; 3 island receptacles (NEC 2020).',
                               'Heavy-duty frame for the pocket door (drawn 8\'-0") in the 4 in. partition; wainscot on the pocket wall glued, no fasteners into the pocket.',
                               'Ceiling height (drawn at 11\'-0"), and the north tower\'s end panel at the dining window jamb, 2 in. away.'], 19, wd)
     assert ty < HB - 84, ('page 3 right overflows', ty)
@@ -182,10 +183,10 @@ def p4(b_im, kb, c_im, kc, g, m):
     rb = y + 40 + c_im.size[1] + 24; rw = WB - 90 - xr
     cols = [('THE ISLAND', [f'{ftin(m["island"][0])} x {ftin(m["island"][1])} stone block with waterfall ends and a 3 in. mitered top, centered on the range and running {m["island_past_hearth"]:.0f} in. past the hearth at each end.',
                             'Cook\'s side, north to south: 12 in. pull-out, DW, sink on the range axis, trash, 18 in. drawers. East face: reeded oak doors (view F).',
-                            'Recessed bronze plinth with an LED line under it, so the block floats.',
+                            'Recessed bronze plinth with an LED line under it, so the block floats. Open, the DW door sits in the path from the range to the fridge.',
                             f'{m["aisle"]} in. to the range and the towers, {m["east_aisle"]} in. to the east wall, {ftin(m["south_pass"])} to the south wall. Three receptacles in the island (NEC 2020).']),
             ('THE TABLE', [f'{ftin(m["table"][0])} wide, {ftin(m["table"][1])} long, round-ended slab of the island stone at 30 in., on a 14 in. fluted stone drum and a steel subframe bolted through the island end.',
-                           f'Three seats around the curve, {m["seat_arc"]} in. apiece, facing the cook and the hearth. With three seated: {m["seat_w_to_tower"]} in. to the freezer tower, {m["seat_e_to_wall"]} in. to the east wall.',
+                           f'Three seats around the curve, {m["seat_arc"]} in. apiece, facing the cook and the hearth. With three seated: {m["seat_w_to_tower"]} in. to the freezer tower, {m["seat_e_to_wall"]} in. to the wine column.',
                            f'{m["seats_to_dining"]} in. from the north seat back to the dining chairs ({m["table_to_dining_chairs"]} in. from the table edge). With the fridge door open, {m["fridge_open_to_table"]} in. remains to the island.']),
             ('SOUTH WALL AND LIGHT', ['Oak wainscot to 5\'-6", joints set out from the window mullion, a stone band to the sill, FOR\'s strip window at 6\'-0". No cabinets.',
                                      'The wainscot and band continue onto the east wall (page 5).',
@@ -216,7 +217,7 @@ def p5(d_im, kd, e_im, ke, sc_im, g, m):
                             'Scullery opening kept open, with a 3\'-0" oak pocket door sliding north into the wall.',
                             f'Niche {ftin(m["niche"][0])} wide, {m["niche"][1]} in. deep, oak-framed to the ceiling.',
                             f'{m["wine"]} in. glass-door wine column, 84 in. tall, hinged on the coffee side, oak door above. Confirm its cutout depth against the {m["niche"][1]} in. niche.',
-                            f'{m["coffee"]} in. coffee and bar: two drawers (refrigerated drawers an option), stone counter and back wall, two lit stone shelves (the upper on the 5\'-6" line), plumbed espresso machine. Water from the powder room wall.'], 21, cw)
+                            f'{m["coffee"]} in. coffee and bar: two drawers (refrigerated drawers an option), stone counter and back wall, two lit stone shelves (the lower on the 5\'-6" line), plumbed espresso machine. Water from the powder room wall.'], 21, cw)
     t = head(cv, x + cw + 60, by, 'SCULLERY')
     y2 = bullets(cv, x + cw + 60, t, [f'Sink centered on the window. A 15 in. trash pull-out and a {m["tray"]} in. tray pull-out between the sink and the door; keep the top drawer at the door shallow.',
                                       f'Blind corner east of the sink. DW on the east run {m["sc_dw_corner"]} in. off the corner, about {m["sc_dw_to_bowl"]} in. from the sink bowl, then {m["sc_east_draw"]} in. drawers; open oak shelves above.',
@@ -226,20 +227,20 @@ def p5(d_im, kd, e_im, ke, sc_im, g, m):
     return cv
 
 # ------------------------------------------------------------------ page 6: market, wood tone, cost
-BUDGET = [('Cabinetry and wainscot', '$100K to $135K', 'about 95 LF of fronts (talls counted twice) at $1,000 to $1,300, plus about 125 SF of wainscot'),
+BUDGET = [('Cabinetry and wainscot', '$95K to $125K', 'about 85 LF of fronts (talls counted twice) at $1,000 to $1,300, plus about 125 SF of wainscot'),
           ('Stone, fabricated and set', '$25K to $40K', 'about 245 SF at $100 to $160: island, table, counters, hearth, lintel, niche, scullery'),
           ('Lintel frame, liner, blower, duct, make-up air', '$8K to $14K', 'custom hoods run $5K to $15K; make-up air $2K to $10K'),
           ('Appliances', '$52K to $62K', 'columns $16.2K and wine column about $9.5K (12.13 dealer prices); range, two ovens, two DWs, espresso'),
           ('Table drum, bronze plinth and pulls, LED, drum pendant', '$8K to $14K', ''),
-          ('Kitchen and scullery, total', '$195K to $265K', 'about 6 to 8 percent of a $3.4MM sale')]
-SAVE = ['Lintel and back wall in 12 mm book-matched porcelain slab in place of stone: about $3K to $6K less and about half the weight.',
+          ('Kitchen and scullery, total', '$190K to $255K', 'about 5.5 to 7.5 percent of a $3.4MM sale')]
+SAVE = ['Lintel and back wall in 12 mm book-matched porcelain slab in place of stone: about $3K to $6K less, and a third to a half lighter.',
         'Scullery fronts in matte lacquer in place of oak veneer: about $8K to $12K less. Nobody photographs the scullery.',
         'Wine column out, drawers and shelves in its place: about $9.5K less. The two $3.5MM to $4.0MM east Shenandoah comps both have one.',
         'Do not save on the hearth stone, the island or the towers: they are the photograph.']
 FINDS = ['The best kitchens treat appliances as part of the building: flush columns, ovens set in the wall units, one stone wrapping the island and the hood surround, bronze channels (AIA, Arclinea).',
          'Stone islands are cut so the veins run from the top down the sides and read as one block (Wallpaper, Henge).',
          'Vincent Van Duysen\'s kitchens for Dada pair walnut-toned wood with heavily veined stone and set a dining surface off the island (Azure).',
-         'Designers surveyed for 2026 want hidden sculleries, drinks stations and statement stone, and call these overdone: light oak with Taj Mahal counters, oversized hoods, fully fluted cabinets, gloss lacquer, handle-free minimalism (Homes & Gardens).',
+         'Designers surveyed for 2026 want hidden sculleries, drinks stations and statement stone, and call these overdone: light oak with Taj Mahal counters, oversized hood boxes, fully fluted cabinets, gloss lacquer, handle-free minimalism (Homes & Gardens). Here the hood reads as wall, the reeding is on one island face only, and the towers have pulls.',
          'Your 12.13 comp photos: every sale at $3.5MM and up has panel-ready fridge and freezer columns; the two at $3.5MM to $4.0MM add a wine column. This kitchen has both.']
 SOURCES = ['homesandgardens.com/kitchens/kitchen-trends-2026', 'homesandgardens.com/kitchens/kitchen-trends-designers-say-already-feel-overdone-in-2026',
            'aia.org/article/integration-and-expression-appliances-architecture-not-separate-objects', 'wallpaper.com/w-bespoke/henge-kitchens', 'azuremagazine.com/article/vincent-van-duysen-kitchen',

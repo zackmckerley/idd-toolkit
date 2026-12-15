@@ -49,7 +49,7 @@ LBL = (70, 60, 50)
 
 def ls(e, base=10.0):
     """Label size so printed labels stay at 20 px or more on the 200 dpi board."""
-    return max(base, 20.5 / e.cv.pxs)
+    return max(base, 21.8 / e.cv.pxs)
 
 def geom(dining_cy=43.75):
     g = {}
@@ -108,7 +108,7 @@ def d_table(p, g):
 
 def plan(g, show_dims=True):
     p = Plan(); tf = KW + TD; ce = KW + CD
-    p.tall(KW, g['broom'][0], g['broom_x'], g['broom'][1], 'BROOM', seed=12, sz=15)
+    p.tall(KW, g['broom'][0], g['broom_x'], g['broom'][1], 'BROOM', seed=12, sz=18)
     p.tall(KW, g['pantry'][0], tf, g['pantry'][1], 'PANTRY', seed=9, sz=18)
     p.tall(KW, g['ovens'][0], tf, g['ovens'][1], 'OVENS', seed=3, sz=19)
     p.counter(KW, g['baseS'][0], ce, g['baseS'][1], seed=2); p.counter(KW, g['baseN'][0], ce, g['baseN'][1], seed=4)
@@ -332,6 +332,7 @@ def elev_island(cv, ox, oy, k, g):
     s = ls(e)
     for a, b, t in ((w0, w1, 'DW'), (s0, cx, 'SINK'), (r0, r1, 'TRASH')): e.label((a + b) / 2, 22, t, s, (60, 50, 40))
     e.label(cx + 3, 116, 'RANGE AXIS: SINK AND ISLAND CENTERED', s, (170, 120, 100), anchor='lm')
+    e.label(xn(sum(g['open']) / 2), 62, 'SCULLERY', s - 1, (130, 124, 116)); e.label(xn(sum(g['open']) / 2), 57, 'OPENING', s - 1, (130, 124, 116))
     C.dashed(cv, [(e.X(cx), e.Y(132)), (e.X(cx), e.Y(110))], dash=8, gap=5, fill=(170, 120, 100), width=max(1, round(cv.pxs)))
     e.dim([t0, t1, q1, w1, s1, r1, d1, i1, L])
     return e
@@ -352,7 +353,7 @@ def elev_south(cv, ox, oy, k, g):
     cut_block(e, tl, L, 0, 132)                                                        # oven tower, in section
     e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
     s = ls(e)
-    e.label(w1 / 2, 84, 'EXISTING STRIP WINDOW, SILL 6\'-0"', s, (90, 96, 100)); e.label(tl / 2, 34, 'OAK WAINSCOT, JOINTS SET OUT FROM THE MULLION', s, LBL)
+    e.label(wm / 2, 84, 'EXISTING WINDOW, SILL 6\'-0"', s, (90, 96, 100)); e.label(mod * 1.5, 36, 'OAK', s, LBL); e.label(mod * 1.5, 31, 'WAINSCOT', s, LBL)
     e.label((xs[0] + xs[1]) / 2, 69, 'STONE BAND', s - 1, (120, 110, 100))
     e.label((tl + L) / 2, 66, 'TOWER', s, (240, 240, 240)); e.label((tl + L) / 2, 60, 'IN SECTION', s - 1, (240, 240, 240))
     e.dim([0, wm, tl, L])
@@ -373,7 +374,7 @@ def east_wall(e, g, YN, beyond=False):
     e.doors(w0, w1, 84, 132, 1, seed=104); e.fill(w1, 4, c0, 132, shade(K.OAK, 0.8))
     e.drawers(c0, c1, n=2, seed=102); e.counter(c0, c1)
     e.stone(c0, 36, c1, 84, seed=95)
-    for yy in (52, DATUM):
+    for yy in (DATUM, 76):
         e.cv.shadow([(e.X(c0), e.Y(yy)), (e.X(c1), e.Y(yy)), (e.X(c1), e.Y(yy - 1)), (e.X(c0), e.Y(yy - 1))], off=(0, 5), blur=4, strength=0.3)
         e.stone(c0, yy, c1, yy + 1.5, seed=96 + int(yy)); e.fill(c0, yy, c1, yy + 0.35, (150, 140, 128)); e.cv.glow(e.box(c0 + 2, yy - 6, c1 - 2, yy - 0.5), blur=6, strength=0.35)
     espresso(e, (c0 + c1) / 2 + 4)
@@ -387,12 +388,12 @@ def east_wall(e, g, YN, beyond=False):
     e.fill(o0, 96, o1, 97, (150, 144, 136))
     if not beyond:
         s = ls(e)
-        e.label((w0 + w1) / 2, 76, 'WINE', s, (240, 230, 220)); e.label((c0 + c1) / 2, 75, 'COFFEE, BAR', s - 1, (90, 80, 70))
+        e.label((w0 + w1) / 2, 76, 'WINE', s, (240, 230, 220)); e.label((c0 + c1) / 2 - 2, 59, 'COFFEE, BAR', s - 1, (90, 80, 70))
         e.label((o0 + o1) / 2, 62, 'OPENING,', s - 1, (96, 90, 84)); e.label((o0 + o1) / 2, 58, 'SCULLERY BEYOND', s - 1, (96, 90, 84))
         cv = e.cv; pk0 = o0 - 37.5
         C.dashed(cv, [(e.X(pk0), e.Y(0)), (e.X(pk0), e.Y(96)), (e.X(o0), e.Y(96))], dash=10, gap=7, fill=(130, 124, 116), width=max(1, round(cv.pxs)))
         e.label((pk0 + o0) / 2, 84, 'OAK POCKET DOOR', s - 1, (130, 124, 116)); e.label((pk0 + o0) / 2, 80, 'IN THE WALL', s - 1, (130, 124, 116))
-        e.label((n1 + o0) / 2, 40, 'OAK WAINSCOT', s, LBL)
+        pw_ = (o0 - n1) / 3; e.label(n1 + pw_ / 2, 40, 'OAK', s, LBL); e.label(n1 + pw_ / 2, 35, 'WAINSCOT', s, LBL)
 
 def elev_east(cv, ox, oy, k, g):
     YN = JAMB; L = (YN - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall()
@@ -439,7 +440,7 @@ def metrics(g):
     seat_back = g['seats'][1][1] + 0.8; din_s = g['dining_cy'] - 1.75 - 0.62 - 0.8; din_n = g['dining_cy'] + 1.75 + 0.62 + 0.8
     dx0 = g['dining_cx'] - g['dining_len'] / 2; dx1 = g['dining_cx'] + g['dining_len'] / 2
     sb = g['sc_sink'][1] - 0.12; dwy = g['sc_dw'][0]
-    m = dict(legs=tuple(round(v, 1) for v in legs_raw), tri=round(sum(legs_raw), 1), aisle=inch(x0 - tf), aisle_counter=inch(x0 - (KW + CD)),
+    m = dict(legs=tuple(round(v, 2) for v in legs_raw), tri=round(sum(legs_raw), 1), aisle=inch(x0 - tf), aisle_counter=inch(x0 - (KW + CD)),
              east_aisle=inch(KE - x1), south_pass=round((y0 - KS) * 12 * 2) / 2, island=(inch(x1 - x0), inch(y1 - y0)), table=(inch(tx1 - tx0), inch(ty1 - ty0)),
              island_off_range=round(abs((y0 + y1) / 2 - g['rcl']) * 12, 2), island_past_hearth=round((g['alcove'][0] - y0) * 12, 1),
              seats_to_dining=inch(din_s - seat_back), table_to_dining_chairs=inch(din_s - ty1), dining_table_to_seats=inch((g['dining_cy'] - 1.75) - seat_back),
