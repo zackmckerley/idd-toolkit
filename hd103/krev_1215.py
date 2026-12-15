@@ -59,7 +59,7 @@ def ls(e, base=10.0):
 def geom(dining_cy=44.0, hearth='r15'):
     """hearth: 'r15' as issued; 'A' and 'B' are the 12.15.26 wider-hearth studies (pull-out pantry and broom closet out, 45 in. of counter
     each side of the range, range unmoved): A keeps the freezer on the wall, B moves it to the scullery so the two towers match.
-    'C' swaps the column pair for one 36 in. fridge with freezer drawers: matched 37-1/2 in. towers, the ovens framed by 3 in. stiles (so they
+    'C' swaps the column pair for one 36 in. French door fridge with freezer drawers: matched 37-1/2 in. towers, the ovens framed by 3 in. stiles (so they
     stand 3-3/4 in. off the south wall), 39 in. of counter each side."""
     g = {}; g['hearth'] = hearth
     y = KS                                      # towers start at the south wall (owner 12.15.26)
@@ -397,8 +397,9 @@ def draw_west(e, g, L, uppers_alt=False):
     e.oak(r1, 0, p0, 132, seed=60); e.oak(o1, 0, a0, 132, seed=61)
     if p1 - p0 > 1: tall_doors(e, p0, p1, seed=90); pull_v(e, p1 - 3.0, 30, 54)
     oven_tower(e, p1, o1, stile=g.get('oven_stile', 0.0))
-    if g.get('hearth') == 'C':                                                 # one 36 in. unit: fridge door over two freezer drawers
-        tall_doors(e, f0, f1, low=(34, 84), seed=11); e.doors(f0, f1, 4, 19, 1, seed=15); e.doors(f0, f1, 19, 34, 1, seed=16); pull_v(e, f0 + 2.0, 44, 68)
+    if g.get('hearth') == 'C':                                                 # one 36 in. unit: French door fridge over two freezer drawers
+        tall_doors(e, f0, f1, n_low=2, n_up=2, low=(34, 84), seed=11); e.doors(f0, f1, 4, 19, 1, seed=15); e.doors(f0, f1, 19, 34, 1, seed=16)      # French door: an 18 in. leaf leaves 30 in. of the 48 in. aisle
+        fm = (f0 + f1) / 2; pull_v(e, fm - 3.0, 44, 68); pull_v(e, fm + 2.0, 44, 68)
         for yy in (16.5, 31.5): e.fill(f0 + 9, yy, f1 - 9, yy + 1, (92, 78, 62))
     else: tall_doors(e, f0, f1, seed=11); pull_v(e, f0 + 2.0, 30, 54)               # fridge hinged north: pull on the south edge
     if z1 - f1 > 1: tall_doors(e, f1, z1, seed=14); pull_v(e, f1 + 2.0, 30, 54)

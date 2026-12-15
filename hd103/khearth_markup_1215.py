@@ -96,8 +96,9 @@ NOTES = [
     ('THE DECISION: THE FRIDGE AND FREEZER', [
         'Option A keeps the 30 in. and 18 in. columns together. 45 in. of counter each side, but the towers are 2\'-7-1/2" and 4\'-1-1/2": not matched.',
         'Option B splits them. 45 in. each side and matched 2\'-7-1/2" towers, but the freezer is in the scullery pantry, about 24 ft from the range (walking path, estimate), and the pantry drops from four bays to three.',
-        'Option C, recommended, is one 36 in. panel-ready fridge with two freezer drawers below. Towers match at 3\'-1-1/2", the freezer stays in the kitchen, the scullery pantry keeps four bays, and the counters are 39 in. each side.',
-        'What C costs: 6 in. less counter each side than A and B; less cold storage than the pair (roughly a fifth, estimate; check the spec sheets); and every visible comp sale at $3.5MM and up had separate columns, while the $3.25MM west side record had a single unit (12.13.26 comp read). It is about $4.6K cheaper than the pair (12.13.26 comparison, estimate).']),
+        'Option C, recommended, is one 36 in. panel-ready French door fridge with two freezer drawers below. Towers match at 3\'-1-1/2", the freezer stays in the kitchen, the scullery pantry keeps four bays, and the counters are 39 in. each side.',
+        'What C costs: 6 in. less counter each side than A and B; less cold storage than the pair (roughly a fifth, estimate; check the spec sheets); and every visible comp sale at $3.5MM and up had separate columns, while the $3.25MM west side record had a single unit (12.13.26 comp read). It is about $4.6K cheaper than the pair (12.13.26 comparison, estimate).',
+        'French door, not a single door: an 18 in. leaf leaves 30 in. of the 4\'-0" aisle open in front of the casual table. A single 36 in. door would leave 12 in.']),
     ('THE OVENS AND THE SOUTH WALL', [
         'As issued in rev 15 the ovens are 18-3/4 in. off the south wall. No problem.',
         'Options A and B push them to 3/4 in. off the wall, which is a problem: the cabinet doors above and below cannot open past 90 degrees, their pulls hit the plaster, and you stand at the oven with the wall at your elbow. Either would need a 3 in. filler at the wall, taking the south counter to 42 in.',
@@ -123,7 +124,7 @@ def build():
     ims = {h: elev(G[h], h) for h in G}; w, h_ = ims['r15'].size[0] / 2, ims['r15'].size[1] / 2; gap = 26; cw = (X1 - X0 - gap) / 2
     assert w <= cw and 2 * (h_ + 26) + 14 <= Y1 - Y0, ('elevations do not fit', w, cw, h_)
     ya = Y0; yb = Y0 + h_ + 26 + 14; xb = X0 + cw + gap
-    cells = (('r15', X0, ya, 'AS DRAWN, REV 15: 27 IN. OF COUNTER EACH SIDE OF THE RANGE'), ('C', xb, ya, 'OPTION C, RECOMMENDED: ONE 36 IN. FRIDGE AND FREEZER, MATCHED TOWERS, 39 IN. EACH SIDE'),
+    cells = (('r15', X0, ya, 'AS DRAWN, REV 15: 27 IN. OF COUNTER EACH SIDE OF THE RANGE'), ('C', xb, ya, 'OPTION C, RECOMMENDED: ONE 36 IN. FRENCH DOOR FRIDGE AND FREEZER, MATCHED TOWERS, 39 IN. EACH SIDE'),
              ('A', X0, yb, 'OPTION A: 45 IN. EACH SIDE, COLUMNS STAY TOGETHER, TOWERS NOT MATCHED'), ('B', xb, yb, 'OPTION B: 45 IN. EACH SIDE, MATCHED TOWERS, FREEZER TO THE SCULLERY'))
     for hk, x, y, cap in cells:
         sh.text(x + 4, y + 12, cap, 11, INK, bold=True, raw=True); sh.image(ims[hk], x, y + 22, 'hearth_' + hk); gscale(sh, x + 30, y + 22 + (132 + 6 + 22) * 3.0, 36.0)
