@@ -99,11 +99,16 @@ class ElevationView:
         for v, x in zip(pts_i, xs):
             self.line((x, y_pt - 3), (x, y_pt + 3), 0.4)            # tick (short perpendicular)
             self.line((x - 1.8, y_pt + 1.8), (x + 1.8, y_pt - 1.8), 0.6)   # architectural slash
-        flip = False
-        for a, b in zip(pts_i, pts_i[1:]):
+        flip = False; tiny = 0
+        segs = list(zip(pts_i, pts_i[1:]))
+        for i, (a, b) in enumerate(segs):
             if b - a < 0.5: continue
-            if (b - a) * self.k < 8:   # a segment narrower than its label: stack the label above the string
-                self.text((self.X(a) + self.X(b)) / 2, y_pt - 9.5, ftin(b - a), 5.0, align='c'); continue
+            if (b - a) * self.k < 8:   # a segment narrower than its label: stack the label off the string, alternating above and below,
+                yy = y_pt - 9.5 if tiny % 2 == 0 else y_pt + 8.5     # and set the end ones outward so two in a row never collide
+                if i == 0: self.text(self.X(a) - 1.5, y_pt + 7.0, ftin(b - a), 5.0, align='r')       # end ones go below, clear of the
+                elif i == len(segs) - 1: self.text(self.X(b) + 1.5, y_pt + 7.0, ftin(b - a), 5.0, align='l')   # height string's labels
+                else: self.text((self.X(a) + self.X(b)) / 2, yy, ftin(b - a), 5.0, align='c')
+                tiny += 1; continue
             short = (b - a) * self.k < 26
             sz = 5.5 if not short else 5.0
             y_text = y_pt - 2.5 if not (short and flip) else y_pt + 6.5
