@@ -31,13 +31,25 @@ class S(Sheet):
         w, h = im.size[0] / 2, im.size[1] / 2; jp = os.path.join(OUT, name + '.jpg'); im.convert('RGB').save(jp, quality=q)
         self.p.insert_image(fitz.Rect(x, y, x + w, y + h), filename=jp); return w, h
 
+def gscale(sh, x, y, ppf, marks=(0, 1, 2, 4), sub=4, back=False):
+    """Graphic scale, drawn in vector: a two-row checkered bar, the first unit subdivided, foot marks under the ticks. The ratio itself is in the title block."""
+    p = sh.p; h = 2.6; L = marks[-1] * ppf
+    if back: p.draw_rect(fitz.Rect(x - 12, y - 8, x + L + 16, y + 2 * h + 18), color=None, fill=(1, 1, 1))
+    segs = [(marks[0] + (marks[1] - marks[0]) * i / sub, marks[0] + (marks[1] - marks[0]) * (i + 1) / sub) for i in range(sub)] + list(zip(marks[1:], marks[2:]))
+    for j, (a, b) in enumerate(segs):
+        top = fitz.Rect(x + a * ppf, y, x + b * ppf, y + h); bot = fitz.Rect(x + a * ppf, y + h, x + b * ppf, y + 2 * h)
+        p.draw_rect(top, color=INK, fill=INK if j % 2 == 0 else (1, 1, 1), width=0.35); p.draw_rect(bot, color=INK, fill=INK if j % 2 else (1, 1, 1), width=0.35)
+    p.draw_rect(fitz.Rect(x, y, x + L, y + 2 * h), color=INK, width=0.6)
+    for f in marks:
+        p.draw_line(fitz.Point(x + f * ppf, y + 2 * h), fitz.Point(x + f * ppf, y + 2 * h + 3), color=INK, width=0.5)
+        sh.text(x + f * ppf, y + 2 * h + 11.5, f"{f}'", 7.5, INK, align='c', raw=True)
+
 def el(fn, L, g, k, ys, ml=28, mr=8, extra=None, **kw):
     """One elevation at k px per inch with its two dimension strings and a scale bar; returns the image."""
     MT, MB = 6, 30
     cv = Canvas(int((L + ml + mr) * k), int((132 + MT + MB) * k), (255, 255, 255)); cv.pxs = k / 3.4
     e = fn(cv, ml * k, (132 + MT) * k, k, g, **kw); R.vdim(e, ys)
     if extra: extra(e)
-    ppf = 12 * k; cv.pxs = 1.45; B.scalebar(cv, cv.im.size[0] - int(mr * k) - int(4 * ppf) - 70, int((132 + MT + 23) * k), ppf)
     return cv.im
 
 def row(sh, items, gap=18):
@@ -46,20 +58,20 @@ def row(sh, items, gap=18):
     assert tw <= X1 - X0 + 1 and mh + 26 <= Y1 - Y0, ('does not fit', [c for c, _, _ in items], tw, mh)
     x = X0 + (X1 - X0 - tw) / 2; y = Y0 + (Y1 - Y0 - mh - 26) / 2
     for cap, im, ml in items:
-        sh.text(x + ml / 2, y + 12, cap, 11.5, INK, bold=True, raw=True); w, _ = sh.image(im, x, y + 26, cap.split()[0] + '_' + str(len(cap))); x += w + gap
+        sh.text(x + ml / 2, y + 12, cap, 11.5, INK, bold=True, raw=True); w, h_ = sh.image(im, x, y + 26, cap.split()[0] + '_' + str(len(cap)))
+        k2 = im.size[1] / 2 / 168.0; ppf = 12 * k2                                  # pt per inch of wall, from the image height (132 + 6 + 30 in.)
+        gscale(sh, x + ml / 2 + 5 * k2, y + 26 + (132 + 6 + 22) * k2, ppf); x += w + gap
 
 def plan_image(im, ppf_px):
     cv = Canvas(im.size[0], im.size[1]); cv.im = im; cv.d = ImageDraw.Draw(im); cv.pxs = 1.9
     ax, ay = im.size[0] - 70, 78
     cv.d.polygon([(ax, ay - 40), (ax - 16, ay + 8), (ax + 16, ay + 8)], fill=(60, 60, 60)); cv.text((ax, ay + 34), 'N', 14, (60, 60, 60), True, 'mm')
-    sx0 = im.size[0] - int(8 * ppf_px) - 150; sy0 = 150
-    cv.rect((sx0 - 20, sy0 - 16, sx0 + 8 * ppf_px + 90, sy0 + 62), fill=(255, 255, 255)); cv.pxs = 1.3; B.scalebar(cv, sx0, sy0, ppf_px, feet=(0, 2, 4, 8))
     return im
 
 def sheet_layout(doc, pim):
     sh = S(doc); sh.frame2(['KITCHEN AND SCULLERY', 'LAYOUT AND FINISHES'], 'ID-240', '3/8" = 1\'-0"')
     k = 27.0 / C.R; im = pim.resize((int(pim.size[0] * k * 2), int(pim.size[1] * k * 2)), Image.LANCZOS); im = plan_image(im, 54.0)
-    y = Y0 + 26; sh.text(X0, Y0 + 12, 'PLAN', 11.5, INK, bold=True, raw=True); w, h = sh.image(im, X0, y, 'plan'); sh.p.draw_rect(fitz.Rect(X0, y, X0 + w, y + h), color=GREY, width=0.5)
+    y = Y0 + 26; sh.text(X0, Y0 + 12, 'PLAN', 11.5, INK, bold=True, raw=True); w, h = sh.image(im, X0, y, 'plan'); sh.p.draw_rect(fitz.Rect(X0, y, X0 + w, y + h), color=GREY, width=0.5); gscale(sh, X0 + w - 8 * 27 - 70, y + 52, 27.0, (0, 2, 4, 8), 2, back=True)
     assert y + h <= Y1 + 1, ('plan too tall', y + h)
     x = X0 + w + 44; yy = Y0 + 12; sh.text(x, yy, 'FINISHES', 11.5, RUST, bold=True, raw=True); yy += 16; sz = 44
     for code, name, where, kind in KS_.FIN:
@@ -75,7 +87,7 @@ def sheet_layout(doc, pim):
 def sheet_lighting(doc, lim, g):
     sh = S(doc); sh.frame2(['KITCHEN AND SCULLERY', 'LIGHTING PLAN'], 'ID-247', '3/8" = 1\'-0"')
     k = 27.0 / C.R; im = plan_image(lim.resize((int(lim.size[0] * k * 2), int(lim.size[1] * k * 2)), Image.LANCZOS), 54.0)
-    y = Y0 + 26; sh.text(X0, Y0 + 12, 'LIGHTING PLAN', 11.5, INK, bold=True, raw=True); w, h = sh.image(im, X0, y, 'lighting'); sh.p.draw_rect(fitz.Rect(X0, y, X0 + w, y + h), color=GREY, width=0.5)
+    y = Y0 + 26; sh.text(X0, Y0 + 12, 'LIGHTING PLAN', 11.5, INK, bold=True, raw=True); w, h = sh.image(im, X0, y, 'lighting'); sh.p.draw_rect(fitz.Rect(X0, y, X0 + w, y + h), color=GREY, width=0.5); gscale(sh, X0 + w - 8 * 27 - 70, y + 52, 27.0, (0, 2, 4, 8), 2, back=True)
     F_ = R.lights(g); nd = len(F_['D']); ft = round(sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) for a, b in F_['L'])); nk = sum(1 for d in F_['D'] if d[0] < C.KE); p = sh.p
     x = X0 + w + 44; yy = Y0 + 12; sh.text(x, yy, 'LEGEND', 11.5, RUST, bold=True, raw=True); yy += 28
     def line(t, sub=''):
