@@ -66,7 +66,8 @@ def build(spec):
         cuts = []; heads = []; windows = []; doors = []
         for o in fl.get('openings', []):
             r = next(x for x in rooms if x['name'] == o['room'])
-            e = next(x for x in room_edges(r['poly']) if x['side'] == o['side'] and _on_edge(x, o))
+            same = [x for x in room_edges(r['poly']) if x['side'] == o['side']]
+            e = same[o['edge']] if o.get('edge') is not None else next(x for x in same if _on_edge(x, o))   # 'edge': which edge of an L-shaped room's side
             (ax, ay), (bx, by) = e['a'], e['b']; ux, uy = (bx - ax) / e['len'], (by - ay) / e['len']
             nx, ny = SIDES[o['side']]
             p0 = (ax + ux * o['at'], ay + uy * o['at']); p1 = (ax + ux * (o['at'] + o['w']), ay + uy * (o['at'] + o['w']))
@@ -76,7 +77,7 @@ def build(spec):
             if o['type'] == 'window': windows.append((p0, p1, nx, ny, depth - 1))
             else:
                 heads.append((p0, p1, nx, ny, depth - 1))
-                if o['type'] in ('door', 'pair', 'pocket', 'slider', 'jib'): doors.append((o, p0, p1, nx, ny, depth - 1))
+                if o['type'] in ('door', 'pair', 'pocket', 'slider', 'jib', 'bifold') and o.get('show', True): doors.append((o, p0, p1, nx, ny, depth - 1))
         walls = walls.difference(unary_union(cuts)) if cuts else walls
         minx, miny, maxx, maxy = walls.bounds
         W_, H_ = (maxx - minx) * k + 144, (maxy - miny) * k + 144
@@ -106,6 +107,15 @@ def build(spec):
             base_off = 0.0 if inward else d
             if o['type'] in ('pocket', 'slider'):
                 sh.draw_rect(fitz.Rect(P(p0[0] + nx * d * 0.4, p0[1] + ny * d * 0.4), P(p1[0] + nx * d * 0.6, p1[1] + ny * d * 0.6)))
+                if o.get('pocket_dir'):                                   # the leaf drawn half open, its pocket dashed in the wall
+                    pass
+            elif o['type'] == 'bifold':                                  # two leaves a side, folded out at 60 degrees on the swing side
+                for (hx, hy), s_ in ((p0, 1), (p1, -1)):
+                    hx += nx * base_off; hy += ny * base_off
+                    q = w / 4.0; c, sn = math.cos(math.radians(60)), math.sin(math.radians(60))
+                    k1 = (hx + ux * s_ * q * c + sx * q * sn, hy + uy * s_ * q * c + sy * q * sn)
+                    k2 = (hx + ux * s_ * 2 * q * c, hy + uy * s_ * 2 * q * c)
+                    sh.draw_polyline([P(hx, hy), P(*k1), P(*k2)])
             else:
                 leaves = [(p0, 1, w / 2), (p1, -1, w / 2)] if o['type'] == 'pair' else ([(p0, 1, w)] if o.get('hinge', 'L') == 'L' else [(p1, -1, w)])
                 for (hx, hy), s_, lw in leaves:
@@ -132,8 +142,9 @@ def build(spec):
             ws = []; cnt = {}
             for e in room_edges(r['poly']):
                 cnt[e['side']] = cnt.get(e['side'], 0) + 1
-                ops = [{'x': o['at'], 'w': o['w'], 'type': {'pair': 'door', 'pocket': 'slider'}.get(o['type'], o['type'])}
-                       for o in fl.get('openings', []) if o['room'] == r['name'] and o['side'] == e['side'] and _on_edge(e, o)]
+                ops = [{'x': o['at'], 'w': o['w'], 'type': {'pair': 'door', 'pocket': 'slider', 'bifold': 'door'}.get(o['type'], o['type'])}
+                       for o in fl.get('openings', []) if o['room'] == r['name'] and o['side'] == e['side'] and
+                       (cnt[e['side']] - 1 == o['edge'] if o.get('edge') is not None else _on_edge(e, o))]
                 ws.append({'id': e['side'] + (str(cnt[e['side']]) if sum(1 for x in room_edges(r['poly']) if x['side'] == e['side']) > 1 else ''),
                            'side': e['side'], 'a': [round(P(*e['a']).x, 2), round(P(*e['a']).y, 2)], 'b': [round(P(*e['b']).x, 2), round(P(*e['b']).y, 2)],
                            'length_in': round(e['len'], 2), 'openings': ops})

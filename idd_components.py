@@ -55,7 +55,7 @@ def chair_rail(v, x0, x1, y, h=None):
     _rect(v, x0, y, x1, y + h, OUTLINE); _line(v, (x0, y + h * 0.45), (x1, y + h * 0.45), FINE, MID); shadow(v, x0, x1, y)
 
 # ---------------------------------------------------------------- openings
-def door_leaf(v, x, w, head, panels=2, swing='L', knob=False, pull='R', glass='clear', lites=None):
+def door_leaf(v, x, w, head, panels=2, swing='L', knob=False, pull='R', glass='clear', lites=None, away=True):
     """panels: 2 (two-panel), 1, 'glass' (full lite, divided per the set rule), 'lite_over_panel' (glass over one raised panel,
     the front door the owner picked 11.09.26: 2 x 2 lites per leaf over a bottom panel). glass: 'clear' or 'hammered'."""
     _rect(v, x, 0, x + w, head, OUTLINE)
@@ -83,7 +83,8 @@ def door_leaf(v, x, w, head, panels=2, swing='L', knob=False, pull='R', glass='c
         px = x + w - 3.5 if pull == 'R' else x + 2.3
         _rect(v, px, 36, px + 1.2, 40, OUTLINE); return
     hinge, far = (x, x + w) if swing == 'L' else (x + w, x)
-    _line(v, (far, 0), (hinge, head / 2), FINE, MID, '[2 1.5] 0'); _line(v, (far, head), (hinge, head / 2), FINE, MID, '[2 1.5] 0')   # the lines meet at the hinge side
+    dsh = '[2 1.5] 0' if away else None          # dashed: the leaf swings away from the viewer; solid: toward
+    _line(v, (far, 0), (hinge, head / 2), FINE, MID, dsh); _line(v, (far, head), (hinge, head / 2), FINE, MID, dsh)   # the lines meet at the hinge side
     lever = far - 3 if far > hinge else far + 3
     hy = 33.5 if panels == 'lite_over_panel' else 38      # on the lock rail
     if knob: _ellipse(v, lever, hy, 1.4, 1.4, MED); _ellipse(v, lever, hy, 0.6, 0.6, FINE); return
@@ -522,14 +523,20 @@ def pendant(v, cx, H, drop=36, dia=24, body=10):
     d = '[2 1.5] 0'
     _rect(v, cx - 2.5, H - 1.5, cx + 2.5, H, MED, dashes=d); _line(v, (cx, H - 1.5), (cx, H - drop + body), MED, dashes=d)
     _ellipse(v, cx, H - drop + body / 2, dia / 2, body / 2, OUTLINE, dashes=d)
-def bifold(v, x, w, head, cs=None):
+def bifold(v, x, w, head, cs=None, style='panel', away=True):
+    """style: 'panel' (inset panels), 'flush' (slab leaves), 'louvered' (horizontal louvers)."""
     casing(v, x, w, head, cs)
     half = w / 2
     for i in range(2):
         a = x + i * half; _rect(v, a, 0.5, a + half, head - 0.5, OUTLINE); _line(v, (a + half / 2, 0.5), (a + half / 2, head - 0.5), MED)
-        for q in (a + half / 4, a + 3 * half / 4): _rect(v, q - half / 4 + 2.5, 8, q + half / 4 - 2.5, head - 6, FINE, MID)
+        for q in (a + half / 4, a + 3 * half / 4):
+            if style == 'panel': _rect(v, q - half / 4 + 2.5, 8, q + half / 4 - 2.5, head - 6, FINE, MID)
+            elif style == 'louvered':
+                y = 10.0
+                while y < head - 8: _line(v, (q - half / 4 + 2.0, y), (q + half / 4 - 2.0, y), FINE, MID); y += 3.0
         hinge, far = (a, a + half) if i == 0 else (a + half, a)
-        _line(v, (hinge, 0.5), ((hinge + far) / 2, head / 2), FINE, MID, '[2 1.5] 0'); _line(v, (hinge, head - 0.5), ((hinge + far) / 2, head / 2), FINE, MID, '[2 1.5] 0')
+        dsh = '[2 1.5] 0' if away else None
+        _line(v, (hinge, 0.5), ((hinge + far) / 2, head / 2), FINE, MID, dsh); _line(v, (hinge, head - 0.5), ((hinge + far) / 2, head / 2), FINE, MID, dsh)
 def jib_door(v, x, w, head):
     _rect(v, x, 0, x + w, head, MED, dashes='[3 2] 0')
     _line(v, (x + w, 0), (x, head / 2), FINE, MID, '[2 1.5] 0'); _line(v, (x + w, head), (x, head / 2), FINE, MID, '[2 1.5] 0')
