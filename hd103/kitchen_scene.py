@@ -82,7 +82,7 @@ def cyl(cx, cy, z0, z1, r, mat, n=32, axis='z', name='c'):
     o = obj(bm, mat, name)
     for p in o.data.polygons: p.use_smooth = True
     return o
-RV = 0.0625
+RV = 0.0625; SOF = 119.5                                                                               # cabinets stop under a 1 ft drywall band (owner 12.15)
 def front(nx, face, a0, a1, z0, z1, out, mat=None):
     """Cabinet front 3/4 in. thick with a 1/16 in. reveal all round. nx: axis the front is normal to; out: +1 faces +axis."""
     mat = mat or OAK; f0, f1 = (face - 0.75, face) if out > 0 else (face, face + 0.75)
@@ -126,16 +126,16 @@ for i in range(5): yy = WW0 + (WW1 - WW0) * i / 4; box(-4.5, -2.5, yy - 0.9, yy 
 box(-4.5, -2.5, WW0, WW1, 6, 7.5, FRAME); box(-4.5, -2.5, WW0, WW1, 106.5, 108, FRAME)
 # south wall: strip window sill 72, head 96, from the tower to the east wall; scullery window
 sw0 = X(G['win_w'])
-box(-8, sw0, -8, 0, 0, H, PAINT); box(sw0, RW, -8, 0, 0, 72, PAINT); box(sw0, RW, -8, 0, 96, H, PAINT)
+box(-8, sw0, -8, 0, 0, H, PAINT); box(sw0, RW, -8, 0, 0, 72, PAINT); box(sw0, RW, -8, 0, 96, SOF, PAINT)
 for xx in (sw0 + 0.9, (sw0 + RW) / 2, RW - 0.9): box(xx - 0.9, xx + 0.9, -4.5, -2.5, 72, 96, FRAME, 'mull')
 box(sw0, RW, -4.5, -2.5, 72, 73.2, FRAME); box(sw0, RW, -4.5, -2.5, 94.8, 96, FRAME)
 scw0, scw1 = X(G['SC_WIN'][0]), X(G['SC_WIN'][1])
-box(RW, 310, -8, 0, 0, 72, PAINT); box(RW, 310, -8, 0, 96, H, PAINT); box(RW, scw0, -8, 0, 72, 96, PAINT); box(scw1, 310, -8, 0, 72, 96, PAINT)
+box(RW, 310, -8, 0, 0, 72, PAINT); box(RW, 310, -8, 0, 96, SOF, PAINT); box(RW, scw0, -8, 0, 72, 96, PAINT); box(scw1, 310, -8, 0, 72, 96, PAINT)
 for xx in (scw0 + 0.9, scw1 - 0.9): box(xx - 0.9, xx + 0.9, -4.5, -2.5, 72, 96, FRAME, 'mull')
 box(scw0, scw1, -4.5, -2.5, 72, 73.2, FRAME); box(scw0, scw1, -4.5, -2.5, 94.8, 96, FRAME)
 # east wall of the kitchen: scullery opening, recess, foyer opening
 EW = RW + WT
-box(RW, EW, 0, O0, 0, H, PAINT); box(RW, EW, O0, O1, 96, H, PAINT); box(RW, EW, O1, R0 - 4, 0, H, PAINT); box(RW, EW, R1, yJ, 0, H, PAINT); box(RW, EW, FO1, NN, 0, H, PAINT)
+box(RW, EW, 0, O0, 0, H, PAINT); box(RW, EW, O0, O1, 96, SOF, PAINT); box(RW, EW, O1, R0 - 4, 0, H, PAINT); box(RW, EW, R1, yJ, 0, H, PAINT); box(RW, EW, FO1, NN, 0, H, PAINT)
 box(RW, RX + 4, R0 - 4, R0, 0, H, PAINT); box(RX, RX + 4, R0 - 4, R1 + 4, 0, H, PAINT)                 # recess walls
 for yy in (O0, O1 - 0.75): box(RW - 0.1, EW + 0.1, yy, yy + 0.75, 0, 96, OAK, 'jamb')
 box(RW - 0.1, EW + 0.1, O0, O1, 96, 96.75, OAK, 'head')
@@ -154,16 +154,16 @@ for u0, u1 in ((0, p0), (o1_, a0), (a1, f0), (z1_, nb), (b1 - 0.75, b1)): box(0,
 box(0, TD - 1.5, nb, b0, 0, H, OAKD, 'shadowjoint')
 box(0, TD, b1, Y(G['fin'][1]), 0, H, PAINT, 'fin')                                               # drywall return at the north end
 for u0, u1 in ((p0, p1), (f0, f1), (f1, z1_), (b0, b1 - 0.75)):
-    front('x', TD, u0, u1, 4, 84, 1); front('x', TD, u0, u1, 84, H, 1)
+    front('x', TD, u0, u1, 4, 84, 1); front('x', TD, u0, u1, 84, SOF, 1)
 pull('x', TD, p1 - 3, 14, 82, 1); pull('x', TD, f0 + 2, 14, 82, 1); pull('x', TD, f1 + 2, 14, 82, 1)
-front('x', TD, p1, o1_, 4, 18, 1); front('x', TD, p1, o1_, 66, 84, 1); front('x', TD, p1, o1_, 84, H, 1)
+front('x', TD, p1, o1_, 4, 18, 1); front('x', TD, p1, o1_, 66, 84, 1); front('x', TD, p1, o1_, 84, SOF, 1)
 for zz0, zz1 in ((18, 47), (48, 66)):                                                                   # wall oven, speed oven
     box(TD - 1.2, TD - 0.2, p1 + 1.5, o1_ - 1.5, zz0, zz1, STEEL, 'oven'); box(TD - 0.25, TD, p1 + 3, o1_ - 3, zz0 + 2, zz1 - 5, BLACK, 'ovenglass')
     box(TD, TD + 1.6, p1 + 4, o1_ - 4, zz1 - 3.4, zz1 - 2.6, STEEL, 'ovenbar')
 # hearth: back wall and lintel book-matched on the range axis, counters, drawers, range
 box(0, 0.75, a0, a1, 36, LINT, STONE, 'backwall'); box(0, TD - 0.8, a0, a1, LINT, H, LACQ, 'hoodcarcass')                                                # greige lacquer hood cabinets (owner 12.15)
 for i_ in range(4):
-    u0 = a0 + i_ * (a1 - a0) / 4; u1 = u0 + (a1 - a0) / 4; front('x', TD, u0, u1, LINT, 96, 1, LACQ); front('x', TD, u0, u1, 96, H, 1, LACQ)
+    u0 = a0 + i_ * (a1 - a0) / 4; u1 = u0 + (a1 - a0) / 4; front('x', TD, u0, u1, LINT, 96, 1, LACQ); front('x', TD, u0, u1, 96, SOF, 1, LACQ)
 box(5, 25, rs - 3, re_ + 3, LINT - 0.25, LINT + 0.02, STEEL, 'liner'); box(1.5, 2.5, a0 + 4, a1 - 4, LINT - 0.3, LINT + 0.02, LED, 'lintel_led')
 for u0, u1 in ((a0, rs), (re_, a1)):
     box(0, TD - 1.8, u0 + 0.05, u1 - 0.05, 4, 34.7, OAKD, 'carcass'); box(0, TD - 4, u0 + 0.05, u1 - 0.05, 0, 4, OAKD, 'toe'); box(0, TD, u0, u1, 34.75, 36, STONE, 'counter'); drawers('x', TD - 1.0, u0, u1, 1)
@@ -218,10 +218,10 @@ box(tl, RW, 0, 0.75, 66, 72, STONE, 'band')
 c0, c1, w0, w1, e0, e1 = y('coffee'), y('coffee', 1), y('wine'), y('wine', 1), y('ewall'), y('ewall', 1)
 box(RW + 0.8, RX, R0, R1, 4, H, OAKD, 'carcass'); box(RW + 3, RX, R0, R1, 0, 4, OAKD, 'toe')
 em = (e0 + e1) / 2
-for u0, u1 in ((e0, em), (em, e1)): front('x', RW, u0, u1, 4, 84, -1); front('x', RW, u0, u1, 84, H, -1)
+for u0, u1 in ((e0, em), (em, e1)): front('x', RW, u0, u1, 4, 84, -1); front('x', RW, u0, u1, 84, SOF, -1)
 pull('x', RW, em - 2, 14, 82, -1); pull('x', RW, em + 2, 14, 82, -1)
 cm = (c0 + c1) / 2
-for u0, u1 in ((c0, cm), (cm, c1)): front('x', RW, u0, u1, 84, H, -1)
+for u0, u1 in ((c0, cm), (cm, c1)): front('x', RW, u0, u1, 84, SOF, -1)
 drawers('x', RW, c0, c1, -1, n=2, z1=34.75)
 box(RW + 0.8, RX - 0.1, c0 + 0.75, c1 - 0.75, 36, 84, PAINT, 'coffee_void').hide_render = True
 box(RX - 1.6, RX - 0.85, c0, c1, 36, 84, STONE, 'coffee_back'); box(RW, RX - 0.85, c0, c0 + 0.75, 36, 84, OAK, 'cheek'); box(RW, RX - 0.85, c1 - 0.75, c1, 36, 84, OAK, 'cheek'); box(RW, RX - 0.85, c0, c1, 83.2, 84, OAK, 'coffee_top')
@@ -232,8 +232,8 @@ box(RX - 18, RX - 3, cm - 3, cm + 11, 36, 52, STEEL, 'espresso'); box(RX - 18.2,
 # carve the coffee bay out of the carcass: rebuild the carcass in three pieces
 for o in [o for o in S.collection.objects if o.name.startswith('coffee_void')]: bpy.data.objects.remove(o)
 for o in [o for o in S.collection.objects if o.name.startswith('carcass') and abs(o.data.vertices[0].co.x / IN - (RW + 0.8)) < 30 and min(v.co.x for v in o.data.vertices) / IN > RW]: bpy.data.objects.remove(o)
-box(RW + 0.8, RX, e0, e1, 4, H, OAKD, 'carcass'); box(RW + 0.8, RX, c0, c1, 4, 34.7, OAKD, 'carcass'); box(RW + 0.8, RX, c0, c1, 84, H, OAKD, 'carcass'); box(RX - 0.85, RX, c0, c1, 34.7, 84, OAKD, 'carcass')
-box(RW, RW + 0.75, w0 - 0.25, w0, 0, H, OAK, 'divider'); front('x', RW, w0, w1, 84, H, -1)
+box(RW + 0.8, RX, e0, e1, 4, H, OAKD, 'carcass'); box(RW + 0.8, RX, c0, c1, 4, 34.7, OAKD, 'carcass'); box(RW + 0.8, RX, c0, c1, 84, SOF, OAKD, 'carcass'); box(RX - 0.85, RX, c0, c1, 34.7, 84, OAKD, 'carcass')
+box(RW, RW + 0.75, w0 - 0.25, w0, 0, H, OAK, 'divider'); front('x', RW, w0, w1, 84, SOF, -1)
 box(RW + 1.5, RX, w0, w1, 4, 84, BLACK, 'winebox').hide_render = True
 box(RX - 1, RX, w0, w1, 4, 84, BLACK, 'wine_back'); box(RW + 0.2, RW + 1.4, w0, w0 + 1.5, 4, 84, BLACK, 'wine_stile'); box(RW + 0.2, RW + 1.4, w1 - 1.5, w1, 4, 84, BLACK, 'wine_stile')
 box(RW + 0.2, RW + 1.4, w0, w1, 4, 5.5, BLACK, 'wine_rail'); box(RW + 0.2, RW + 1.4, w0, w1, 82.5, 84, BLACK, 'wine_rail'); box(RW + 1.5, RX - 1, w0, w0 + 0.4, 4, 84, BLACK); box(RW + 1.5, RX - 1, w1 - 0.4, w1, 4, 84, BLACK)
@@ -256,10 +256,11 @@ faucet((s0 + s1) / 2, 2.6, 36, 0, 1)
 box(PANX, SC1, SCN + 0.8, SCN + 24, 4, H, OAKD, 'carcass')
 n = 4; pw = (SC1 - PANX) / n
 for i in range(n):
-    front('y', SCN, PANX + i * pw, PANX + (i + 1) * pw, 4, 84, -1); front('y', SCN, PANX + i * pw, PANX + (i + 1) * pw, 84, H, -1)
+    front('y', SCN, PANX + i * pw, PANX + (i + 1) * pw, 4, 84, -1); front('y', SCN, PANX + i * pw, PANX + (i + 1) * pw, 84, SOF, -1)
     pull('y', SCN, PANX + (i + 1) * pw - 2 if i % 2 == 0 else PANX + i * pw + 2, 14, 82, -1)
 box(EW, PANX, R0 - 4, SCN + 24, 0, H, PAINT, 'recess_back')
 # ---------------------------------------------------------------- lights (downlights are assumed: no ceiling plan yet)
+box(0, TD + 0.05, 0, Y(G['fin'][1]), 120, H, PAINT, 'band_w'); box(RW - 0.05, RX, R0, R1, 120, H, PAINT, 'band_e'); box(PANX, SC1, SCN - 0.05, SCN + 24, 120, H, PAINT, 'band_p')      # drywall bands
 for x_, y_ in G['DL']: spot(X(x_), Y(y_), 30.0)                                                        # downlights from the lighting plan (krev_1215.lights)
 arealight((TD + RW) / 2, 3.5, 131, RW - TD - 10, 2.0, 45); arealight((SC0 + SC1) / 2, 3.5, 131, SC1 - SC0 - 10, 2.0, 30)      # wall wash at the south window heads
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']

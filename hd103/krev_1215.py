@@ -33,6 +33,7 @@ def set_wood(name):
 def _oak(w, h, vertical=True, seed=1, base=None):
     b = _tone['w'] if base in (None, NATURAL, SMOKED) else (_tone['d'] if base in (NATURAL_D, SMOKED_D) else base)
     return _oak0(w, h, vertical, seed, b)
+SOF = 120.0                                     # top of all tall cabinets: a 1 ft drywall band above, flush, behind a 1/2 in. reveal (owner 12.15)
 LIME, LIMEV, LACQ8 = (222, 209, 190), (205, 191, 171), (208, 199, 187)      # honed beige limestone and greige lacquer (owner inspiration 12.15)
 def _stone(w, h, seed=3, base=LIME, vein=LIMEV, density=0.35):
     if base == K.STONE: return _stone0(w, h, seed, (240, 235, 226), (150, 132, 108), density * 1.9)      # warm white, gold-grey veining
@@ -315,7 +316,7 @@ def west_labels(e, g, uppers_alt=False):
     w = _wx(g); p0, p1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']; rc = (w['rs'] + w['re']) / 2
     s = ls(e)
     if not uppers_alt:
-        e.label(rc, 108, 'LACQUER CABINETS', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc - 22, 44, 'LIMESTONE BACK WALL', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
+        e.label(rc, 108, 'LACQUER CABINETS', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc, 126, 'DRYWALL BAND, 10\'-0" TO THE CEILING', s - 1, (120, 114, 106)); e.label(rc - 22, 44, 'LIMESTONE BACK WALL', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
     else:
         e.label(rc, 112, 'STONE HOOD', s, (110, 100, 90)); e.label((a0 + rc - 21) / 2, 112, 'LACQUER', s, (120, 112, 100)); e.label((rc + 21 + a1) / 2, 112, 'LACQUER', s, (120, 112, 100))
     e.label((p0 + p1) / 2, 92, 'PANTRY', s, (244, 238, 230)); e.label((nb + b1) / 2, 92, 'BROOM', s, (244, 238, 230))
@@ -326,7 +327,7 @@ def draw_west(e, g, L, uppers_alt=False):
     w = _wx(g); p0, p1, o1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['o1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']
     rs, re_ = w['rs'], w['re']; rc = (rs + re_) / 2; r1 = 0
     e.stone(a0, 36, a1, LINT, seed=41)                                          # limestone back wall; greige lacquer cabinets above conceal the hood liner (owner 12.15)
-    e.doors(a0, a1, LINT, 96, 4, color=LACQ8); e.doors(a0, a1, 96, 132, 4, color=LACQ8); e.fill(a0, LINT, a1, LINT + 0.6, shade(LACQ8, 0.8))
+    e.doors(a0, a1, LINT, 96, 4, color=LACQ8); e.doors(a0, a1, 96, SOF, 4, color=LACQ8); e.fill(a0, LINT, a1, LINT + 0.6, shade(LACQ8, 0.8))
     e.cv.shadow([(e.X(a0), e.Y(LINT)), (e.X(a1), e.Y(LINT)), (e.X(a1), e.Y(LINT - 1.5)), (e.X(a0), e.Y(LINT - 1.5))], off=(0, 8), blur=8, strength=0.35)
     e.cv.glow(e.box(a0 + 4, LINT - 9, a1 - 4, LINT - 0.5), blur=10, strength=0.42)
     e.drawers(a0, rs, n=3, seed=5); e.counter(a0, rs); e.range36(rs); e.drawers(re_, a1, n=3, seed=6); e.counter(re_, a1)
@@ -340,6 +341,7 @@ def draw_west(e, g, L, uppers_alt=False):
     e.oak(a1, 0, f0, 132, seed=62); e.oak(z1, 0, nb, 132, seed=63)
     e.fill(nb, 0, nb + 1, 132, (58, 50, 44)); tall_doors(e, nb + 1, b1 - 0.75, seed=88); e.oak(b1 - 0.75, 0, b1, 132, seed=64)   # shadow joint, touch latch   # broom closet, in the tower plane
     for x in (a0, a1, nb, b1): e.cv.line([(e.X(x), e.Y(0)), (e.X(x), e.Y(132))], fill=shade(K.OAK, 0.5), width=1)
+    e.fill(r1, SOF, b1, 132, (246, 244, 240)); e.fill(r1, SOF - 0.5, b1, SOF, (58, 50, 44))                    # drywall band and shadow reveal
     if L > b1 + 1:                                                             # dining window wall beyond
         e.fill(b1, 0, L, 132, (238, 236, 232))
         fn = (g['fin'][1] - KS) * 12; e.fill(b1, 0, fn, 132, (246, 244, 240)); e.cv.line([(e.X(fn), e.Y(0)), (e.X(fn), e.Y(132))], fill=(150, 146, 140), width=1)      # drywall return, end on
@@ -453,6 +455,7 @@ def east_wall(e, g, YN, beyond=False):
         e.stone(c0, yy, c1, yy + 1.5, seed=96 + int(yy)); e.fill(c0, yy, c1, yy + 0.35, (150, 140, 128)); e.cv.glow(e.box(c0 + 2, yy - 6, c1 - 2, yy - 0.5), blur=6, strength=0.35)
     espresso(e, (c0 + c1) / 2 + 4)
     e.doors(c0, c1, 84, 132, 2, seed=103)
+    e.fill(n0, SOF, rec, 132, (246, 244, 240)); e.fill(n0, SOF - 0.5, rec, SOF, (58, 50, 44))                 # drywall band over the recess
     # scullery opening, open: the scullery beyond in light line (east run counter, DW, open shelves)
     e.cv.gradient_v(e.box(o0, 0, o1, 96), (214, 210, 204), (232, 229, 224))
     gl = (160, 154, 146)
