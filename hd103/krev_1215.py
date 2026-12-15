@@ -62,10 +62,11 @@ def geom(dining_cy=44.0, hearth='r15'):
     'C' swaps the column pair for one 36 in. French door fridge with freezer drawers: matched 37-1/2 in. towers, the ovens framed by 3 in. stiles (so they
     stand 3-3/4 in. off the south wall), 39 in. of counter each side, and the 23-1/2 in. left at the north end is a closet behind a flush painted
     door. 'D' is C without the closet: that width goes to the fridge-side counter (58 in. against 39), as a 19 in. niche under a walnut upper,
-    with the three hood panels still centered on the range."""
+    with the three hood panels still centered on the range. 'E' is C with a 19 in. tall walnut cabinet (pantry or brooms) at the north end in
+    place of the closet: plain cabinetry (owner: "what the heck is a closet flush door. can we just put cabinetry there?")."""
     g = {}; g['hearth'] = hearth
     y = KS                                      # towers start at the south wall (owner 12.15.26)
-    wide = hearth in ('A', 'B', 'C', 'D'); one = hearth in ('C', 'D'); PW = 0 if wide else 18; CW = {'A': 45, 'B': 45, 'C': 39, 'D': 39}.get(hearth, 27); FZ = 0 if hearth in ('B', 'C', 'D') else 18
+    wide = hearth in ('A', 'B', 'C', 'D', 'E'); one = hearth in ('C', 'D', 'E'); PW = 0 if wide else 18; CW = {'A': 45, 'B': 45, 'C': 39, 'D': 39, 'E': 39}.get(hearth, 27); FZ = 0 if hearth in ('B', 'C', 'D', 'E') else 18
     CWN = 58 if hearth == 'D' else CW; g['one_unit'] = one; g['closet'] = hearth == 'C'
     OS = 3.0 if one else 0.0; FW = 36 if one else 30; g['oven_stile'] = OS      # C: 3 in. stiles each side of the 30 in. ovens
     g['pantry'] = (y + 0.75 / 12, y + (0.75 + PW) / 12); g['ovens'] = (g['pantry'][1], g['pantry'][1] + (30 + 2 * OS) / 12)
@@ -76,7 +77,7 @@ def geom(dining_cy=44.0, hearth='r15'):
     y = g['alcove'][1]
     g['fridge'] = (y + 0.75 / 12, y + (0.75 + FW) / 12); g['freezer'] = (g['fridge'][1], g['fridge'][1] + FZ / 12)
     g['nblock'] = (y, g['freezer'][1] + 0.75 / 12)
-    g['broom'] = (g['nblock'][1], g['nblock'][1]) if wide else (g['nblock'][1] + 1 / 12, g['nblock'][1] + 19 / 12)      # broom closet north of the freezer, same 28-1/2 in. depth; none in A and B
+    g['broom'] = (g['nblock'][1], g['nblock'][1] + 19 / 12) if hearth == 'E' else (g['nblock'][1], g['nblock'][1]) if wide else (g['nblock'][1] + 1 / 12, g['nblock'][1] + 19 / 12)      # broom closet north of the freezer, same 28-1/2 in. depth; none in A and B
     g['fin_n'] = KS + 212.5 / 12                                           # north face of the drywall return: fixed by the pier move, whatever the millwork does
     # island 4'-0" x 9'-4", centered on the range: north of the sink DW + 12 in. pull-out, south of it trash + 18 in. drawers
     x0 = KW + TD + 4.0; g['x0'], g['x1'] = x0, x0 + 4.0
@@ -180,7 +181,7 @@ def dashdot(cv, a, b, fill=(170, 120, 100), width=1):
 def plan(g, show_dims=True):
     p = LPlan(); tf = KW + TD; ce = KW + TD                      # hearth counters and lintel flush with the towers (owner 12.15)
     has = lambda k_: g[k_][1] - g[k_][0] > 0.05
-    if has('broom'): p.tall(KW, g['broom'][0], tf, g['broom'][1], 'BROOM', seed=12, sz=18)
+    if has('broom'): p.tall(KW, g['broom'][0], tf, g['broom'][1], 'PANTRY' if g.get('hearth') == 'E' else 'BROOM', seed=12, sz=18)
     p.wall_fill(KW, g['fin'][0], tf, g['fin'][1])
     p.wall_fill(SC_WIN_FOR[0] - 0.04, KS - 0.66, SC_WIN[0], KS); p.opening(SC_WIN_FOR[1] - 0.02, KS - 0.70, SC_WIN[1], KS + 0.02)
     p.wall_fill(KW - 0.66, g['pier_new'][0], KW, g['pier_new'][1]); p.opening(KW - 0.70, g['pier_old'][0], KW + 0.02, g['pier_old'][1])
@@ -376,7 +377,7 @@ def west_labels(e, g, uppers_alt=False):
     else:
         e.label(rc, 112, 'STONE HOOD', s, (110, 100, 90)); e.label((a0 + rc - 21) / 2, 112, 'LACQUER', s, (120, 112, 100)); e.label((rc + 21 + a1) / 2, 112, 'LACQUER', s, (120, 112, 100))
     if p1 - p0 > 1: e.label((p0 + p1) / 2, 92, 'PANTRY', s, (244, 238, 230))
-    if b1 - z1 > 1: e.label((z1 + b1) / 2, 92, 'BROOM', s, (244, 238, 230))
+    if b1 - z1 > 1: e.label((nb + b1) / 2 if g.get('hearth') == 'E' else (z1 + b1) / 2, 92, 'PANTRY' if g.get('hearth') == 'E' else 'BROOM', s, (244, 238, 230))
     e.label((f0 + f1) / 2, 92, 'FRIDGE', s, (244, 238, 230))
     if g.get('one_unit'): e.label((f0 + f1) / 2, 24, 'FREEZER', s, (244, 238, 230))
     if g.get('closet'): e.label(b1 + 12, 68, 'CLOSET', s - 2, (120, 114, 106)); e.label(b1 + 12, 62, 'FLUSH', s - 2, (120, 114, 106)); e.label(b1 + 12, 57, 'DOOR', s - 2, (120, 114, 106))
@@ -411,7 +412,8 @@ def draw_west(e, g, L, uppers_alt=False):
     else: tall_doors(e, f0, f1, seed=11); pull_v(e, f0 + 2.0, 30, 54)               # fridge hinged north: pull on the south edge
     if z1 - f1 > 1: tall_doors(e, f1, z1, seed=14); pull_v(e, f1 + 2.0, 30, 54)
     e.oak(a1, 0, f0, 132, seed=62)
-    if b1 - z1 > 0.5: e.oak(z1, 0, b1, 132, seed=63) if g.get('hearth', 'r15') != 'r15' else tall_doors(e, z1, b1, seed=88)                                              # broom closet: one more door in the same run, same 1/8 in. joints (owner 12.15: no separator)   # shadow joint, touch latch   # broom closet, in the tower plane
+    if g.get('hearth') == 'E': e.oak(z1, 0, nb, 132, seed=63); tall_doors(e, nb, b1, seed=88); pull_v(e, nb + 2.0, 30, 54)      # E: tall walnut cabinet north of the fridge
+    elif b1 - z1 > 0.5: e.oak(z1, 0, b1, 132, seed=63) if g.get('hearth', 'r15') != 'r15' else tall_doors(e, z1, b1, seed=88)                                              # broom closet: one more door in the same run, same 1/8 in. joints (owner 12.15: no separator)   # shadow joint, touch latch   # broom closet, in the tower plane
     for x in (a0, a1): e.cv.line([(e.X(x), e.Y(0)), (e.X(x), e.Y(SOF))], fill=shade(K.OAK, 0.5), width=1)
     toe_wood(e, r1, rs); toe_wood(e, re_, b1)
     fn = (g['fin'][1] - KS) * 12
