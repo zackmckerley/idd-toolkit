@@ -11,7 +11,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hd103_k3'
 PDF = sys.argv[2] if len(sys.argv) > 2 else os.path.join(OUT, '261215.HD103.KitchenScheme2Rev.pdf')
 WB, HB = 3400, 2200
 INK, SOFT, RUST = (40, 36, 32), (110, 104, 96), (150, 60, 40)
-FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 6  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
+FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 7  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
 TOTAL = 6
 
 def page(title, sub, n):
@@ -77,11 +77,11 @@ def p1(pim, g, m):
                        'the oak wainscot and the speed oven\'s head share a second line at 5\'-6". A stone table for four steps down off the island toward the dining.', 23, wd) + 14
     y = head(cv, x, y, 'YOUR 12.15 DECISIONS, AS DRAWN')
     y = bullets(cv, x, y, [f'Dining: Option 1. The table and the four casual seats stay, and FOR moves the 2\'-8" pier from the north end of the dining windows to the south end, so the glass centers within {m["win_off"]} in. of the table. The pier is shown moved on this plan.',
-                           'Hearth wall: the stone lintel. I read "option A" as that drawing; tell me if you meant the lacquer uppers.',
+                           'Hearth wall: the stone lintel. Towers, counters and lintel now sit in one plane, 28-1/2 in. deep, the length of the wall. Pot filler over the range.',
                            f'East wall: one recess, {ftin(m["niche"][0])} long: {m["wine"]} in. wine column, {m["coffee"]} in. coffee and bar, {m["ewall_len"]:g} in. of cabinets, four equal {m["door4"]:g} in. doors. {ftin(m["open_wall"])} of plain wall each side of the scullery door.',
                            f'Scullery: window and sink centered on the room, so FOR moves the window {m["sc_win_move"]} in. east. East counter and east storage out. Door: a pair of pocket leaves, or none as FOR drew it.',
                            'West wall: a 4-1/2 in. drywall return at the north end, as deep as the towers, so the millwork sits between two walls the way the coffee and wine recess does.',
-                           'Chairs: casual chairs drawn pushed in, dining chairs half way in.'], sz, wd) + 2
+                           'Bar stools: three on the east side of the island under a 12 in. overhang, facing the hearth. The table keeps its four chairs. Casual chairs are drawn pushed in, dining chairs half way in.'], sz, wd) + 2
     y = head(cv, x, y, 'YOUR 12.14 COMMENTS')
     y = qa(cv, x, y, 'Table at the north end of the island?  Yes.',
            f'At the south end it closed the cook\'s side of the island: range to inside the scullery door was about 28 ft on foot. With that end open it is about '
@@ -97,23 +97,21 @@ def p1(pim, g, m):
            f'One sink run and the pantry. Window and sink centered on the room, the run symmetric about them: {m["tray"]} in. pull-out, {m["sc_trash"]} in. trash, 36 in. sink, 24 in. DW, {m["sc_draw"]} in. pull-out. '
            f'The east counter and the east storage are out: that wall is bare. The pantry runs {ftin(m["pantry_w"])} along the north wall. '
            'FOR\'s opening stays, with a pair of oak pocket leaves.', sz, wd)
-    y = qa(cv, x, y, 'Wine and coffee.',
-           f'In the niche: a {m["wine"]} in. full-height glass wine column beside a {m["coffee"]} in. coffee and bar, with drawers, a stone counter, a stone back wall with two lit shelves and oak doors above.', sz, wd)
     y = head(cv, x, y + 2, 'TRADE-OFFS')
-    y = bullets(cv, x, y, ['The light lacquer uppers and the 42 in. stone-clad hood you picked on 12.14 become one stone lintel on a steel frame. Page 3 shows the version that keeps the uppers and the hood.',
+    y = bullets(cv, x, y, ['The light lacquer uppers and the 42 in. stone-clad hood you picked on 12.14 became one stone lintel on a steel frame, your 12.15 pick.',
                            'The oak is drawn smoked, one step darker than natural rift oak (page 6 shows both). Same oak, different finish, no cost change.',
                            'Everyday dishes and glasses go in the 27 in. drawers south of the range, diagonal from the island DW and clear of its open door; cutlery in the 17 in. drawers at the south end of the island.',
-                           f'With the two east chairs in use, {m["seat_e_to_wall"]} in. remains to the coffee and wine: you can stand at them, but nobody passes behind.',
+                           f'With the east chairs or the stools in use, about {m["seat_e_to_wall"]} in. remains behind them: you can reach the coffee and wine, but it is a squeeze to pass.',
                            'Storage is now about 2,200 in. of shelf and drawer frontage (my count, estimate), down from about 3,000 and just over the 2,000 guideline.',
-                           'The lintel is drawn at 6\'-0", not 5\'-6": at 5\'-6" a 26 in. deep box sits at forehead height over both counters. It is 36 in. over the range; the liner maker confirms capture.',
+                           'The lintel is drawn at 6\'-0", not 5\'-6": at 5\'-6" a 28-1/2 in. deep box sits at forehead height over both counters. It is 36 in. over the range; the liner maker confirms capture.',
                            f'With the wall at the corner, FOR ends the south strip window {m["win_short"]} in. further east and re-centers its mullion. The scullery keeps its {ftin(m["sc_counter"])} sink counter.',
                            f'The dining table stays {m["dining_vs_foyer"]} in. north of the foyer center, which cannot move (its north wall is the pool court wall). From the foyer you look down the walkway between the two tables.',
                            'If FOR cannot move the pier, the fallback is the table 29 in. south onto the present window center, with 4\'-0" between the tables.'], sz, wd) + 2
     y = head(cv, x, y, 'KEY NUMBERS')
     L = m['legs']
     y = numbers(cv, x, y, [('Work triangle', f'{m["tri"]:.1f} ft ({L[0]:.2f} / {L[1]:.2f} / {L[2]:.2f})'),
-                           ('Range aisle, handle to island', f'{m["aisle"]} in. ({m["aisle_counter"]} at the counters)'),
-                           ('Island to the east side', f'{m["east_aisle"]} in., the full length'), ('Walkway at the south wall', ftin(m['south_pass'])),
+                           ('Range aisle', f'{m["aisle"]} in. from the towers, counters and range handle'),
+                           ('Island to the east side', f'{m["east_aisle"]} in. from the stone edge; about 39 in. behind an occupied stool'), ('Walkway at the south wall', ftin(m['south_pass'])),
                            ('Casual table to dining table', f'{ftin(m["tables_e2e"])} edge to edge ({m["seats_to_dining"]} in. between chairs with both in use)'),
                            ('Dining table to sofa console', f'{ftin(m["dining_e2c"])} ({m["dining_to_console"]} in. behind chairs in use)'),
                            ('Dining table ends', f'{m["dining_west"]} in. to the west windows (2 under the usual 36), {m["dining_east"]} in. to the foyer side'),
@@ -141,26 +139,22 @@ def p2(f_im, kf, g, m):
 
 # ------------------------------------------------------------------ page 3: the hearth wall
 def p3(a_im, ka, alt_im, kalt, g, m):
-    cv = page('THE HEARTH WALL', 'A  RANGE WALL, LOOKING WEST  |  RECOMMENDED, WITH THE ALTERNATE THAT KEEPS THE LACQUER UPPERS AND THE HOOD', 3)
+    cv = page('THE HEARTH WALL', 'A  RANGE WALL, LOOKING WEST  |  THE STONE LINTEL, YOUR 12.15 PICK', 3)
     x, y = 90, 196
-    cv.text((x, y), 'A   STONE LINTEL (YOUR 12.15 PICK)', 24, INK, True); placed(cv, a_im, x, y + 40, ka)
+    cv.text((x, y), 'A   HEARTH WALL, LOOKING WEST', 24, INK, True); placed(cv, a_im, x, y + 40, ka)
     xr = x + a_im.size[0] + 60; wd = WB - 90 - xr
-    cv.text((xr, y), 'A   ALTERNATE: LACQUER UPPERS AND A 42 IN. STONE HOOD', 24, INK, True); placed(cv, alt_im, xr, y + 40, kalt)
-    ty = y + 40 + alt_im.size[1] + 24
-    ty = head(cv, xr, ty, 'THE CHOICE')
-    ty = para(cv, xr, ty, 'You picked the lintel on 12.15: two materials, one gesture, and nothing to open above the counter. I read "option A" as this drawing. '
-                          'The alternate keeps your 12.14 picks, light lacquer uppers and a 42 in. stone-clad hood: two 24 in. wall cabinets to the ceiling, a third material on the wall, and a hood box.', 20, wd) + 12
+    ty = y
     ty = head(cv, xr, ty, 'HOW THE LINTEL WORKS')
-    ty = bullets(cv, xr, ty, [f'A stone-clad box on a steel frame across the full {ftin(m["alcove"])} hearth. Its face sits on the counter line, 2-3/4 in. behind the towers, so it shows a reveal at each tower and does not overhang the counters.',
+    ty = bullets(cv, xr, ty, [f'A stone-clad box on a steel frame across the full {ftin(m["alcove"])} hearth. Its face is flush with the towers and the counter edge, 28-1/2 in. from the wall: one plane the length of the wall.',
                               f'Its underside is 6\'-0", {m["lintel_clear"]:.0f} in. above the range and on the south window\'s sill line, high enough to stand under at the counters. The liner (42 in. minimum) and LED sit in the underside, the liner\'s front within 3 in. of the face.',
                               'Four slabs: two book-matched on the lintel, two on the back wall, seams on the range centerline. Same stone as the island and table.',
-                              'At 5\'-6" it would line up with the speed oven\'s head and the wainscot, but a 26 in. deep box at that height is at forehead level over the counters, so I raised it. The liner maker confirms capture at 36 in.'], 19, wd) + 4
+                              'At 5\'-6" it would line up with the speed oven\'s head and the wainscot, but a 28-1/2 in. deep box at that height is at forehead level over the counters, so I raised it. The liner maker confirms capture at 36 in.'], 19, wd) + 4
     ty = head(cv, xr, ty, 'FOR TO CONFIRM')
     ty = bullets(cv, xr, ty, ['Lintel: steel frame anchored to the west wall or the structure above. About 700 to 1,100 lb in 2 to 3 cm stone (estimate); lighter in 12 mm porcelain slab (7 to 9 lb/SF) or honeycomb-backed stone (about 3 to 4 lb/SF).',
                               'Hood: liner with its blower serviced from below, or a remote blower; duct route and cap (the west wall faces SW 22nd Ave); make-up air: Florida exempts single-family hoods up to 800 CFM where no gravity-vent appliance is in the conditioned space (2014 HB 7147; FBC Residential M1503.6), so confirm against the liner chosen.',
                               'Fridge and freezer columns set about 4-1/2 in. forward in the 28-1/2 in. towers (Thermador installation guide).',
                               'Circuits: range (50A), wine column, espresso (with water and a drain), refrigerated drawers if chosen; 3 island receptacles (NEC 2020).',
-                              'Heavy-duty frames for the pair of pocket leaves (drawn 8\'-0") in the 4 in. partition, one each side of the scullery opening; wainscot glued, no fasteners into the pockets.',
+                              'Heavy-duty frames for the pair of pocket leaves (drawn 8\'-0") in the 4 in. partition, one each side of the scullery opening; no fasteners into the pockets.',
                               f'West wall: {m["west_mill"]} in. of millwork in a wall scaled at 210 in. on a base good to about 2 in. With the 4-1/2 in. return it reaches 2 in. past FOR\'s present window jamb, so it depends on the pier move. The broom closet width is the adjuster; your CAD dimensions decide it. Ceiling drawn at 11\'-0".',
                               'East wall: the niche recess extended 4\'-2" south at its 25 in. depth, framed into the scullery and the end of the pantry. Confirm nothing structural or plumbed runs in that wall.',
                               'West dining windows (owner 12.15): the 2\'-8" pier moves from the north end to the south end, beside the broom closet, so the glass centers on the dining table. Check against the second floor windows above and the SW 22nd Ave elevation.',
@@ -171,12 +165,12 @@ def p3(a_im, ka, alt_im, kalt, g, m):
     y1 = head(cv, x, by, 'APPLIANCES')
     y1 = bullets(cv, x, y1, ['36 in. induction range (Wolf IR36550/S/T: 28-1/2 in. deep to the handle, 50A 240V)', '30 in. wall oven and 30 in. speed oven in the south tower, speed oven head at 5\'-6"',
                              '30 in. fridge and 18 in. freezer columns together, panel-ready, both hinged north (Thermador Freedom, 84 in.). Your 12.14 pair opened from the middle; hinging the fridge north keeps its door off the hearth counter',
-                             'Hood liner, 42 in. minimum, in the lintel', '24 in. panel-ready DW at the island sink and in the scullery'], 19, cw)
+                             'Hood liner, 42 in. minimum, in the lintel', 'Wall-mounted pot filler on the back wall, 16 in. over the cooktop, on the seam line: the fabricator cores it or FOR shifts it', '24 in. panel-ready DW at the island sink and in the scullery'], 19, cw)
     y3 = head(cv, x + cw + 60, by, 'LAYOUT OF THE WALL')
     y3 = bullets(cv, x + cw + 60, y3, [f'South tower {ftin(m["block_in"])} at the corner: 18 in. pull-out pantry, ovens. North tower {ftin(m["block_in"])}: fridge, freezer.',
                                        f'{m["broom"]} in. broom closet north of the freezer, in the same plane and depth as the towers, behind a 1 in. shadow joint. Touch latch, no pull. A 4-1/2 in. drywall return closes the north end.',
                                        f'Hearth {ftin(m["alcove"])}: {m["base"]} in. drawers, range, {m["base"]} in. drawers.',
-                                       'Towers 28-1/2 in. deep, on the range handle line; counters and lintel face 25-3/4 in. Full-height bronze edge pulls.',
+                                       'Towers, counters and lintel face all 28-1/2 in. deep, on the range handle line. Full-height bronze edge pulls.',
                                        'Lines: 5\'-6" (speed oven, wainscot), 6\'-0" (lintel, window sill), 7\'-0" (tower door split), 8\'-0" (window head, scullery door).'], 19, cw)
     ym = max(y1, y3) + 8; ym = head(cv, x, ym, 'MATERIALS'); ym = swatches(cv, x, ym, sz=120, gap=240)
     assert ym < HB - 76, ('page 3 bottom overflows', ym)
@@ -193,7 +187,7 @@ def p4(b_im, kb, c_im, kc, g, m):
     by = y + 40 + b_im.size[1] + 24; cw = (b_im.size[0] - 60) // 2
     rb = y + 40 + c_im.size[1] + 24; rw = WB - 90 - xr
     cols = [('THE ISLAND', [f'{ftin(m["island"][0])} x {ftin(m["island"][1])} stone block with waterfall ends and a 3 in. mitered top, centered on the range and running {m["island_past_hearth"]:.0f} in. past the hearth at each end.',
-                            'Cook\'s side, north to south: 8 in. pull-out, DW, sink on the range axis, 15 in. trash, 17 in. drawers. East face: reeded oak doors (view F).',
+                            'Cook\'s side, north to south: 8 in. pull-out, DW, sink on the range axis, 15 in. trash, 17 in. drawers. East side: a 12 in. overhang with three counter stools, 30 in. apiece, facing the hearth; the reeded oak face sits behind them (view F).',
                             'Recessed bronze plinth with an LED line under it, so the block floats. Open, the DW door sits in the path from the range to the fridge.',
                             f'{m["aisle"]} in. to the range and the towers, {m["east_aisle"]} in. to the east wall, {ftin(m["south_pass"])} to the south wall. Three receptacles in the island (NEC 2020).']),
             ('THE TABLE', [f'{ftin(m["table"][0])} x {ftin(m["table"][1])} slab of the island stone at 30 in., on a 16 in. fluted stone drum and a steel subframe bolted through the island end.',
@@ -227,7 +221,7 @@ def p5(d_im, kd, e_im, ke, sc_im, g, m):
     t = head(cv, x, by, 'EAST WALL AND NICHE')
     y1 = bullets(cv, x, t, [f'One recess, {ftin(m["niche"][0])} long and 25 in. deep, oak-framed to the ceiling: {m["wine"]} in. wine column, {m["coffee"]} in. coffee and bar, {m["ewall_len"]:g} in. of cabinets.',
                             f'Four equal oak doors, {m["door4"]:g} in. each, across the coffee uppers and the cabinets; the wine column keeps its 24 in. door.',
-                            f'{ftin(m["open_wall"])} of plain wall each side of the scullery door, in the oak wainscot. The recess ends within 1/2 in. of the range axis.',
+                            f'{ftin(m["open_wall"])} of plain drywall each side of the scullery door, floor to ceiling, so the recess reads built in on both sides. The recess ends within 1/2 in. of the range axis.',
                             'Scullery opening: a pair of oak pocket leaves, one into each wall, for FOR\'s 3\'-1-1/2" opening. The other choice is no door.',
                             f'{m["wine"]} in. glass-door wine column, 84 in. tall, hinged on the coffee side, oak door above. Confirm its cutout depth against the {m["niche"][1]} in. niche.',
                             f'{m["coffee"]} in. coffee and bar: two drawers (refrigerated drawers an option), stone counter and back wall, two lit stone shelves (the lower on the 5\'-6" line), plumbed espresso machine. Water from the powder room wall.'], 21, cw)
@@ -241,13 +235,13 @@ def p5(d_im, kd, e_im, ke, sc_im, g, m):
     return cv
 
 # ------------------------------------------------------------------ page 6: market, wood tone, cost
-BUDGET = [('Cabinetry and wainscot', '$89K to $118K', 'about 83 LF of fronts (talls counted twice) at $1,000 to $1,300 from a local custom shop, plus about 100 SF of wainscot'),
+BUDGET = [('Cabinetry and wainscot', '$87K to $116K', 'about 83 LF of fronts (talls counted twice) at $1,000 to $1,300 from a local custom shop, plus about 70 SF of wainscot'),
           ('Stone, fabricated and set', '$30K to $55K', 'about 240 SF; book-matched, mitered work runs above the $100 to $160 counter rate; one fabricator quote settles it'),
           ('Lintel frame, liner, blower, duct', '$8K to $14K', 'custom hoods run $5K to $15K'),
           ('Appliances', '$52K to $62K', 'columns $16.2K (12.13 prices); wine column $9.5K as priced at 18 in., more at the 24 in. drawn; range, ovens, DWs, espresso'),
           ('Table base, bronze plinth and pulls, LED, pendant', '$8K to $14K', ''),
-          ('Sinks, faucets, disposers, pocket door, recess framing, appliance install', '$10K to $18K', ''),
-          ('Kitchen and scullery, total', '$197K to $281K', 'about 6 to 8 percent of a $3.4MM sale')]
+          ('Sinks, faucets, pot filler, disposers, pocket doors, recess framing, appliance install', '$12K to $21K', 'stools and other furniture not included'),
+          ('Kitchen and scullery, total', '$197K to $282K', 'about 6 to 8 percent of a $3.4MM sale')]
 SAVE = ['Scullery fronts in matte lacquer in place of oak veneer: about $8K to $12K less.',
         'Wine column out, drawers and shelves in its place: about $10K less. The two $3.5MM to $4.0MM east Shenandoah comps both have one.',
         'Last, the lintel and back wall in 12 mm book-matched porcelain slab: about $3K to $6K less and a third to a half lighter, but it gives up the match with the island and table stone.',
@@ -298,7 +292,7 @@ def build(walk_range):
     R.set_wood('natural'); nat_im = elev(R.elev_hero, LI, g, 4.4)
     R.set_wood('smoked'); smk_im = elev(R.elev_hero, LI, g, 4.4)
     pim, _ = R.plan(g); pim = pim.crop((0, 0, pim.size[0], pim.size[1] - 30))
-    ka, kalt, kb, kc, kd, ke, kf = 7.2, 5.2, 7.0, 5.85, 6.0, 6.0, 9.4
+    ka, kalt, kb, kc, kd, ke, kf = 7.6, 5.2, 7.0, 5.85, 6.0, 6.0, 9.4
     a_im = elev(R.elev_west, LW, g, ka); alt_im = elev(R.elev_west, LW, g, kalt, uppers_alt=True)
     b_im = elev(R.elev_island, LI, g, kb); c_im = elev(R.elev_south, LS, g, kc)
     d_im = elev(R.elev_east, LW, g, kd); e_im = elev(R.elev_scullery, (R.SCUL[2] - R.SCUL[0]) * 12, g, ke)

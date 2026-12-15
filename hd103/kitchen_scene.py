@@ -160,10 +160,10 @@ for zz0, zz1 in ((18, 47), (48, 66)):                                           
     box(TD - 1.2, TD - 0.2, p1 + 1.5, o1_ - 1.5, zz0, zz1, STEEL, 'oven'); box(TD - 0.25, TD, p1 + 3, o1_ - 3, zz0 + 2, zz1 - 5, BLACK, 'ovenglass')
     box(TD, TD + 1.6, p1 + 4, o1_ - 4, zz1 - 3.4, zz1 - 2.6, STEEL, 'ovenbar')
 # hearth: back wall and lintel book-matched on the range axis, counters, drawers, range
-box(0, 0.75, a0, a1, 36, LINT, STONE_BM, 'backwall'); box(0, CD, a0, a1, LINT, H, STONE_BM, 'lintel')
-box(5, 23, rs - 3, re_ + 3, LINT - 0.25, LINT + 0.02, STEEL, 'liner'); box(1.5, 2.5, a0 + 4, a1 - 4, LINT - 0.3, LINT + 0.02, LED, 'lintel_led')
+box(0, 0.75, a0, a1, 36, LINT, STONE_BM, 'backwall'); box(0, TD, a0, a1, LINT, H, STONE_BM, 'lintel')                                        # flush with the towers (owner 12.15)
+box(5, 25, rs - 3, re_ + 3, LINT - 0.25, LINT + 0.02, STEEL, 'liner'); box(1.5, 2.5, a0 + 4, a1 - 4, LINT - 0.3, LINT + 0.02, LED, 'lintel_led')
 for u0, u1 in ((a0, rs), (re_, a1)):
-    box(0, CD - 1.8, u0 + 0.05, u1 - 0.05, 4, 34.7, OAKD, 'carcass'); box(0, CD - 4, u0 + 0.05, u1 - 0.05, 0, 4, OAKD, 'toe'); box(0, CD, u0, u1, 34.75, 36, STONE, 'counter'); drawers('x', CD - 1.0, u0, u1, 1)
+    box(0, TD - 1.8, u0 + 0.05, u1 - 0.05, 4, 34.7, OAKD, 'carcass'); box(0, TD - 4, u0 + 0.05, u1 - 0.05, 0, 4, OAKD, 'toe'); box(0, TD, u0, u1, 34.75, 36, STONE, 'counter'); drawers('x', TD - 1.0, u0, u1, 1)
 box(0, 26.5, rs + 0.1, re_ - 0.1, 0, 35.6, STEEL, 'range'); box(0, 27, rs + 0.1, re_ - 0.1, 35.6, 36.2, BLACK, 'cooktop'); box(26.5, 26.75, rs + 3, re_ - 3, 7, 26, BLACK, 'rangeglass')
 box(26.5, 28.5, rs + 3, re_ - 3, 28.6, 29.4, STEEL, 'rangebar')
 for i in range(4): cyl(rs + 6 + i * 8, 33, 26.5, 27.6, 0.9, STEEL, 16, 'x')
@@ -171,17 +171,22 @@ for i in range(4): cyl(rs + 6 + i * 8, 33, 26.5, 27.6, 0.9, STEEL, 16, 'x')
 ix0, iy0, ix1, iy1 = X(G['isl'][0]), Y(G['isl'][1]), X(G['isl'][2]), Y(G['isl'][3]); rc = Y(G['rcl'])
 counter_with_sink(ix0, ix1, iy0, iy1, ix0 + 3, ix0 + 21, rc - 16.5, rc + 16.5, 33, 36, STONE)
 box(ix0, ix1, iy0, iy0 + 2, 0, 33, STONE, 'waterfall'); box(ix0, ix1, iy1 - 2, iy1, 0, 33, STONE, 'waterfall')
-box(ix0 + 1.5, ix1 - 1.2, iy0 + 2, iy1 - 2, 4, 33, OAKD, 'carcass'); box(ix0 + 3, ix1 - 3, iy0 + 3, iy1 - 3, 0, 4, BRONZE, 'plinth')
-for xx in (ix0 + 2.2, ix1 - 2.6): box(xx, xx + 0.4, iy0 + 5, iy1 - 5, 3.5, 3.9, LED, 'plinth_led')
+OV = 12.0                                                                                              # stool overhang on the east side
+box(ix0 + 1.5, ix1 - OV - 1.2, iy0 + 2, iy1 - 2, 4, 33, OAKD, 'carcass'); box(ix0 + 3, ix1 - OV - 3, iy0 + 3, iy1 - 3, 0, 4, BRONZE, 'plinth')
+for xx in (ix0 + 2.2, ix1 - OV - 2.6): box(xx, xx + 0.4, iy0 + 5, iy1 - 5, 3.5, 3.9, LED, 'plinth_led')
 wf = ix0 + 0.6
 front('x', wf, y('pull'), y('pull', 1), 4, 32.6, -1); front('x', wf, y('dw'), y('dw', 1), 4, 32.6, -1); front('x', wf, y('sinkbase'), rc, 4, 32.6, -1); front('x', wf, rc, y('sinkbase', 1), 4, 32.6, -1)
 front('x', wf, y('trash'), y('trash', 1), 4, 32.6, -1); drawers('x', wf, y('drawS'), y('drawS', 1), -1, z1=32.6)
-box(ix1 - 1.2, ix1 - 0.5, iy0 + 2, iy1 - 2, 4, 33, OAK, 'reedback')
+box(ix1 - OV - 1.2, ix1 - OV - 0.5, iy0 + 2, iy1 - 2, 4, 33, OAK, 'reedback')
 yy = iy0 + 2.4
-while yy < iy1 - 2.2: cyl(yy, ix1 - 0.5, 4, 33, 0.36, OAK, 10, 'z', 'reed').location = (0, 0, 0); yy += 0.75
+while yy < iy1 - 2.2: cyl(yy, ix1 - OV - 0.5, 4, 33, 0.36, OAK, 10, 'z', 'reed').location = (0, 0, 0); yy += 0.75
 for o in [o for o in S.collection.objects if o.name.startswith('reed.') or o.name == 'reed']:                # cyl() took (cx, cy) = (y, x): swap into place
     for v in o.data.vertices: v.co.x, v.co.y = v.co.y, v.co.x
 faucet(ix0 + 23.5, rc, 36, -1, 0)
+for sx_, sy_ in G['stools']:                                                                           # three counter stools
+    cx, cy = ix1 + 2.0, Y(sy_); cyl(cx, cy, 24, 27, 7.5, FAB, 32); cyl(cx, cy, 8, 8.6, 6.2, BRONZE, 24)
+    for a_ in range(4): t_ = math.pi / 4 + a_ * math.pi / 2; cyl(cx + 5.6 * math.cos(t_), cy + 5.6 * math.sin(t_), 0, 24, 0.5, BRONZE, 10)
+cyl(rc, 52, 0.75, 1.8, 1.3, FRAME, 20, 'x'); box(1.8, 2.6, rc - 0.4, rc + 10, 51.6, 52.4, FRAME, 'potfiller'); box(1.8, 2.6, rc + 9.2, rc + 10, 49.4, 51.6, FRAME, 'potfiller')
 tx0, ty0, tx1, ty1 = X(G['tbl'][0]), Y(G['tbl'][1]), X(G['tbl'][2]), Y(G['tbl'][3]); dx, dy, dr = X(G['drum'][0]), Y(G['drum'][1]), G['drum'][2] * 12
 box(tx0, tx1, ty0, ty1, 28, 30, STONE, 'table'); cyl(dx, dy, 0, 28, dr - 0.8, STONE, 48)
 for i in range(24): a = 2 * math.pi * i / 24; cyl(dx + (dr - 0.8) * math.cos(a), dy + (dr - 0.8) * math.sin(a), 0, 28, 0.95, STONE, 10)
@@ -200,7 +205,7 @@ for k in range(4):
 tl = TD; mod = (RW - sw0) / 6; xx = RW
 while xx - mod > tl - 1: box(xx - mod + 0.1, xx - 0.1, 0, 0.75, 0, 66, OAK, 'wainscot'); xx -= mod
 box(tl, RW, 0, 0.75, 66, 72, STONE, 'band')
-for u0, u1 in ((0.75, O0), (O1, R0 - 0.2)): box(RW - 0.75, RW, u0 + 0.1, u1 - 0.1, 0, 66, OAK, 'wainscot'); box(RW - 0.75, RW, u0, u1, 66, 72, STONE, 'band')
+# east wall is plain drywall each side of the scullery door (owner 12.15)
 # ---------------------------------------------------------------- east recess: cabinets, coffee and bar, wine column
 c0, c1, w0, w1, e0, e1 = y('coffee'), y('coffee', 1), y('wine'), y('wine', 1), y('ewall'), y('ewall', 1)
 box(RW + 0.8, RX, R0, R1, 4, H, OAKD, 'carcass'); box(RW + 3, RX, R0, R1, 0, 4, OAKD, 'toe')

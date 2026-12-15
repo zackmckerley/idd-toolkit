@@ -88,11 +88,66 @@ def geom(dining_cy=44.0):
     g['wine'] = (NICHE[3] - 24.25 / 12, NICHE[3]); rec0 = OPEN_FOR[1] + (OPEN_FOR[0] - KS); mid = (rec0 + g['wine'][0]) / 2   # equal wall each side of the scullery door
     g['ewall'] = (rec0, mid); g['coffee'] = (mid, g['wine'][0] - 0.02); g['ewall_x'] = KE; g['pan_x'] = NICHE[2] + 4 / 12
     g['pier_new'] = (C.WIN_W[0], C.WIN_W[0] + 2.65); g['pier_old'] = (46.95, 49.60)      # owner 12.15: FOR moves the west window pier to the south end
+    g['overhang'] = 1.0; g['stools'] = [(x0 + 4.0 + 0.25, r + d_) for d_ in (-2.5, 0.0, 2.5)]      # three counter stools on the island's east side (owner 12.15)
     g['fin'] = (g['broom'][1], g['broom'][1] + 4.5 / 12)                 # drywall return at the north end of the west wall millwork (owner 12.15)
     g['open'] = OPEN_FOR                                                    # FOR's opening kept, 3'-0" pocket door
     return g
 
 # ------------------------------------------------------------------ plan
+INKP, MIDP = (46, 44, 42), (104, 100, 96)
+class LPlan(Plan):
+    """Drafted plan: flat tones, two line weights, small dark labels, no textures or drop shadows."""
+    def __init__(s):
+        s.cv = Canvas(C.W, C.H, (255, 255, 255))
+        for r in C.FLOORS: s.cv.rect(PB(*r), fill=(250, 248, 245))
+        s.lw = C.base_linework(C.CLEAN); s.late = []
+    def counter(s, x0, y0, x1, y1, seed=1, edge='all'): s.cv.rect(PB(x0, y0, x1, y1), fill=(240, 237, 231), outline=INKP, width=2)
+    def table(s, x0, y0, x1, y1, seed=4, wood=False): s.cv.rect(PB(x0, y0, x1, y1), fill=(229, 220, 207) if wood else (240, 237, 231), outline=INKP, width=2)
+    def tall(s, x0, y0, x1, y1, label='', seed=2, sz=12):
+        b = PB(x0, y0, x1, y1); s.cv.rect(b, fill=(214, 203, 188), outline=INKP, width=2)
+        if not label: return
+        f_ = K.font(15, False)
+        if (b[3] - b[1]) > (b[2] - b[0]) * 1.2:
+            t = Image.new('RGBA', (int(b[3] - b[1]), int(b[2] - b[0])), (0, 0, 0, 0)); ImageDraw.Draw(t).text((t.size[0] / 2, t.size[1] / 2), label, fill=INKP, font=f_, anchor='mm')
+            t = t.rotate(90, expand=True); s.cv.im.paste(t, (int(b[0]), int(b[1])), t); s.cv.d = ImageDraw.Draw(s.cv.im)
+        else: s.cv.d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), label, fill=INKP, font=f_, anchor='mm')
+    def chair(s, cx, cy, facing):
+        w = d = 1.6; r = (cx - w / 2, cy - d / 2, cx + w / 2, cy + d / 2); s.cv.rect(PB(*r), fill=(244, 242, 238), outline=MIDP, width=1)
+        bk = {'N': (r[0], r[1], r[2], r[1] + 0.2), 'S': (r[0], r[3] - 0.2, r[2], r[3]), 'E': (r[0], r[1], r[0] + 0.2, r[3]), 'W': (r[2] - 0.2, r[1], r[2], r[3])}[facing]
+        s.cv.rect(PB(*bk), fill=MIDP)
+    def stool(s, cx, cy, r=0.6):
+        c = P(cx, cy); s.cv.d.ellipse((c[0] - r * C.R, c[1] - r * C.R, c[0] + r * C.R, c[1] + r * C.R), fill=(244, 242, 238), outline=MIDP, width=1)
+    def sink(s, x0, y0, x1, y1, faucet_side='E'):
+        b = PB(x0, y0, x1, y1); s.cv.rect(b, fill=(255, 255, 255), outline=INKP, width=2); s.cv.d.rounded_rectangle((b[0] + 6, b[1] + 6, b[2] - 6, b[3] - 6), radius=6, outline=MIDP, width=1)
+        c = P((x0 + x1) / 2, (y0 + y1) / 2); s.cv.d.ellipse((c[0] - 3, c[1] - 3, c[0] + 3, c[1] + 3), fill=MIDP)
+        fx = {'E': (x1 + 0.18, (y0 + y1) / 2), 'W': (x0 - 0.18, (y0 + y1) / 2), 'S': ((x0 + x1) / 2, y0 - 0.18), 'N': ((x0 + x1) / 2, y1 + 0.18)}[faucet_side]
+        q = P(*fx); s.cv.d.ellipse((q[0] - 4, q[1] - 4, q[0] + 4, q[1] + 4), fill=INKP)
+    def range36(s, x0, y0):
+        s.cv.rect(PB(x0, y0 + 0.01, KW + 26.125 / 12, y0 + 2.99), fill=(255, 255, 255), outline=INKP, width=2); s.cv.rect(PB(KW + 27.0 / 12, y0 + 0.25, KW + RANGE_D, y0 + 2.75), fill=(255, 255, 255), outline=MIDP, width=1)
+        for cx, cy, r in ((0.6, 0.7, 0.42), (0.6, 2.25, 0.42), (1.55, 0.75, 0.33), (1.55, 2.2, 0.36)):
+            q = P(x0 + cx, y0 + cy); s.cv.d.ellipse((q[0] - r * C.R, q[1] - r * C.R, q[0] + r * C.R, q[1] + r * C.R), outline=MIDP, width=2)
+    def render(s):
+        lw = s.lw.copy(); d = ImageDraw.Draw(lw)
+        for kind, v in s.late:
+            if kind == 'open': d.rectangle(PB(*v), fill=255)
+        im = C.ImageChops_multiply(s.cv.im, Image.merge('RGB', [lw] * 3)); cv = Canvas(C.W, C.H); cv.im = im; cv.d = ImageDraw.Draw(im)
+        for kind, v in s.late:
+            if kind == 'wall': cv.rect(PB(*v), fill=(92, 88, 84), outline=(40, 40, 40))
+        for kind, v in s.late:
+            if kind == 'dash': C.dashed(cv, list(v), dash=9, gap=6, fill=MIDP, width=2)
+            if kind == 'mark':
+                (cx, cy), letter, dd = v; r = 17
+                tip = {'W': (cx - r - 13, cy), 'E': (cx + r + 13, cy), 'N': (cx, cy - r - 13), 'S': (cx, cy + r + 13)}[dd]
+                base = [(cx, cy - r + 3), (cx, cy + r - 3)] if dd in 'WE' else [(cx - r + 3, cy), (cx + r - 3, cy)]
+                cv.d.polygon([tip] + base, fill=INKP); cv.d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255), outline=INKP, width=2); cv.text((cx, cy + 1), letter, 19, INKP, True, 'mm')
+            if kind == 'text':
+                q, t, sz, fill, serif = v; cv.text(q, t, sz if serif else min(sz, 16), INKP if serif else (70, 66, 62), anchor='mm', serif=serif)
+            if kind == 'dim':
+                a, b, t, off, sz = v; cv.line([a, b], fill=MIDP, width=1)
+                for q in (a, b): cv.line([(q[0] - 6, q[1] + 6), (q[0] + 6, q[1] - 6)], fill=INKP, width=2)
+                mm = ((a[0] + b[0]) / 2 + off[0], (a[1] + b[1]) / 2 + off[1]); tw = cv.d.textlength(t, font=K.font(17, False))
+                cv.rect((mm[0] - tw / 2 - 4, mm[1] - 11, mm[0] + tw / 2 + 4, mm[1] + 11), fill=(255, 255, 255)); cv.text(mm, t, 17, INKP, False, 'mm')
+        return cv.im
 def dashdot(cv, a, b, fill=(170, 120, 100), width=1):
     (xa, ya), (xb, yb) = a, b; L = math.hypot(xb - xa, yb - ya); t = 0; pat = [(18, True), (6, False), (4, True), (6, False)]; i = 0
     while t < L:
@@ -101,7 +156,7 @@ def dashdot(cv, a, b, fill=(170, 120, 100), width=1):
         t = t1; i += 1
 
 def plan(g, show_dims=True):
-    p = Plan(); tf = KW + TD; ce = KW + CD
+    p = LPlan(); tf = KW + TD; ce = KW + TD                      # hearth counters and lintel flush with the towers (owner 12.15)
     p.tall(KW, g['broom'][0], tf, g['broom'][1], 'BROOM', seed=12, sz=18)
     p.wall_fill(KW, g['fin'][0], tf, g['fin'][1])
     p.wall_fill(SC_WIN_FOR[0] - 0.04, KS - 0.66, SC_WIN[0], KS); p.opening(SC_WIN_FOR[1] - 0.02, KS - 0.70, SC_WIN[1], KS + 0.02)
@@ -119,7 +174,10 @@ def plan(g, show_dims=True):
     dashed_rect(p.cv, (x0, g['dw'][0], x0 + 2.0, g['dw'][1])); p.note(x0 + 1.0, sum(g['dw']) / 2, 'DW', 12)
     dashed_rect(p.cv, (x0, g['trash'][0], x0 + 2.0, g['trash'][1])); p.note(x0 + 1.0, sum(g['trash']) / 2, 'T', 12)
     for cx, cy, f in g['seats']: p.chair(cx, cy, f)
+    for sx_, sy_ in g['stools']: p.stool(sx_, sy_)
     tx0, ty0, tx1, ty1 = g['tbl']; p.table(tx0, ty0 + 0.02, tx1, ty1, seed=7)
+    C.dashed(p.cv, [P(x1 - g['overhang'], y0 + 0.17), P(x1 - g['overhang'], y1 - 0.17)], dash=7, gap=5, fill=MIDP)      # cabinet face under the stool overhang
+    q = P(KW + 0.12, g['rcl']); p.cv.d.ellipse((q[0] - 4, q[1] - 4, q[0] + 4, q[1] + 4), fill=INKP); p.cv.line([q, P(KW + 0.9, g['rcl'])], fill=INKP, width=2)      # pot filler
     dx, dy, dr = g['drum']; c = P(dx, dy); rr_ = dr * C.R
     C.dashed(p.cv, [(c[0] + rr_ * math.cos(math.radians(a)), c[1] + rr_ * math.sin(math.radians(a))) for a in range(0, 361, 12)], dash=5, gap=4, fill=(120, 108, 92))
     dn = dining_ew(p, g['dining_cy'], g['dining_cx'], g['dining_len'], out=0.03)      # dining chairs drawn half way in (owner 12.15)
@@ -137,7 +195,7 @@ def plan(g, show_dims=True):
     p.late_dash((KE + 0.17, g['open'][1] + 0.05), (KE + 0.17, g['open'][1] + 1.7)); p.late_dash((KE + 0.17, g['open'][0] - 1.7), (KE + 0.17, g['open'][0] - 0.05))                  # pocket
     # niche
     p.counter(NICHE[0] + 0.05, g['coffee'][0], NICHE[2], g['coffee'][1], seed=28)
-    b = PB(NICHE[0] + 0.05, g['wine'][0], NICHE[2], g['wine'][1]); p.cv.rect(b, fill=(44, 46, 50), outline=(20, 20, 20))
+    b = PB(NICHE[0] + 0.05, g['wine'][0], NICHE[2], g['wine'][1]); p.cv.rect(b, fill=(204, 204, 207), outline=INKP, width=2)
     p.cv.rect(PB(NICHE[0] + 0.05, g['coffee'][1], NICHE[2], g['wine'][0]), fill=K.OAK_D)
     p.label(25.3, 20.15, 'KITCHEN', 20); p.label(24.2, 47.8, 'DINING', 20); p.label(39.6, 25.2, 'SCULLERY', 18)
     p.note(37.0, sum(g['coffee']) / 2, 'COFFEE', 12, LBL); p.note(37.0, sum(g['wine']) / 2, 'WINE', 12, (255, 255, 255))
@@ -155,7 +213,7 @@ def plan(g, show_dims=True):
     im = p.render()
     cv = Canvas(im.size[0], im.size[1]); cv.im = im; cv.d = ImageDraw.Draw(im)
     for kind, v in p.late:
-        if kind == 'axis': dashdot(cv, v[0], v[1], width=2)
+        if kind == 'axis': dashdot(cv, v[0], v[1], fill=(128, 124, 118), width=1)
     for xx in (KW - 0.42, KW - 0.26): cv.line([P(xx, g['pier_old'][0]), P(xx, g['pier_old'][1])], fill=(120, 120, 120), width=2)      # glass where the pier was
     for yy in (KS - 0.42, KS - 0.26): cv.line([P(SC_WIN_FOR[1], yy), P(SC_WIN[1], yy)], fill=(120, 120, 120), width=2)
     return cv.im, dn
@@ -181,7 +239,6 @@ def lintel(e, a, b, bottom=DATUM, seed=43):
     e.cv.shadow([(e.X(a), e.Y(bottom)), (e.X(b), e.Y(bottom)), (e.X(b), e.Y(bottom - 2)), (e.X(a), e.Y(bottom - 2))], off=(0, 12), blur=12, strength=0.5)
     bookmatch(e, a, b, bottom, 132, seed)
     e.fill(a, bottom, b, bottom + 0.75, (150, 140, 126))
-    for x0, x1 in ((a, a + 1.0), (b - 1.0, b)): e.fill(x0, bottom, x1, 132, (176, 168, 156))          # reveal to the tower faces
     e.cv.glow(e.box(a + 4, bottom - 9, b - 4, bottom - 0.5), blur=10, strength=0.42)
 
 def oven_tower(e, a, b, seed=93):
@@ -244,7 +301,7 @@ def west_labels(e, g, uppers_alt=False):
     w = _wx(g); p0, p1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']; rc = (w['rs'] + w['re']) / 2
     s = ls(e)
     if not uppers_alt:
-        e.label(rc, 108, 'STONE LINTEL, BOOK-MATCHED', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc, 51, 'STONE BACK WALL', s, (120, 110, 100))
+        e.label(rc, 108, 'STONE LINTEL, BOOK-MATCHED', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc - 22, 44, 'STONE BACK WALL', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
     else:
         e.label(rc, 112, 'STONE HOOD', s, (110, 100, 90)); e.label((a0 + rc - 21) / 2, 112, 'LACQUER', s, (120, 112, 100)); e.label((rc + 21 + a1) / 2, 112, 'LACQUER', s, (120, 112, 100))
     e.label((p0 + p1) / 2, 92, 'PANTRY', s, LBL); e.label((nb + b1) / 2, 92, 'BROOM', s, LBL)
@@ -266,6 +323,8 @@ def draw_west(e, g, L, uppers_alt=False):
     else:
         lintel(e, a0, a1, bottom=LINT)
     e.drawers(a0, rs, n=3, seed=5); e.counter(a0, rs); e.range36(rs); e.drawers(re_, a1, n=3, seed=6); e.counter(re_, a1)
+    pz = 52.0; e.cv.d.ellipse((e.X(rc) - 1.4 * e.k, e.Y(pz) - 1.4 * e.k, e.X(rc) + 1.4 * e.k, e.Y(pz) + 1.4 * e.k), fill=(70, 70, 72))
+    e.cv.line([(e.X(rc), e.Y(pz)), (e.X(rc + 10), e.Y(pz)), (e.X(rc + 10), e.Y(pz - 2.5))], fill=(70, 70, 72), width=max(2, int(e.k * 0.45)))
     e.oak(r1, 0, p0, 132, seed=60); e.oak(o1, 0, a0, 132, seed=61)
     tall_doors(e, p0, p1, seed=90); pull_v(e, p1 - 3.0, 14, 82)
     oven_tower(e, p1, o1)
@@ -301,6 +360,10 @@ def elev_hero(cv, ox, oy, k, g):
     e.stone(i0, 33, i1, 36, seed=77); e.fill(i0, 33, i1, 33.3, (196, 188, 176))
     cx = xi(g['rcl']); cv.line([(e.X(cx), e.Y(36)), (e.X(cx), e.Y(50)), (e.X(cx - 6), e.Y(50)), (e.X(cx - 6), e.Y(46))], fill=(70, 70, 72), width=3)
     for sx_, sy_, _f in g['seats'][2:]: e.chair_back(xi(sy_))                         # two east seats, nearest
+    for sx_, sy_ in g['stools']:                                                      # three counter stools at the overhang
+        c_ = xi(sy_); e.fill(c_ - 7.5, 24, c_ + 7.5, 26.5, K.FABRIC); e.fill(c_ - 7.5, 26.5, c_ + 7.5, 31, shade(K.FABRIC, 0.85))
+        for lx in (c_ - 7, c_ + 6): e.fill(lx, 0, lx + 1, 24, K.BRONZE)
+        e.fill(c_ - 7, 8, c_ + 7, 8.8, K.BRONZE)
     drum(e, (i1 + t1) / 2, bottom=62)
     e.ceiling_floor(); e.cut(0, 'L')
     e.dim([0, i0, i1, t1])
@@ -366,8 +429,6 @@ def east_wall(e, g, YN, beyond=False):
     o0, o1 = xn(g['open'][1]), xn(g['open'][0]); jb = xn(JAMB); sw = xn(KS)
     # oak wainscot and stone band wrap from the south wall; 1 panel south of the opening, 3 between the opening and the niche
     rec = xn(g['ewall'][0])
-    for a, b, n in ((o1, sw, 1), (rec, o0, 1), (max(0, jb), n0, 1)):
-        if b - a > 1: panels(e, a, b, n); band(e, a, b)
     # oak cabinets recessed flush with the wall, continuing the niche; the wall is left open from there to the scullery door
     c_a, c_b = n1, rec; cw_ = (c_b - c_a) / 2
     for j in range(2):
@@ -394,7 +455,7 @@ def east_wall(e, g, YN, beyond=False):
         s = ls(e)
         e.label((w0 + w1) / 2, 76, 'WINE', s, (240, 230, 220)); e.label((c0 + c1) / 2 - 2, 59, 'COFFEE, BAR', s - 1, (90, 80, 70))
         e.label((o0 + o1) / 2, 62, 'OPENING,', s - 1, (96, 90, 84)); e.label((o0 + o1) / 2, 58, 'SCULLERY BEYOND', s - 1, (96, 90, 84))
-        e.label((c_a + c_b) / 2, 106, 'RECESSED', s - 1, LBL); e.label((c_a + c_b) / 2, 101, 'CABINETS', s - 1, LBL); e.label((rec + o0) / 2, 104, 'OPEN WALL', s - 1, (120, 112, 104)); e.label((o1 + sw) / 2, 104, 'OPEN WALL', s - 1, (120, 112, 104))
+        e.label((c_a + c_b) / 2, 106, 'RECESSED', s - 1, LBL); e.label((c_a + c_b) / 2, 101, 'CABINETS', s - 1, LBL); e.label((rec + o0) / 2, 104, 'DRYWALL', s - 1, (120, 112, 104)); e.label((o1 + sw) / 2, 104, 'DRYWALL', s - 1, (120, 112, 104))
 
 def elev_east(cv, ox, oy, k, g):
     YN = JAMB; L = (YN - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall()
@@ -436,7 +497,7 @@ def metrics(g):
     legs_raw = (d(rg, sk), d(sk, fr), d(fr, rg))
     seat_back = ty1 + 0.75 + 0.8; din_s = g['dining_cy'] - 1.75 - 0.62 - 0.8; din_n = g['dining_cy'] + 1.75 + 0.62 + 0.8
     dx0 = g['dining_cx'] - g['dining_len'] / 2; dx1 = g['dining_cx'] + g['dining_len'] / 2
-    m = dict(legs=tuple(round(v, 2) for v in legs_raw), tri=round(sum(legs_raw), 1), aisle=inch(x0 - tf), aisle_counter=inch(x0 - (KW + CD)),
+    m = dict(legs=tuple(round(v, 2) for v in legs_raw), tri=round(sum(legs_raw), 1), aisle=inch(x0 - tf), aisle_counter=inch(x0 - (KW + TD)),
              east_aisle=inch(KE - x1), south_pass=round((y0 - KS) * 12 * 2) / 2, island=(inch(x1 - x0), inch(y1 - y0)), table=(inch(tx1 - tx0), inch(ty1 - ty0)),
              island_off_range=round(abs((y0 + y1) / 2 - g['rcl']) * 12, 2), island_past_hearth=round((g['alcove'][0] - y0) * 12, 1),
              seats_to_dining=inch(din_s - seat_back), table_to_dining_chairs=inch(din_s - ty1), dining_table_to_seats=inch((g['dining_cy'] - 1.75) - seat_back),
@@ -444,7 +505,7 @@ def metrics(g):
              dining_shift_win=round((g['dining_cy'] - sum(C.WIN_W) / 2) * 12), dining_vs_foyer=round((g['dining_cy'] - sum(C.FOYER) / 2) * 12),
              block_in=(g['sblock'][1] - g['sblock'][0]) * 12, alcove=inch(g['alcove'][1] - g['alcove'][0]), base=inch(g['baseS'][1] - g['baseS'][0]),
              broom=inch(g['broom'][1] - g['broom'][0]), sink_on_range=round(abs(sum(g['sinkbase']) / 2 - g['rcl']) * 12, 2),
-             lintel_reveal=round((TD - CD) * 12, 2), lintel_clear=LINT - 36, lintel_sf=round((g['alcove'][1] - g['alcove'][0]) * ((132 - LINT) / 12 + CD), 1),
+             lintel_reveal=0, lintel_clear=LINT - 36, lintel_sf=round((g['alcove'][1] - g['alcove'][0]) * ((132 - LINT) / 12 + TD), 1),
              sc_sink_off=round((sum(g['sc_sink']) / 2 - SC_WIN_C) * 12, 2), sc_clear=(inch(SCUL[2] - SCUL[0]), inch(SCUL[3] - (KS + CD))),
              sc_counter=inch(SCUL[2] - SCUL[0]), sc_tall_len=inch(g['sc_tall'][1] - g['sc_tall'][0]), sc_drawers=inch(g['sc_tray'][1] - g['sc_tray'][0]),
              pantry_w=inch(SCUL[2] - g['pan_x']), pantry_lost=inch(g['pan_x'] - SCUL[0]), open_wall=round((g['ewall'][0] - OPEN_FOR[1]) * 96) / 8, sc_draw=inch(g['sc_draw'][1] - g['sc_draw'][0]), pantry_bay_clear=inch(SCUL[3] - g['sc_tall'][1]),
