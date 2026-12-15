@@ -55,7 +55,7 @@ FIN = [('WD-1', 'WALNUT VENEER', 'Towers, hearth drawers, island, east recess', 
        ('PT-1', 'PAINT, SOFT WHITE', 'Drywall band, kitchen east wall, returns, ceilings', (246, 244, 240)),
        ('PT-2', 'PAINT MATCHED TO PL-1', 'Scullery north and west walls, scrubbable', R.SCP),
        ('MT-1', 'DARK BRONZE', 'Pulls, island plinth, linear pendants', K.BRONZE),
-       ('MT-2', 'BLACK', 'Faucets, pot filler, ovens', (38, 38, 40)),
+       ('MT-2', 'BLACK', 'Faucets, pot filler, chair and stool legs', (38, 38, 40)),
        ('GL-1', 'CLEAR GLASS, BRONZE FRAME', 'East recess display doors (lowers only), wine column', (206, 216, 218)),
        ('LT-1', 'COGNAC LEATHER, BLACK STEEL', 'Casual chairs and counter stools', R.LEATHER),
        ('FL-1', 'LIGHT OAK FLOOR', 'Kitchen, dining and scullery', 'floor')]

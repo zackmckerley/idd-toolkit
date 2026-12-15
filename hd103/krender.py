@@ -125,6 +125,8 @@ class Canvas:
         s.im.paste(Image.composite(b, a, g), (x0, y0)); s.d = ImageDraw.Draw(s.im)
 
 # ------------------------------------------------------------------ elevation painter (inches, y up)
+LEGC = BRONZE                                    # chair leg colour; a job script may set it (HD103: black steel)
+
 class Elev:
     """An elevation of one wall: length L and height H in inches, k px per inch, origin at the lower left of the floor line."""
     def __init__(s, cv, ox, oy, k, L, H):
@@ -183,15 +185,15 @@ class Elev:
         s.fill(cx - 9, seat - 2.5, cx + 9, seat, color)
         bx = cx - 9 * d
         s.fill(min(bx, bx - 2 * d), seat, max(bx, bx - 2 * d), 33, shade(color, 0.85))
-        for lx in (cx - 8, cx + 7): s.fill(lx, 0, lx + 1, seat - 2.5, BRONZE)
+        for lx in (cx - 8, cx + 7): s.fill(lx, 0, lx + 1, seat - 2.5, LEGC)
     def chair_front(s, cx, seat=18.0, color=FABRIC, back_top=33.0):
         """Dining chair seen from the front (the sitter faces the viewer)."""
         s.fill(cx - 9.5, seat + 1, cx + 9.5, back_top, shade(color, 0.9)); s.fill(cx - 10, seat - 2.5, cx + 10, seat + 0.5, color)
-        for lx in (cx - 9, cx + 8): s.fill(lx, 0, lx + 1.1, seat - 2.5, BRONZE)
+        for lx in (cx - 9, cx + 8): s.fill(lx, 0, lx + 1.1, seat - 2.5, LEGC)
     def chair_back(s, cx, seat=18.0, color=FABRIC, back_top=33.0):
         """Dining chair seen from behind (the sitter faces away)."""
         s.fill(cx - 9.5, seat - 2.5, cx + 9.5, back_top, shade(color, 0.8)); s.fill(cx - 9.5, seat - 2.5, cx + 9.5, seat - 1.8, shade(color, 0.6))
-        for lx in (cx - 9, cx + 7.9): s.fill(lx, 0, lx + 1.1, seat - 2.5, BRONZE)
+        for lx in (cx - 9, cx + 7.9): s.fill(lx, 0, lx + 1.1, seat - 2.5, LEGC)
     def pendant_linear(s, x0, x1, bottom, top_ceiling):
         cx = (x0 + x1) / 2
         for px in (x0 + 6, x1 - 6): s.cv.line([(s.X(px), s.Y(top_ceiling)), (s.X(px), s.Y(bottom + 2))], fill=(90, 80, 70), width=1)

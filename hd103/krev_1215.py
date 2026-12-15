@@ -26,7 +26,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hd103_k3'
 # Blond oak with a quiet cream stone is what the comps have. Recommended: smoked rift oak one step deeper, and a veined stone book-matched on the hearth.
 NATURAL, NATURAL_D = (212, 186, 150), (178, 150, 114)
 SMOKED, SMOKED_D = (132, 93, 66), (132, 98, 70)          # walnut, measured off the owner's inspiration photo (R:G:B about 1 : 0.67 : 0.45)
-LEATHER, STEELK = (156, 88, 48), (36, 32, 32)              # cognac leather on black steel legs, from the owner's 12.14 inspiration photo
+LEATHER, STEELK = (156, 88, 48), (36, 32, 32); K.LEGC = STEELK              # cognac leather on black steel legs, from the owner's 12.14 inspiration photo
 _oak0, _stone0 = K.tex_oak, K.tex_stone
 _tone = {'w': SMOKED, 'd': SMOKED_D}
 def set_wood(name):
@@ -104,7 +104,7 @@ def geom(dining_cy=44.0, hearth='r15'):
     g['wine'] = (NICHE[3] - 24.25 / 12, NICHE[3]); rec0 = OPEN_FOR[1] + (OPEN_FOR[0] - KS); mid = (rec0 + g['wine'][0]) / 2   # equal wall each side of the scullery door
     g['ewall'] = (rec0, mid); g['coffee'] = (mid, g['wine'][0] - 0.02); g['ewall_x'] = KE; g['pan_x'] = NICHE[2] + 4 / 12
     g['pier_new'] = (C.WIN_W[0], C.WIN_W[0] + 2.65); g['pier_old'] = (46.95, 49.60)      # owner 12.15: FOR moves the west window pier to the south end
-    g['overhang'] = 1.0; g['stools'] = [(x0 + 4.0 + 0.25, r + d_) for d_ in (-3.0, -1.0, 1.0, 3.0)]      # three counter stools on the island's east side (owner 12.15)
+    g['overhang'] = 1.25 if wide else 1.0; g['stools'] = [(x0 + 4.0 + 0.25, r + d_) for d_ in (-3.0, -1.0, 1.0, 3.0)]      # three counter stools on the island's east side (owner 12.15)
     g['linears'] = [(r - 3.0, r + 3.0), (tn + TL / 2 - 1.75, tn + TL / 2 + 1.75)]                   # linear pendants over the island and the table
     g['fin'] = (g['broom'][1], g['fin_n'])                 # drywall return at the north end of the west wall millwork (owner 12.15)
     g['open'] = OPEN_FOR                                                    # FOR's opening kept, 3'-0" pocket door
@@ -178,7 +178,7 @@ def dashdot(cv, a, b, fill=(170, 120, 100), width=1):
         if on: cv.d.line([(xa + (xb - xa) * t / L, ya + (yb - ya) * t / L), (xa + (xb - xa) * t1 / L, ya + (yb - ya) * t1 / L)], fill=fill, width=width)
         t = t1; i += 1
 
-def plan(g, show_dims=True):
+def plan(g, show_dims=True, show_marks=True):
     p = LPlan(); tf = KW + TD; ce = KW + TD                      # hearth counters and lintel flush with the towers (owner 12.15)
     has = lambda k_: g[k_][1] - g[k_][0] > 0.05
     if has('broom'): p.tall(KW, g['broom'][0], tf, g['broom'][1], 'PANTRY' if g.get('hearth') == 'E' else 'BROOM', seed=12, sz=18)
@@ -200,8 +200,8 @@ def plan(g, show_dims=True):
     dashed_rect(p.cv, (x0, g['trash'][0], x0 + 2.0, g['trash'][1])); p.note(x0 + 1.0, sum(g['trash']) / 2, 'T', 12)
     for cx, cy, f in g['seats']: p.chair(cx, cy, f)
     for sx_, sy_ in g['stools']: p.stool(sx_, sy_)
-    for a_, b_ in g['linears']: dashed_rect(p.cv, (x0 + 1.9, a_, x0 + 2.1, b_), dash=6, gap=4, fill=MIDP)      # linear pendants above
     tx0, ty0, tx1, ty1 = g['tbl']; p.table(tx0, ty0 + 0.02, tx1, ty1, seed=7)
+    for a_, b_ in g['linears']: dashed_rect(p.cv, (x0 + 1.9, a_, x0 + 2.1, b_), dash=6, gap=4, fill=MIDP)      # linear pendants above, drawn after the table so both show
     C.dashed(p.cv, [P(x1 - g['overhang'], y0 + 0.17), P(x1 - g['overhang'], y1 - 0.17)], dash=7, gap=5, fill=MIDP)      # cabinet face under the stool overhang
     q = P(KW + 0.12, g['rcl']); p.cv.d.ellipse((q[0] - 4, q[1] - 4, q[0] + 4, q[1] + 4), fill=INKP); p.cv.line([q, P(KW + 0.9, g['rcl'])], fill=INKP, width=2)      # pot filler
     dx, dy, dr = g['drum']; c = P(dx, dy); rr_ = dr * C.R
@@ -225,9 +225,10 @@ def plan(g, show_dims=True):
     p.label(25.3, 20.15, 'KITCHEN', 20); p.label(24.2, 47.8, 'DINING', 20); p.label(39.6, 25.2, 'SCULLERY', 18)
     p.note(37.0, sum(g['coffee']) / 2, 'COFFEE', 12, LBL); p.note(37.0, sum(g['wine']) / 2, 'WINE', 12, (255, 255, 255))
     p.note(21.95, sum(g['baseN']) / 2, 'HEARTH', 11, LBL)
-    p.marker(25.6, g['rcl'] + 2.4, 'A', 'W'); p.marker(25.6, g['rcl'] - 2.6, 'B', 'E'); p.marker(33.3, 20.2, 'C', 'S')
-    p.marker(33.0, 24.9, 'D', 'E'); p.marker(39.6, 23.4, 'E', 'S'); p.marker(33.0, 29.2, 'F', 'W')
-    p.marker(42.4, 26.7, 'G', 'N'); p.marker(43.5, 23.3, 'H', 'E'); p.marker(37.9, 21.9, 'J', 'W')          # scullery: north, east and west walls (owner 12.15: all elevations)
+    if show_marks:
+        p.marker(25.6, g['rcl'] + 2.4, 'A', 'W'); p.marker(25.6, g['rcl'] - 2.6, 'B', 'E'); p.marker(33.3, 20.2, 'C', 'S')
+        p.marker(33.0, 24.9, 'D', 'E'); p.marker(39.6, 23.4, 'E', 'S'); p.marker(33.0, 29.2, 'F', 'W')
+        p.marker(42.4, 26.7, 'G', 'N'); p.marker(43.5, 23.3, 'H', 'E'); p.marker(37.9, 21.9, 'J', 'W')          # scullery: north, east and west walls (owner 12.15: all elevations)
     if show_dims:
         p.dimline((tf, g['rcl'] + 1.0), (x0, g['rcl'] + 1.0), ftin(round((x0 - tf) * 12)), (0, -15))
         p.dimline((x1, g['rcl'] + 1.0), (g['ewall_x'], g['rcl'] + 1.0), ftin(round((g['ewall_x'] - x1) * 12)), (0, -15))
@@ -268,8 +269,13 @@ def lintel(e, a, b, bottom=DATUM, seed=43):
     e.cv.glow(e.box(a + 4, bottom - 9, b - 4, bottom - 0.5), blur=10, strength=0.42)
 
 def oven_tower(e, a, b, seed=93, stile=0.0):
-    """Wall oven 18 to 47, speed oven 48 to 66: the speed oven head on the 66 in. datum."""
+    """Rev 15 and earlier (stile 0): wall oven 18 to 47, speed oven 48 to 66. With stiles (rev 16 on): 30 in. ovens between the stiles, the stack
+    raised so the speed oven head sits on the 6'-0" hood line (review 12.15.26), a 20 in. drawer below and one pair of doors above to 10'-0"."""
     e.oak(a, 4, b, 132, seed=seed); e.toe(a, b)
+    if stile > 0:
+        e.doors(a, b, 4, 24, 1, seed=seed + 1); e.oven(a + stile, b - stile, 24, 53); e.oven(a + stile, b - stile, 54, LINT)
+        e.doors(a, b, LINT, 132, 2, seed=seed + 3)
+        e.label((a + b) / 2, 36.5, 'OVEN', ls(e, 11), (230, 230, 230)); e.label((a + b) / 2, 63, 'SPEED', ls(e, 11), (230, 230, 230)); return
     e.doors(a, b, 4, 18, 1, seed=seed + 1); e.oven(a + 1.5 + stile, b - 1.5 - stile, 18, 47); e.oven(a + 1.5 + stile, b - 1.5 - stile, 48, DATUM)
     e.doors(a, b, DATUM, 84, 1, seed=seed + 2); e.doors(a, b, 84, 132, 1, seed=seed + 3)
     e.label((a + b) / 2, 30.5, 'OVEN', ls(e, 11), (230, 230, 230)); e.label((a + b) / 2, 57, 'SPEED', ls(e, 11), (230, 230, 230))
@@ -373,12 +379,14 @@ def west_labels(e, g, uppers_alt=False):
     w = _wx(g); p0, p1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']; rc = (w['rs'] + w['re']) / 2
     s = ls(e)
     if not uppers_alt:
-        e.label(rc, 108, 'LACQUER CABINETS', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc, 126, 'DRYWALL BAND, 10\'-0" TO THE CEILING', s - 1, (120, 114, 106)); e.label(rc - 22, 44, 'LIMESTONE-LOOK PORCELAIN', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
+        if g.get('one_unit'): e.label(rc, 108, 'LACQUER', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER', s, (110, 100, 90)); e.label(rc, 96, 'CONCEALED', s, (110, 100, 90))      # three short lines: nothing crosses a door joint
+        else: e.label(rc, 108, 'LACQUER CABINETS', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90))
+        e.label(rc, 126, 'DRYWALL BAND, 10\'-0" TO THE CEILING', s - 1, (120, 114, 106)); e.label(rc - 22, 44, 'LIMESTONE-LOOK PORCELAIN', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
     else:
         e.label(rc, 112, 'STONE HOOD', s, (110, 100, 90)); e.label((a0 + rc - 21) / 2, 112, 'LACQUER', s, (120, 112, 100)); e.label((rc + 21 + a1) / 2, 112, 'LACQUER', s, (120, 112, 100))
     if p1 - p0 > 1: e.label((p0 + p1) / 2, 92, 'PANTRY', s, (244, 238, 230))
     if b1 - z1 > 1: e.label((nb + b1) / 2 if g.get('hearth') == 'E' else (z1 + b1) / 2, 92, 'PANTRY' if g.get('hearth') == 'E' else 'BROOM', s, (244, 238, 230))
-    e.label((f0 + f1) / 2, 92, 'FRIDGE', s, (244, 238, 230))
+    e.label(f0 + (f1 - f0) / 4 if g.get('one_unit') else (f0 + f1) / 2, 100 if g.get('one_unit') else 92, 'FRIDGE', s - 1 if g.get('one_unit') else s, (244, 238, 230))      # on one leaf of the French door, clear of the joint
     if g.get('one_unit'): e.label((f0 + f1) / 2, 24, 'FREEZER', s, (244, 238, 230))
     if g.get('closet'): e.label(b1 + 12, 68, 'CLOSET', s - 2, (120, 114, 106)); e.label(b1 + 12, 62, 'FLUSH', s - 2, (120, 114, 106)); e.label(b1 + 12, 57, 'DOOR', s - 2, (120, 114, 106))
     hn = (g['hood_n'] - KS) * 12
@@ -503,6 +511,7 @@ def elev_south(cv, ox, oy, k, g):
     e.window(w0, w1, 72, 96, (wm,))
     tl = xr(KW + TD)
     cut_block(e, tl, L, 0, 132)                                                        # oven tower, in section
+    e.cv.line([(e.X(tl), e.Y(SOF)), (e.X(L), e.Y(SOF))], fill=(120, 116, 110), width=max(1, round(e.k * 0.2)))      # cabinet top at 10'-0", drywall band above
     e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
     s = ls(e)
     e.label((w0 + wm) / 2, 84, 'WINDOW, SILL 6\'-0"', s, (90, 96, 100)); e.label((wm + w1) / 2, 84, 'MULLION ON ISLAND CENTERLINE', s - 1, (90, 96, 100)); e.label(mod * 1.5, 36, 'LIMESTONE-TONE', s, LBL); e.label(mod * 1.5, 31, 'PLASTER', s, LBL)
@@ -668,7 +677,7 @@ def lights(g):
     return dict(D=D, L=L, P=[((x0 + 2.0, a_), (x0 + 2.0, b_)) for a_, b_ in g['linears']], C=(cx, cy))
 
 def lighting_plan(g):
-    im, _ = plan(g, show_dims=False); cv = Canvas(im.size[0], im.size[1]); cv.im = im; cv.d = ImageDraw.Draw(im); F_ = lights(g); AMB = (196, 120, 30)
+    im, _ = plan(g, show_dims=False, show_marks=False); cv = Canvas(im.size[0], im.size[1]); cv.im = im; cv.d = ImageDraw.Draw(im); F_ = lights(g); AMB = (196, 120, 30)
     for a, b in F_['L']: C.dashed(cv, [P(*a), P(*b)], dash=7, gap=5, fill=AMB, width=4)
     for a, b in F_['P']: cv.line([P(*a), P(*b)], fill=(40, 38, 36), width=9); cv.line([P(*a), P(*b)], fill=AMB, width=3)
     q = P(*F_['C'])
