@@ -116,7 +116,7 @@ def plan(g, show_dims=True):
     tx0, ty0, tx1, ty1 = g['tbl']; p.table(tx0, ty0 + 0.02, tx1, ty1, seed=7)
     dx, dy, dr = g['drum']; c = P(dx, dy); rr_ = dr * C.R
     C.dashed(p.cv, [(c[0] + rr_ * math.cos(math.radians(a)), c[1] + rr_ * math.sin(math.radians(a))) for a in range(0, 361, 12)], dash=5, gap=4, fill=(120, 108, 92))
-    dn = dining_ew(p, g['dining_cy'], g['dining_cx'], g['dining_len'])
+    dn = dining_ew(p, g['dining_cy'], g['dining_cx'], g['dining_len'], out=0.03)      # dining chairs drawn half way in (owner 12.15)
     # range axis: range, sink, island and pendant on one line
     p.late.append(('axis', (P(KW + RANGE_D + 0.1, g['rcl']), P(g['ewall_x'] - 0.15, g['rcl']))))
     # scullery
@@ -142,9 +142,9 @@ def plan(g, show_dims=True):
         p.dimline((tf, g['rcl'] + 1.0), (x0, g['rcl'] + 1.0), ftin(round((x0 - tf) * 12)), (0, -15))
         p.dimline((x1, g['rcl'] + 1.0), (g['ewall_x'], g['rcl'] + 1.0), ftin(round((g['ewall_x'] - x1) * 12)), (0, -15))
         p.dimline((x0 + 1.0, KS), (x0 + 1.0, y0), ftin(round((y0 - KS) * 12 * 2) / 2), (24, 0))
-        cb = g['tbl'][3]; db = g['dining_cy'] - 1.75 - 0.62 - 0.8
+        cb = g['tbl'][3]; db = g['dining_cy'] - 1.75                       # table edge to table edge
         p.dimline((x0 + 2.0, cb), (x0 + 2.0, db), ftin(round((db - cb) * 12)), (24, 0))
-        nb = g['dining_cy'] + 1.75 + 0.62 + 0.8
+        nb = g['dining_cy'] + 1.75 + 0.03 + 0.8
         p.dimline((x0 + 2.0, nb), (x0 + 2.0, CONSOLE), ftin(round((CONSOLE - nb) * 12)), (24, 0))
     im = p.render()
     cv = Canvas(im.size[0], im.size[1]); cv.im = im; cv.d = ImageDraw.Draw(im)

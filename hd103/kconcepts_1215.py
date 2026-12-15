@@ -187,13 +187,14 @@ def dining_ns(p, y0=39.3, cx=(KW + KE) / 2):
         p.chair(x0 - 0.6, cy, 'E'); p.chair(x1 + 0.6, cy, 'W')
     return (x0, y0, x1, y1)
 
-def dining_ew(p, cy, cx, length=9.0):
-    """8 seats, east-west, 4 chairs a side, no end chairs."""
+def dining_ew(p, cy, cx, length=9.0, out=0.62):
+    """8 seats, east-west, 4 chairs a side, no end chairs. out = chair centre beyond the table edge in ft (0.62 in use, about 0.03 half way in)."""
     x0, x1 = cx - length / 2, cx + length / 2; y0, y1 = cy - 1.75, cy + 1.75
-    p.table(x0, y0, x1, y1, seed=31, wood=True)
+    if out >= 0.5: p.table(x0, y0, x1, y1, seed=31, wood=True)
     for k in range(4):
         x = x0 + length / 8 * (2 * k + 1)
-        p.chair(x, y0 - 0.62, 'N'); p.chair(x, y1 + 0.62, 'S')
+        p.chair(x, y0 - out, 'N'); p.chair(x, y1 + out, 'S')
+    if out < 0.5: p.table(x0, y0, x1, y1, seed=31, wood=True)
     return (x0, y0, x1, y1)
 
 def leg_pair(e, a, b, top=28.0):
