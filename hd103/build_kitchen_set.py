@@ -15,9 +15,9 @@ import krev_1215 as R
 import krev_boards_1215 as B
 import kset_1215 as KS_                                   # brings the dimension string that never drops a label
 
-OUT = sys.argv[1]; OUTPDF = sys.argv[2]; RENDERS = [a.split(':', 1) for a in sys.argv[3:]]; DATE = '12.15.26'
+OUT = sys.argv[1]; OUTPDF = sys.argv[2]; RENDERS = [a.split(':', 1) for a in sys.argv[3:]]; DATE = '12.15.26'      # "PATH:CAPTION"; a caption ending in " | NOTE" prints NOTE under the picture
 idd_std.PROJECT.update({'name': 'VILLA SHENANDOAH', 'address1': '2191 SW 23RD STREET', 'address2': 'MIAMI, FL 33145', 'no': 'HD103', 'date': DATE})
-idd_sheet.PRINT_DATE = DATE; idd_sheet.REVS = [('14', DATE, 'OWNER REVIEW SET')]; idd_sheet.remap = lambda s: s
+idd_sheet.PRINT_DATE = DATE; REV = os.environ.get('KREV', '15'); idd_sheet.REVS = [(REV, DATE, 'OWNER REVIEW SET')]; idd_sheet.remap = lambda s: s
 INK = (0, 0, 0); GREY = (0.35, 0.35, 0.35); RUST = (150 / 255, 60 / 255, 40 / 255); AMB = (196 / 255, 120 / 255, 30 / 255)
 X0, X1, Y0, Y1 = FR.x0 + 18, TB_X - 18, FR.y0 + 24, FR.y1 - 18
 
@@ -109,6 +109,7 @@ def sheet_lighting(doc, lim, g):
         sh.text(x, yy, t, 9.5, INK, raw=True); yy += 15
 
 def sheet_render(doc, path, caption, no, title):
+    caption, _, note = caption.partition(' | ')
     sh = S(doc); sh.frame2(['KITCHEN AND SCULLERY', title], no, 'NOT TO SCALE')
     im = Image.open(path).convert('RGB'); w = X1 - X0; h = w * im.size[1] / im.size[0]
     if h > Y1 - Y0 - 30: h = Y1 - Y0 - 30; w = h * im.size[0] / im.size[1]
@@ -116,6 +117,7 @@ def sheet_render(doc, path, caption, no, title):
     jp = os.path.join(OUT, 'render_' + no.replace('.', '_') + '.jpg'); im.save(jp, quality=92); sh.p.insert_image(fitz.Rect(x, y, x + w, y + h), filename=jp)
     sh.text(x, y - 10, caption, 11.5, INK, bold=True, raw=True)
     sh.text(x, y + h + 14, 'Rendering for design review: built from these drawings, then finished with an image model. Stone, wood and leather stand in for the picked finishes; the view outside is not the site.', 8.5, INK, raw=True)
+    if note: sh.text(x, y + h + 27, note, 8.5, INK, bold=True, raw=True)
 
 def build():
     os.makedirs(OUT, exist_ok=True); g = R.geom(); R.set_wood('smoked')

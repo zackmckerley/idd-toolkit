@@ -144,10 +144,11 @@ box(-8, 0, -8, WW0, 0, H, PAINT); box(-8, 0, WW1, NN, 0, H, PAINT); box(-8, 0, W
 for i in range(5): yy = WW0 + (WW1 - WW0) * i / 4; box(-4.5, -2.5, yy - 0.9, yy + 0.9, 6, 108, FRAME, 'mull')
 box(-4.5, -2.5, WW0, WW1, 6, 7.5, FRAME); box(-4.5, -2.5, WW0, WW1, 106.5, 108, FRAME)
 # south wall: strip window sill 72, head 96, from the tower to the east wall; scullery window
-sw0 = X(G['win_w'])
-box(-8, sw0, -8, 0, 0, H, PLASTER); box(sw0, RW, -8, 0, 0, 72, PLASTER); box(sw0, RW, -8, 0, 96, H, PLASTER)          # south wall: limestone-tone plaster, floor to ceiling
-for xx in (sw0 + 0.9, (sw0 + RW) / 2, RW - 0.9): box(xx - 0.9, xx + 0.9, -4.5, -2.5, 72, 96, FRAME, 'mull')
-box(sw0, RW, -4.5, -2.5, 72, 73.2, FRAME); box(sw0, RW, -4.5, -2.5, 94.8, 96, FRAME)
+sw0 = X(G['win_w']); sw1 = X(G['win_e']) if 'win_e' in G else RW; swm = X(G['win_m']) if 'win_m' in G else (sw0 + sw1) / 2
+box(-8, sw0, -8, 0, 0, H, PLASTER); box(sw0, sw1, -8, 0, 0, 72, PLASTER); box(sw0, sw1, -8, 0, 96, H, PLASTER)          # south wall: limestone-tone plaster, floor to ceiling
+if sw1 < RW: box(sw1, RW, -8, 0, 0, H, PLASTER)                                                                         # rev 15: plaster at the east end too
+for xx in (sw0 + 0.9, swm, sw1 - 0.9): box(xx - 0.9, xx + 0.9, -4.5, -2.5, 72, 96, FRAME, 'mull')
+box(sw0, sw1, -4.5, -2.5, 72, 73.2, FRAME); box(sw0, sw1, -4.5, -2.5, 94.8, 96, FRAME)
 scw0, scw1 = X(G['SC_WIN'][0]), X(G['SC_WIN'][1])
 box(RW, 310, -8, 0, 0, 72, SCPAINT); box(RW, 310, -8, 0, 96, H, SCPAINT); box(RW, scw0, -8, 0, 72, 96, SCPAINT); box(scw1, 310, -8, 0, 72, 96, SCPAINT)
 for xx in (scw0 + 0.9, scw1 - 0.9): box(xx - 0.9, xx + 0.9, -4.5, -2.5, 72, 96, FRAME, 'mull')

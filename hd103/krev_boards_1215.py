@@ -146,7 +146,7 @@ def p3(a_im, ka, alt_im, kalt, g, m):
                               'West dining windows (owner 12.15): the 2\'-8" pier moves from the north end to the south end, beside the broom closet, so the glass centers on the dining table. Check against the second floor windows above and the SW 22nd Ave elevation.',
                               f'Scullery window (owner 12.15): {m["sc_win_move"]} in. east, to center on the room. That leaves {ftin(m["sc_win_gap"])} of wall between it and the kitchen strip window on the street side.',
                               'Drywall band: 1 ft deep at the ceiling over every tall cabinet, flush with the faces (28-1/2 in. out on the west wall) with a 1/2 in. reveal. It can carry the hood duct.',
-                              'South strip window: glass to start 9 in. further east, clear of the pantry tower; mullion re-centered. 9 in. leaves about 1/2 in. of return at the tower face; 12 in. would give 3.'], 19, wd)
+                              'South strip window: 10 ft long in two 5 ft lites, mullion on the island centerline, 12 in. of plaster at the oven tower and about 21 in. at the east wall.'], 19, wd)
     assert ty < HB - 84, ('page 3 right overflows', ty)
     by = y + 40 + a_im.size[1] + 24; cw = a_im.size[0] // 2 - 30
     y1 = head(cv, x, by, 'APPLIANCES')
@@ -182,7 +182,7 @@ def p4(b_im, kb, c_im, kc, g, m):
                            f'{m["seat_e_to_wall"]} in. from the east chair backs to the coffee and wine niche with the chairs in use. {m["seats_to_dining"]} in. from the north chair backs to the dining chairs ({m["table_to_dining_chairs"]} in. from the table edge).',
                            f'With the fridge door open, {m["fridge_open_to_table"]} in. remains to the table.']),
             ('SOUTH WALL AND LIGHT', ['Limestone-tone plaster, floor to ceiling, with FOR\'s strip window at 6\'-0" and an LED wash from its head. No wood, no cabinets.',
-                                     'FOR\'s strip window ends 9 in. further east, clear of the pantry tower, with its mullion re-centered: two equal lites.',
+                                     'FOR\'s strip window becomes 10 ft long, centered on the island, with 12 in. of plaster at the oven tower: two equal lites.',
                                      'Two slim linear pendants, one over the island and one over the table. LED under the hood cabinets, the plinth and the coffee shelves. Page 7 has the lighting plan.',
                                      'Downlights to be laid out on a ceiling plan (not in this set).'])]
     yy = []

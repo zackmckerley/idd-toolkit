@@ -58,8 +58,7 @@ def ls(e, base=10.0):
 
 def geom(dining_cy=44.0):
     g = {}
-    y = KS                                      # towers start at the south wall (owner 12.15.26); FOR ends the strip window 9 in. further east
-    g['win_w'] = WIN_S[0] + 0.75
+    y = KS                                      # towers start at the south wall (owner 12.15.26)
     g['pantry'] = (y + 0.75 / 12, y + 18.75 / 12); g['ovens'] = (g['pantry'][1], g['pantry'][1] + 30 / 12)
     g['sblock'] = (y, g['ovens'][1] + 0.75 / 12); y = g['sblock'][1]
     g['alcove'] = (y, y + 90 / 12)
@@ -75,6 +74,9 @@ def geom(dining_cy=44.0):
     g['sinkbase'] = (s0, s0 + 3.0); g['dw'] = (s0 + 3.0, s0 + 5.0); g['pull'] = (s0 + 5.0, s0 + 5.0 + 8 / 12)
     g['trash'] = (s0 - 15 / 12, s0); g['drawS'] = (s0 - 32 / 12, s0 - 15 / 12)
     g['isl'] = (x0, r - 52 / 12, x0 + 4.0, r + 52 / 12)          # 8'-8": 8 in. shorter, so the table can be 9 in. longer
+    # south strip window (owner 12.15.26, rev 15: "seems really tight"): 10'-0" long, two 5'-0" lites, mullion on the island and pendant
+    # centerline, 12 in. of plaster between it and the oven tower; FOR to confirm on the street elevation
+    g['win_m'] = x0 + 2.0; g['win_w'] = KW + TD + 1.0; g['win_e'] = 2 * g['win_m'] - g['win_w']
     # casual table 4'-0" x 4'-3" at 30 in. off the island's north end, rectangular: two chairs north, two east (owner 12.15.26)
     tn = g['isl'][3]; TL = 60 / 12
     g['tbl'] = (x0, tn, x0 + 4.0, tn + TL); g['drum'] = (x0 + 2.0, tn + TL / 2, 8 / 12)
@@ -171,7 +173,7 @@ def plan(g, show_dims=True):
     p.wall_fill(KW, g['fin'][0], tf, g['fin'][1])
     p.wall_fill(SC_WIN_FOR[0] - 0.04, KS - 0.66, SC_WIN[0], KS); p.opening(SC_WIN_FOR[1] - 0.02, KS - 0.70, SC_WIN[1], KS + 0.02)
     p.wall_fill(KW - 0.66, g['pier_new'][0], KW, g['pier_new'][1]); p.opening(KW - 0.70, g['pier_old'][0], KW + 0.02, g['pier_old'][1])
-    p.wall_fill(WIN_S[0] - 0.04, KS - 0.66, g['win_w'], KS)                                            # strip window ends 9 in. further east
+    p.wall_fill(WIN_S[0] - 0.04, KS - 0.66, g['win_w'], KS); p.wall_fill(g['win_e'], KS - 0.66, WIN_S[1] + 0.04, KS)          # strip window shortened at both ends
     p.tall(KW, g['pantry'][0], tf, g['pantry'][1], 'PANTRY', seed=9, sz=18)
     p.tall(KW, g['ovens'][0], tf, g['ovens'][1], 'OVENS', seed=3, sz=19)
     p.counter(KW, g['baseS'][0], ce, g['baseS'][1], seed=2); p.counter(KW, g['baseN'][0], ce, g['baseN'][1], seed=4)
@@ -458,21 +460,21 @@ def elev_island(cv, ox, oy, k, g):
 def elev_south(cv, ox, oy, k, g):
     L = (KE - KW) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall()
     xr = lambda x: (KE - x) * 12
-    w1 = xr(g['win_w']); wm = xr((KE + g['win_w']) / 2)                                        # mullion re-centered in the shortened window
+    w0 = xr(g['win_e']); w1 = xr(g['win_w']); wm = xr(g['win_m'])                                # 10'-0" window, mullion on the island centerline
     # oak wainscot set out from the window mullion: 3 panels to the east wall, the same module west of it
     mod = wm / 3; xs = [0, mod, 2 * mod, wm]; x = wm
     while x + mod < L: x += mod; xs.append(x)
     xs.append(L)
     e.fill(0, 0, L, 132, (229, 220, 205))                                        # limestone-tone plaster, floor to ceiling (owner 12.15): no wainscot, no band
-    e.window(0, w1, 72, 96, (wm,))
+    e.window(w0, w1, 72, 96, (wm,))
     tl = xr(KW + TD)
     cut_block(e, tl, L, 0, 132)                                                        # oven tower, in section
     e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
     s = ls(e)
-    e.label(wm / 2, 84, 'FOR\'S WINDOW, SILL 6\'-0"', s, (90, 96, 100)); e.label((wm + w1) / 2, 84, '9" SHORTER, MULLION RE-CENTERED', s - 1, (90, 96, 100)); e.label(mod * 1.5, 36, 'LIMESTONE-TONE', s, LBL); e.label(mod * 1.5, 31, 'PLASTER', s, LBL)
+    e.label((w0 + wm) / 2, 84, 'WINDOW, SILL 6\'-0"', s, (90, 96, 100)); e.label((wm + w1) / 2, 84, 'MULLION ON ISLAND CENTERLINE', s - 1, (90, 96, 100)); e.label(mod * 1.5, 36, 'LIMESTONE-TONE', s, LBL); e.label(mod * 1.5, 31, 'PLASTER', s, LBL)
     e.label((xs[0] + xs[1]) / 2, 69, '', s - 1, (120, 110, 100))
     e.label((tl + L) / 2, 66, 'TOWER', s, (240, 240, 240)); e.label((tl + L) / 2, 60, 'IN SECTION', s - 1, (240, 240, 240))
-    e.dim([0, wm, tl, L])
+    e.dim([0, w0, wm, w1, tl, L])
     return e
 
 # ------------------------------------------------------------------ D: east wall, looking east (niche and scullery door)
