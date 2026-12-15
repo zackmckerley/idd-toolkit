@@ -11,7 +11,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hd103_k3'
 PDF = sys.argv[2] if len(sys.argv) > 2 else os.path.join(OUT, '261215.HD103.KitchenScheme2Rev.pdf')
 WB, HB = 3400, 2200
 INK, SOFT, RUST = (40, 36, 32), (110, 104, 96), (150, 60, 40)
-FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 5  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
+FOOT = 'VILLA SHENANDOAH  |  2191 SW 23RD ST  |  HD103  |  KITCHEN, SCHEME 2 DEVELOPED, REV 6  |  12.15.26  |  CONCEPT STUDY FOR OWNER REVIEW, NOT FOR CONSTRUCTION  |  BASE PLAN: FOR ARCHITECTURE 12.11.26, DIMENSIONS SCALED, GOOD TO ABOUT 2 IN.'
 TOTAL = 6
 
 def page(title, sub, n):
@@ -79,10 +79,9 @@ def p1(pim, g, m):
     y = bullets(cv, x, y, [f'Dining: Option 1. The table and the four casual seats stay, and FOR moves the 2\'-8" pier from the north end of the dining windows to the south end, so the glass centers within {m["win_off"]} in. of the table. The pier is shown moved on this plan.',
                            'Hearth wall: the stone lintel. I read "option A" as that drawing; tell me if you meant the lacquer uppers.',
                            f'East wall: one recess, {ftin(m["niche"][0])} long: {m["wine"]} in. wine column, {m["coffee"]} in. coffee and bar, {m["ewall_len"]:g} in. of cabinets, four equal {m["door4"]:g} in. doors. {ftin(m["open_wall"])} of plain wall each side of the scullery door.',
-                           'Scullery: east counter and east storage out. Door drawn as a pair of pocket leaves; the other choice is no door, as FOR drew it.',
-                           'Chairs: casual chairs drawn pushed in, dining chairs half way in. Clearances on this page say which they assume.',
-                           f'Unchanged from rev 2: broom closet north of the freezer ({m["broom"]} in., shadow joint, no pull); the wall starting at the south corner with FOR\'s strip window {m["win_short"]} in. shorter; '
-                           f'table {ftin(m["table"][0])} x {ftin(m["table"][1])}, two chairs north and two east; island {ftin(m["island"][0])} x {ftin(m["island"][1])}.'], sz, wd) + 2
+                           f'Scullery: window and sink centered on the room, so FOR moves the window {m["sc_win_move"]} in. east. East counter and east storage out. Door: a pair of pocket leaves, or none as FOR drew it.',
+                           'West wall: a 4-1/2 in. drywall return at the north end, as deep as the towers, so the millwork sits between two walls the way the coffee and wine recess does.',
+                           'Chairs: casual chairs drawn pushed in, dining chairs half way in.'], sz, wd) + 2
     y = head(cv, x, y, 'YOUR 12.14 COMMENTS')
     y = qa(cv, x, y, 'Table at the north end of the island?  Yes.',
            f'At the south end it closed the cook\'s side of the island: range to inside the scullery door was about 28 ft on foot. With that end open it is about '
@@ -95,7 +94,7 @@ def p1(pim, g, m):
            f'with {ftin(m["base"])} of counter each side of the range. The range, ovens and fridge each have that counter beside them; the freezer shares the fridge\'s. '
            f'The broom closet makes the north side {m["north_longer"]} in. longer than the south; the shadow joint is what keeps the pair.', sz, wd)
     y = qa(cv, x, y, 'The scullery.',
-           f'One sink run and the pantry. Sink centered on the window, trash and a tray pull-out on its door side, the DW and {m["sc_draw"]} in. of drawers on its other side. '
+           f'One sink run and the pantry. Window and sink centered on the room, the run symmetric about them: {m["tray"]} in. pull-out, {m["sc_trash"]} in. trash, 36 in. sink, 24 in. DW, {m["sc_draw"]} in. pull-out. '
            f'The east counter and the east storage are out: that wall is bare. The pantry runs {ftin(m["pantry_w"])} along the north wall. '
            'FOR\'s opening stays, with a pair of oak pocket leaves.', sz, wd)
     y = qa(cv, x, y, 'Wine and coffee.',
@@ -162,9 +161,10 @@ def p3(a_im, ka, alt_im, kalt, g, m):
                               'Fridge and freezer columns set about 4-1/2 in. forward in the 28-1/2 in. towers (Thermador installation guide).',
                               'Circuits: range (50A), wine column, espresso (with water and a drain), refrigerated drawers if chosen; 3 island receptacles (NEC 2020).',
                               'Heavy-duty frames for the pair of pocket leaves (drawn 8\'-0") in the 4 in. partition, one each side of the scullery opening; wainscot glued, no fasteners into the pockets.',
-                              f'West wall: {m["west_mill"]} in. of millwork in a wall scaled at 210 in. on a base good to about 2 in. The broom closet width is the adjuster; your CAD dimensions decide it. Ceiling drawn at 11\'-0".',
+                              f'West wall: {m["west_mill"]} in. of millwork in a wall scaled at 210 in. on a base good to about 2 in. With the 4-1/2 in. return it reaches 2 in. past FOR\'s present window jamb, so it depends on the pier move. The broom closet width is the adjuster; your CAD dimensions decide it. Ceiling drawn at 11\'-0".',
                               'East wall: the niche recess extended 4\'-2" south at its 25 in. depth, framed into the scullery and the end of the pantry. Confirm nothing structural or plumbed runs in that wall.',
                               'West dining windows (owner 12.15): the 2\'-8" pier moves from the north end to the south end, beside the broom closet, so the glass centers on the dining table. Check against the second floor windows above and the SW 22nd Ave elevation.',
+                              f'Scullery window (owner 12.15): {m["sc_win_move"]} in. east, to center on the room. That leaves {ftin(m["sc_win_gap"])} of wall between it and the kitchen strip window on the street side.',
                               'South strip window: glass to start 9 in. further east, clear of the pantry tower; mullion re-centered. 9 in. leaves about 1/2 in. of return at the tower face; 12 in. would give 3.'], 19, wd)
     assert ty < HB - 84, ('page 3 right overflows', ty)
     by = y + 40 + a_im.size[1] + 24; cw = a_im.size[0] // 2 - 30
@@ -174,7 +174,7 @@ def p3(a_im, ka, alt_im, kalt, g, m):
                              'Hood liner, 42 in. minimum, in the lintel', '24 in. panel-ready DW at the island sink and in the scullery'], 19, cw)
     y3 = head(cv, x + cw + 60, by, 'LAYOUT OF THE WALL')
     y3 = bullets(cv, x + cw + 60, y3, [f'South tower {ftin(m["block_in"])} at the corner: 18 in. pull-out pantry, ovens. North tower {ftin(m["block_in"])}: fridge, freezer.',
-                                       f'{m["broom"]} in. broom closet north of the freezer, in the same plane and depth as the towers, behind a 1 in. shadow joint. Touch latch, no pull.',
+                                       f'{m["broom"]} in. broom closet north of the freezer, in the same plane and depth as the towers, behind a 1 in. shadow joint. Touch latch, no pull. A 4-1/2 in. drywall return closes the north end.',
                                        f'Hearth {ftin(m["alcove"])}: {m["base"]} in. drawers, range, {m["base"]} in. drawers.',
                                        'Towers 28-1/2 in. deep, on the range handle line; counters and lintel face 25-3/4 in. Full-height bronze edge pulls.',
                                        'Lines: 5\'-6" (speed oven, wainscot), 6\'-0" (lintel, window sill), 7\'-0" (tower door split), 8\'-0" (window head, scullery door).'], 19, cw)
@@ -232,7 +232,8 @@ def p5(d_im, kd, e_im, ke, sc_im, g, m):
                             f'{m["wine"]} in. glass-door wine column, 84 in. tall, hinged on the coffee side, oak door above. Confirm its cutout depth against the {m["niche"][1]} in. niche.',
                             f'{m["coffee"]} in. coffee and bar: two drawers (refrigerated drawers an option), stone counter and back wall, two lit stone shelves (the lower on the 5\'-6" line), plumbed espresso machine. Water from the powder room wall.'], 21, cw)
     t = head(cv, x + cw + 60, by, 'SCULLERY')
-    y2 = bullets(cv, x + cw + 60, t, [f'Counter {ftin(m["sc_counter"])}, wall to wall: {m["tray"]} in. tray pull-out, 15 in. trash, 36 in. sink centered on the window, 24 in. DW, {m["sc_draw"]} in. drawers.',
+    y2 = bullets(cv, x + cw + 60, t, [f'Counter {ftin(m["sc_counter"])}, wall to wall, symmetric about the sink: {m["tray"]} in. tray pull-out, {m["sc_trash"]} in. trash and recycling, 36 in. sink, 24 in. DW, {m["sc_draw"]} in. pull-out.',
+                                      f'Window and sink centered on the room: the window moves {m["sc_win_move"]} in. east of where FOR has it.',
                                       'East wall bare: the tall storage is out.',
                                       f'Pantry {ftin(m["pantry_w"])} along the north wall, to the ceiling. The kitchen recess takes {m["pantry_lost"]} in. off its west end.',
                                       f'Clear floor {ftin(m["sc_clear"][0])} x {ftin(m["sc_clear"][1])}, less a 25 x 26 in. corner at the recess.'], 21, cw)

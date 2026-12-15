@@ -151,6 +151,7 @@ for u0, u1 in ((0, a0), (a1, nb), (b0, b1)):
     box(0, TD - 0.8, u0 + 0.8, u1 - 0.8, 4, H, OAKD, 'carcass'); box(0, TD - 3, u0 + 0.8, u1 - 0.8, 0, 4, OAKD, 'toe')
 for u0, u1 in ((0, p0), (o1_, a0), (a1, f0), (z1_, nb), (b1 - 0.75, b1)): box(0, TD, u0, u1, 0, H, OAK, 'endpanel')
 box(0, TD - 1.5, nb, b0, 0, H, OAKD, 'shadowjoint')
+box(0, TD, b1, Y(G['fin'][1]), 0, H, PAINT, 'fin')                                               # drywall return at the north end
 for u0, u1 in ((p0, p1), (f0, f1), (f1, z1_), (b0, b1 - 0.75)):
     front('x', TD, u0, u1, 4, 84, 1); front('x', TD, u0, u1, 84, H, 1)
 pull('x', TD, p1 - 3, 14, 82, 1); pull('x', TD, f0 + 2, 14, 82, 1); pull('x', TD, f1 + 2, 14, 82, 1)
@@ -237,7 +238,7 @@ box(SC0, SC1, 0, CD - 1.8, 4, 34.75, OAKD, 'carcass'); box(SC0, SC1, 0, CD - 4, 
 counter_with_sink(SC0, SC1, 0, CD, s0 + 3, s1 - 3, 4.5, 21.5, 34.75, 36, STONE)
 box(SC0, SC1, 0, 0.75, 36, 72, STONE, 'splash')
 ff = CD - 1.0
-front('y', ff, t0, t1, 4, 34.75, 1); front('y', ff, tr0, tr1, 4, 34.75, 1); front('y', ff, s0, (s0 + s1) / 2, 4, 34.75, 1); front('y', ff, (s0 + s1) / 2, s1, 4, 34.75, 1); front('y', ff, d0, d1, 4, 34.75, 1); drawers('y', ff, dr0, dr1, 1)
+front('y', ff, t0, t1, 4, 34.75, 1); front('y', ff, tr0, tr1, 4, 34.75, 1); front('y', ff, s0, (s0 + s1) / 2, 4, 34.75, 1); front('y', ff, (s0 + s1) / 2, s1, 4, 34.75, 1); front('y', ff, d0, d1, 4, 34.75, 1); front('y', ff, dr0, dr1, 4, 34.75, 1)
 faucet((s0 + s1) / 2, 2.6, 36, 0, 1)
 box(PANX, SC1, SCN + 0.8, SCN + 24, 4, H, OAKD, 'carcass')
 n = 4; pw = (SC1 - PANX) / n
