@@ -326,7 +326,7 @@ def draw_west(e, g, L, uppers_alt=False):
     w = _wx(g); p0, p1, o1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['o1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']
     rs, re_ = w['rs'], w['re']; rc = (rs + re_) / 2; r1 = 0
     e.stone(a0, 36, a1, LINT, seed=41)                                          # limestone back wall; greige lacquer cabinets above conceal the hood liner (owner 12.15)
-    e.doors(a0, a1, LINT, 96, 4, color=LACQ8); e.doors(a0, a1, 96, SOF, 4, color=LACQ8); e.fill(a0, LINT, a1, LINT + 0.6, shade(LACQ8, 0.8))
+    e.doors(a0, rs, LINT, SOF, 1, color=LACQ8); e.doors(rs, re_, LINT, SOF, 1, color=LACQ8); e.doors(re_, a1, LINT, SOF, 1, color=LACQ8);      # one level, three panels on the drawer and range lines e.fill(a0, LINT, a1, LINT + 0.6, shade(LACQ8, 0.8))
     e.cv.shadow([(e.X(a0), e.Y(LINT)), (e.X(a1), e.Y(LINT)), (e.X(a1), e.Y(LINT - 1.5)), (e.X(a0), e.Y(LINT - 1.5))], off=(0, 8), blur=8, strength=0.35)
     e.cv.glow(e.box(a0 + 4, LINT - 9, a1 - 4, LINT - 0.5), blur=10, strength=0.42)
     e.drawers(a0, rs, n=3, seed=5); e.counter(a0, rs); e.range36(rs); e.drawers(re_, a1, n=3, seed=6); e.counter(re_, a1)
@@ -417,15 +417,14 @@ def elev_south(cv, ox, oy, k, g):
     mod = wm / 3; xs = [0, mod, 2 * mod, wm]; x = wm
     while x + mod < L: x += mod; xs.append(x)
     xs.append(L)
-    e.oak(0, 0, L, DATUM, seed=81)
-    for x in xs[1:-1]: e.reveal_v(x, 0, DATUM)
-    band(e, 0, L); e.window(0, w1, 72, 96, (wm,))
+    e.fill(0, 0, L, 132, (229, 220, 205))                                        # limestone-tone plaster, floor to ceiling (owner 12.15): no wainscot, no band
+    e.window(0, w1, 72, 96, (wm,))
     tl = xr(KW + TD)
     cut_block(e, tl, L, 0, 132)                                                        # oven tower, in section
     e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
     s = ls(e)
-    e.label(wm / 2, 84, 'FOR\'S WINDOW, SILL 6\'-0"', s, (90, 96, 100)); e.label((wm + w1) / 2, 84, '9" SHORTER, MULLION RE-CENTERED', s - 1, (90, 96, 100)); e.label(mod * 1.5, 36, 'OAK', s, LBL); e.label(mod * 1.5, 31, 'WAINSCOT', s, LBL)
-    e.label((xs[0] + xs[1]) / 2, 69, 'STONE BAND', s - 1, (120, 110, 100))
+    e.label(wm / 2, 84, 'FOR\'S WINDOW, SILL 6\'-0"', s, (90, 96, 100)); e.label((wm + w1) / 2, 84, '9" SHORTER, MULLION RE-CENTERED', s - 1, (90, 96, 100)); e.label(mod * 1.5, 36, 'LIMESTONE-TONE', s, LBL); e.label(mod * 1.5, 31, 'PLASTER', s, LBL)
+    e.label((xs[0] + xs[1]) / 2, 69, '', s - 1, (120, 110, 100))
     e.label((tl + L) / 2, 66, 'TOWER', s, (240, 240, 240)); e.label((tl + L) / 2, 60, 'IN SECTION', s - 1, (240, 240, 240))
     e.dim([0, wm, tl, L])
     return e
@@ -499,13 +498,15 @@ def island_len(g): return (g['yn'] - KS) * 12
 
 # ------------------------------------------------------------------ lighting plan (proposal)
 def lights(g):
-    tf = KW + TD; x0, y0, x1, y1 = g['isl']; cx, cy = g['dining_cx'], g['dining_cy']; ys = (20.6, 23.6, 26.435, 29.3, 32.3)
-    D = [(tf + 2.0, y) for y in ys] + [(x1 + 2.4, y) for y in ys + (35.0,)] + [(cx + sx, cy + sy) for sx in (-3.0, 3.0) for sy in (-3.3, 3.3)]
+    tf = KW + TD; x0, y0, x1, y1 = g['isl']; cx, cy = g['dining_cx'], g['dining_cy']; ys = (20.6, 23.6, 26.435, 29.3, 32.3, 35.0, 37.85)                # both aisle rows run the full length: freezer, broom closet and the foyer threshold are lit (audit 12.15)
+    dxw = cx - (tf + 2.0)                                                                  # dining pair sits on the west aisle line
+    D = [(tf + 2.0, y) for y in ys] + [(x1 + 2.4, y) for y in ys] + [(cx + sx, cy + sy) for sx in (-dxw, dxw) for sy in (-3.3, 3.3)]
     sc = (SCUL[0] + SCUL[2]) / 2; pc = (g['pan_x'] + SCUL[2]) / 2                 # scullery: three over the counter edge (light on the work, not behind you), two washing the pantry
     D += [(sc + d_, KS + CD - 0.3) for d_ in (-2.6, 0.0, 2.6)] + [(pc - 1.65, SCUL[3] - 2.0), (pc + 1.65, SCUL[3] - 2.0)]
     L = [((KW + TD - 0.15, g['alcove'][0] + 0.3), (KW + TD - 0.15, g['alcove'][1] - 0.3)), ((x0 + 0.3, y0 + 0.4), (x0 + 0.3, y1 - 0.4)), ((x1 - 1.2, y0 + 0.4), (x1 - 1.2, y1 - 0.4)),
          ((NICHE[2] - 0.3, g['coffee'][0] + 0.2), (NICHE[2] - 0.3, g['coffee'][1] - 0.2)), ((NICHE[2] - 0.3, g['wine'][0] + 0.2), (NICHE[2] - 0.3, g['wine'][1] - 0.2)),
-         ((KW + TD + 0.2, KS + 0.25), (KE - 0.2, KS + 0.25)), ((SCUL[0] + 0.3, KS + 0.25), (SCUL[2] - 0.3, KS + 0.25))]
+         ((KW + TD + 0.2, KS + 0.25), (KE - 0.2, KS + 0.25)), ((SCUL[0] + 0.3, KS + 0.25), (SCUL[2] - 0.3, KS + 0.25)),
+         ((SCUL[2] - 0.25, KS + CD + 0.2), (SCUL[2] - 0.25, SCUL[3] - 0.2))]                # scullery east plaster wall: ceiling slot wash, the wall seen through the doorway
     return dict(D=D, L=L, P=[((x0 + 2.0, a_), (x0 + 2.0, b_)) for a_, b_ in g['linears']], C=(cx, cy))
 
 def lighting_plan(g):
