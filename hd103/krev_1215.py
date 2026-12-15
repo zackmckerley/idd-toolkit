@@ -25,7 +25,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hd103_k3'
 # ------------------------------------------------------------------ materials (review of the market, 12.15.26)
 # Blond oak with a quiet cream stone is what the comps have. Recommended: smoked rift oak one step deeper, and a veined stone book-matched on the hearth.
 NATURAL, NATURAL_D = (212, 186, 150), (178, 150, 114)
-SMOKED, SMOKED_D = (150, 112, 84), (150, 118, 86)
+SMOKED, SMOKED_D = (132, 93, 66), (132, 98, 70)          # walnut, measured off the owner's inspiration photo (R:G:B about 1 : 0.67 : 0.45)
+LEATHER, STEELK = (156, 88, 48), (36, 32, 32)              # cognac leather on black steel legs, from the owner's 12.14 inspiration photo
 _oak0, _stone0 = K.tex_oak, K.tex_stone
 _tone = {'w': SMOKED, 'd': SMOKED_D}
 def set_wood(name):
@@ -34,7 +35,7 @@ def _oak(w, h, vertical=True, seed=1, base=None):
     b = _tone['w'] if base in (None, NATURAL, SMOKED) else (_tone['d'] if base in (NATURAL_D, SMOKED_D) else base)
     return _oak0(w, h, vertical, seed, b)
 SOF = 120.0                                     # top of all tall cabinets: a 1 ft drywall band above, flush, behind a 1/2 in. reveal (owner 12.15)
-LIME, LIMEV, LACQ8 = (222, 209, 190), (205, 191, 171), (208, 199, 187)      # honed beige limestone and greige lacquer (owner inspiration 12.15)
+LIME, LIMEV, LACQ8 = (222, 205, 186), (206, 188, 168), (188, 172, 153)      # honed beige limestone and greige lacquer (owner inspiration 12.15)
 def _stone(w, h, seed=3, base=LIME, vein=LIMEV, density=0.35):
     if base == K.STONE: return _stone0(w, h, seed, (240, 235, 226), (150, 132, 108), density * 1.9)      # warm white, gold-grey veining
     return _stone0(w, h, seed, base, vein, density)
@@ -199,7 +200,7 @@ def plan(g, show_dims=True):
     p.sink(g['sc_sink'][0] + 0.12, 18.82, g['sc_sink'][1] - 0.12, 20.30, 'S')
     dashed_rect(p.cv, (g['sc_trash'][0], KS + 0.06, g['sc_trash'][1], KS + CD - 0.06)); p.note(sum(g['sc_trash']) / 2, 19.6, 'T', 12)
     dashed_rect(p.cv, (g['sc_dw'][0], KS + 0.06, g['sc_dw'][1], KS + CD - 0.06)); p.note(sum(g['sc_dw']) / 2, 19.6, 'DW', 12)
-    p.opening(KE + 0.01, g['ewall'][0], NICHE[2] + 0.02, NICHE[1] + 0.06); p.tall(KE, g['ewall'][0], NICHE[2], g['ewall'][1], 'CABINETS', seed=27, sz=16)
+    p.opening(KE + 0.01, g['ewall'][0], NICHE[2] + 0.02, NICHE[1] + 0.06); p.tall(KE, g['ewall'][0], NICHE[2], g['ewall'][1], 'DISPLAY', seed=27, sz=16)
     p.wall_fill(KE, g['ewall'][0] - 0.33, g['pan_x'], g['ewall'][0]); p.wall_fill(NICHE[2], g['ewall'][0] - 0.33, g['pan_x'], NICHE[1])     # recess walls
     p.tall(g['pan_x'], scy1, sc1, 30.30, 'PANTRY', seed=25, sz=19)
     # niche
@@ -295,13 +296,54 @@ def wine_column(e, a, b, y0=4.0, y1=84.0):
     e.cv.glow(e.box(a + 2, y0 + 4, b - 2, y1 - 4), color=(255, 226, 180), blur=6, strength=0.25)
     e.fill(a + 1.0, y0 + 30, a + 2.0, y0 + 62, (150, 150, 152))                                       # pull on the north edge: hinged on the coffee side
 
+def display_cabinet(e, a, b, y0=4.0, y1=84.0):
+    """Lower pair as a showcase: wood-lined interior, five lit glass shelves, two clear glass doors in slim bronze frames. Uppers stay solid."""
+    FRM = (86, 68, 52); m = (a + b) / 2
+    e.oak(a, y0, b, y1, seed=131, outline=False); wash(e.cv, e.box(a, y0, b, y1), k=0.34, col=(40, 28, 20))                    # interior in the cabinet wood, in shade
+    ys = [y0 + 1.5 + i * (y1 - y0 - 3) / 5 for i in range(1, 5)]
+    for yy in ys:
+        e.cv.glow(e.box(a + 3, yy - 7, b - 3, yy - 0.4), color=(255, 222, 170), blur=7, strength=0.42)
+        e.fill(a + 1.6, yy, b - 1.6, yy + 0.5, (196, 208, 208))
+    e.cv.glow(e.box(a + 3, y1 - 9, b - 3, y1 - 2), color=(255, 222, 170), blur=7, strength=0.42)
+    cols = [(226, 216, 198), (60, 54, 50), (150, 110, 76), (198, 186, 168), (112, 96, 84)]
+    kinds = ['vb', 'bk', 'kv', 'vb', 'bv']                                                                                  # one object per door per shelf, centered on the door (owner 12.15: "center the pots here")
+    for bi, base in enumerate([y0 + 1.6] + [yy + 0.5 for yy in ys]):
+        for di, cx in enumerate(((a + m) / 2, (m + b) / 2)):
+            kind = kinds[bi][di]; c_ = cols[(bi * 2 + di) % len(cols)]
+            if kind == 'v': w_, h_ = 4.0 + (bi % 2) * 0.8, 7.5 + ((bi + di) % 3) * 1.2; e.cv.d.rounded_rectangle([round(v) for v in e.box(cx - w_ / 2, base, cx + w_ / 2, base + h_)], radius=int(e.k * 1.3), fill=c_)
+            elif kind == 'b': w_, h_ = 8.0, 3.0; e.cv.d.pieslice([round(e.X(cx - w_ / 2)), round(e.Y(base + 2 * h_)), round(e.X(cx + w_ / 2)), round(e.Y(base))], 0, 180, fill=c_)
+            else:
+                h_ = 0
+                for t_i, t_ in enumerate((1.4, 1.2, 1.0)): w_ = 9.0 - t_i * 0.9; e.fill(cx - w_ / 2, base + h_, cx + w_ / 2, base + h_ + t_, cols[(bi + t_i + di) % len(cols)]); h_ += t_
+    wash(e.cv, e.box(a, y0, b, y1), k=0.10, col=(206, 216, 220))                                                            # the glass
+    for u0, u1 in ((a, m), (m, b)):
+        for bx in ((u0, y0, u0 + 1.25, y1), (u1 - 1.25, y0, u1, y1), (u0, y0, u1, y0 + 1.25), (u0, y1 - 1.25, u1, y1)): e.fill(*bx, FRM)
+        e.cv.rect([round(v) for v in e.box(u0, y0, u1, y1)], outline=(48, 38, 30), width=1)
+    pull_v(e, m - 2.2, 30, 54); pull_v(e, m + 1.2, 30, 54)
+
 def espresso(e, cx, base=36.0):
     e.stainless_box(cx - 7, base, cx + 7, base + 16); e.fill(cx - 5, base + 3, cx + 5, base + 4.5, (40, 40, 42))
     e.fill(cx - 2, base + 4.5, cx + 2, base + 7, (230, 228, 224))
 
 # ------------------------------------------------------------------ A: west wall (the hearth)
+REVC = (58, 50, 44)                              # 1/2 in. shadow reveal wherever millwork meets drywall
+def wall_bg(e, x0, y0, x1, y1):
+    """Repaint a region as plain wall: the drywall band and returns are the wall itself, not a separate box (owner 12.15)."""
+    b = [int(round(v)) for v in e.box(x0, y0, x1, y1)]
+    if getattr(e, 'bg', None) is not None: e.cv.im.paste(e.bg.crop(b), (b[0], b[1]))
+    else: e.fill(x0, y0, x1, y1, (246, 244, 240))
+
+def toe_wood(e, a, b, seed=77):
+    """Recessed toe kick in the cabinet wood, in shadow, running unbroken under panels and fillers."""
+    if b - a < 0.5: return
+    e.oak(a, 0, b, 4, seed=seed, outline=False); wash(e.cv, e.box(a, 0, b, 4), k=0.46, col=(46, 34, 26))
+    e.cv.line([(e.X(a), e.Y(4)), (e.X(b), e.Y(4))], fill=(58, 44, 34), width=1)
+
+def toe_lacq(e, a, b):
+    e.fill(a, 0, b, 4, shade(LACQ8, 0.62)); e.cv.line([(e.X(a), e.Y(4)), (e.X(b), e.Y(4))], fill=shade(LACQ8, 0.45), width=1)
+
 def elev_west(cv, ox, oy, k, g, uppers_alt=False):
-    L = (JAMB - KS) * 12 + 14; e = Elev(cv, ox, oy, k, L, 132); e.wall()                # 14 in. of the dining window wall beyond: the north end is open
+    L = (JAMB - KS) * 12 + 14; e = Elev(cv, ox, oy, k, L, 132); e.wall(); e.bg = cv.im.copy()                # 14 in. of the dining window wall beyond: the north end is open
     draw_west(e, g, L, uppers_alt)
     e.ceiling_floor(); e.cut(0, 'L')
     west_labels(e, g, uppers_alt)
@@ -319,9 +361,9 @@ def west_labels(e, g, uppers_alt=False):
         e.label(rc, 108, 'LACQUER CABINETS', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc, 126, 'DRYWALL BAND, 10\'-0" TO THE CEILING', s - 1, (120, 114, 106)); e.label(rc - 22, 44, 'LIMESTONE-LOOK PORCELAIN', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
     else:
         e.label(rc, 112, 'STONE HOOD', s, (110, 100, 90)); e.label((a0 + rc - 21) / 2, 112, 'LACQUER', s, (120, 112, 100)); e.label((rc + 21 + a1) / 2, 112, 'LACQUER', s, (120, 112, 100))
-    e.label((p0 + p1) / 2, 92, 'PANTRY', s, (244, 238, 230)); e.label((nb + b1) / 2, 92, 'BROOM', s, (244, 238, 230))
+    e.label((p0 + p1) / 2, 92, 'PANTRY', s, (244, 238, 230)); e.label((z1 + b1) / 2, 92, 'BROOM', s, (244, 238, 230))
     e.label((f0 + f1) / 2, 92, 'FRIDGE', s, (244, 238, 230)); e.label((f1 + z1) / 2, 92, 'FRZR', s, (244, 238, 230))
-    e.dim([0, a0, w['rs'], w['re'], a1, nb, b1, b1 + 4.5])
+    e.dim([0, a0, w['rs'], w['re'], a1, b1, b1 + 4.5])
 
 def draw_west(e, g, L, uppers_alt=False):
     w = _wx(g); p0, p1, o1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['o1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']
@@ -338,19 +380,22 @@ def draw_west(e, g, L, uppers_alt=False):
     oven_tower(e, p1, o1)
     tall_doors(e, f0, f1, seed=11); pull_v(e, f0 + 2.0, 30, 54)               # fridge hinged north: pull on the south edge
     tall_doors(e, f1, z1, seed=14); pull_v(e, f1 + 2.0, 30, 54)
-    e.oak(a1, 0, f0, 132, seed=62); e.oak(z1, 0, nb, 132, seed=63)
-    e.fill(nb, 0, nb + 1, 132, (58, 50, 44)); tall_doors(e, nb + 1, b1 - 0.75, seed=88); e.oak(b1 - 0.75, 0, b1, 132, seed=64)   # shadow joint, touch latch   # broom closet, in the tower plane
-    for x in (a0, a1, nb, b1): e.cv.line([(e.X(x), e.Y(0)), (e.X(x), e.Y(132))], fill=shade(K.OAK, 0.5), width=1)
-    e.fill(r1, SOF, b1, 132, (246, 244, 240)); e.fill(r1, SOF - 0.5, b1, SOF, (58, 50, 44))                    # drywall band and shadow reveal
+    e.oak(a1, 0, f0, 132, seed=62)
+    tall_doors(e, z1, b1, seed=88)                                              # broom closet: one more door in the same run, same 1/8 in. joints (owner 12.15: no separator)   # shadow joint, touch latch   # broom closet, in the tower plane
+    for x in (a0, a1): e.cv.line([(e.X(x), e.Y(0)), (e.X(x), e.Y(SOF))], fill=shade(K.OAK, 0.5), width=1)
+    toe_wood(e, r1, rs); toe_wood(e, re_, b1)
+    fn = (g['fin'][1] - KS) * 12
     if L > b1 + 1:                                                             # dining window wall beyond
-        e.fill(b1, 0, L, 132, (238, 236, 232))
-        fn = (g['fin'][1] - KS) * 12; e.fill(b1, 0, fn, 132, (246, 244, 240)); e.cv.line([(e.X(fn), e.Y(0)), (e.X(fn), e.Y(132))], fill=(150, 146, 140), width=1)      # drywall return, end on
+        e.fill(fn, 0, L, 132, (236, 234, 230))                                 # the dining window wall, beyond
         WJ = (g['pier_new'][1] - KS) * 12
         if L > WJ + 10: e.window(WJ, L, 6, 108)
+    wall_bg(e, r1, SOF, min(fn, L), 132); wall_bg(e, b1 + 0.5, 0, min(fn, L), SOF)                       # band and return: one drywall surface, the wall itself
+    e.fill(r1, SOF - 0.5, min(b1 + 0.5, L), SOF, REVC); e.fill(b1, 0, min(b1 + 0.5, L), SOF, REVC)        # 1/2 in. shadow reveal, top and north end
+    if L > fn: e.cv.line([(e.X(fn), e.Y(0)), (e.X(fn), e.Y(132))], fill=(150, 146, 140), width=1)       # outside corner of the return
 
 # ------------------------------------------------------------------ F: the view from the east aisle and the foyer: island in front of the hearth
 def elev_hero(cv, ox, oy, k, g):
-    YN = g['yn']; L = (YN - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall()
+    YN = g['yn']; L = (YN - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall(); e.bg = cv.im.copy()
     xi = lambda y: (y - KS) * 12
     draw_west(e, g, L)
     wash(cv, e.box(0, 0, L, 132), k=0.16)
@@ -358,7 +403,7 @@ def elev_hero(cv, ox, oy, k, g):
     drum_leg(e, xi(g['drum'][1]), g['drum'][2] * 12)
     cv.shadow([(e.X(i1), e.Y(28)), (e.X(t1), e.Y(28)), (e.X(t1), e.Y(27)), (e.X(i1), e.Y(27))], off=(0, 6), blur=5, strength=0.3)
     e.stone(i1, 28, t1, 30, seed=71); e.fill(i1, 27.6, t1, 28, (150, 140, 128))
-    e.chair_side(xi(g['seats'][1][1]), 'L')                                         # north seat, side on
+    e.chair_side(xi(g['seats'][1][1]), 'L', color=LEATHER)                                         # north seat, side on
     # island: stone ends and top, reeded oak face, bronze plinth with a light line under it
     cv.shadow([(e.X(i0), e.Y(36)), (e.X(i1), e.Y(36)), (e.X(i1), e.Y(0)), (e.X(i0), e.Y(0))], off=(0, 8), blur=10, strength=0.25)
     e.stone(i0, 0, i0 + 2, 36, seed=72); e.stone(i1 - 2, 0, i1, 36, seed=73)
@@ -368,11 +413,11 @@ def elev_hero(cv, ox, oy, k, g):
     for j in range(1, n): e.reveal_v(i0 + 2 + j * w_, 4, 33)
     e.stone(i0, 33, i1, 36, seed=77); e.fill(i0, 33, i1, 33.3, (196, 188, 176))
     cx = xi(g['rcl']); cv.line([(e.X(cx), e.Y(36)), (e.X(cx), e.Y(50)), (e.X(cx - 6), e.Y(50)), (e.X(cx - 6), e.Y(46))], fill=(70, 70, 72), width=3)
-    for sx_, sy_, _f in g['seats'][2:]: e.chair_back(xi(sy_))                         # two east seats, nearest
+    for sx_, sy_, _f in g['seats'][2:]: e.chair_back(xi(sy_), color=LEATHER)                         # two east seats, nearest
     for sx_, sy_ in g['stools']:                                                      # three counter stools at the overhang
-        c_ = xi(sy_); e.fill(c_ - 7.5, 24, c_ + 7.5, 26.5, K.FABRIC); e.fill(c_ - 7.5, 26.5, c_ + 7.5, 31, shade(K.FABRIC, 0.85))
-        for lx in (c_ - 7, c_ + 6): e.fill(lx, 0, lx + 1, 24, K.BRONZE)
-        e.fill(c_ - 7, 8, c_ + 7, 8.8, K.BRONZE)
+        c_ = xi(sy_); e.fill(c_ - 7.5, 24, c_ + 7.5, 26.5, shade(LEATHER, 0.85)); e.fill(c_ - 7.5, 26.5, c_ + 7.5, 31, LEATHER)
+        for lx in (c_ - 7, c_ + 6.2): e.fill(lx, 0, lx + 0.8, 24, STEELK)
+        e.fill(c_ - 7, 8, c_ + 7, 8.7, STEELK)
     linear(e, (i0 + i1) / 2 - 36, (i0 + i1) / 2 + 36); linear(e, (i1 + t1) / 2 - 21, (i1 + t1) / 2 + 21)
     e.ceiling_floor(); e.cut(0, 'L')
     e.dim([0, i0, i1, t1])
@@ -380,17 +425,17 @@ def elev_hero(cv, ox, oy, k, g):
 
 # ------------------------------------------------------------------ B: island and table, looking east (east wall beyond, washed)
 def elev_island(cv, ox, oy, k, g):
-    YN = g['yn']; L = (YN - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall((250, 249, 246))
+    YN = g['yn']; L = (YN - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall((250, 249, 246)); e.bg = cv.im.copy()
     xn = lambda y: (YN - y) * 12
     east_wall(e, g, YN, beyond=True)
     wash(cv, e.box(0, 0, L, 132))
     x0, y0, x1, y1 = g['isl']; tx0, ty0, tx1, ty1 = g['tbl']
-    for sx_, sy_, _f in g['seats'][2:]: e.chair_front(xn(sy_))                        # two east seats, beyond the table
+    for sx_, sy_, _f in g['seats'][2:]: e.chair_front(xn(sy_), color=LEATHER)                        # two east seats, beyond the table
     t0, t1 = xn(ty1), xn(ty0)
     drum_leg(e, xn(g['drum'][1]), g['drum'][2] * 12)
     cv.shadow([(e.X(t0), e.Y(28)), (e.X(t1), e.Y(28)), (e.X(t1), e.Y(27)), (e.X(t0), e.Y(27))], off=(0, 6), blur=5, strength=0.3)
     e.stone(t0, 28, t1, 30, seed=71); e.fill(t0, 27.6, t1, 28, (150, 140, 128))
-    e.chair_side(xn(g['seats'][1][1]), 'R')                                         # north seat, side on
+    e.chair_side(xn(g['seats'][1][1]), 'R', color=LEATHER)                                         # north seat, side on
     i0, i1 = xn(y1), xn(y0)
     e.stone(i0, 0, i0 + 2, 36, seed=72); e.stone(i1 - 2, 0, i1, 36, seed=73); e.fill(i0 + 2, 0, i1 - 2, 4, K.BRONZE); cv.glow(e.box(i0 + 4, 0.2, i1 - 4, 1.4), blur=5, strength=0.5)
     q0, q1 = xn(g['pull'][1]), xn(g['pull'][0]); w0, w1 = xn(g['dw'][1]), xn(g['dw'][0]); s0, s1 = xn(g['sinkbase'][1]), xn(g['sinkbase'][0])
@@ -440,8 +485,8 @@ def east_wall(e, g, YN, beyond=False):
     # oak cabinets recessed flush with the wall, continuing the niche; the wall is left open from there to the scullery door
     c_a, c_b = n1, rec; cw_ = (c_b - c_a) / 2
     for j in range(2):
-        tall_doors(e, c_a + j * cw_, c_a + (j + 1) * cw_, seed=110 + j); pull_v(e, c_a + cw_ - 2.0 if j == 0 else c_a + cw_ + 2.0, 30, 54)
-    e.fill(c_b - 0.4, 0, c_b + 0.4, 132, shade(K.OAK, 0.55))
+        tall_doors(e, c_a + j * cw_, c_a + (j + 1) * cw_, seed=110 + j)
+    display_cabinet(e, c_a, c_b)
     # niche: oak-framed, stone-lined coffee bay, wine column
     e.oak(n0, 0, n1, 132, seed=101)
     e.cv.shadow([(e.X(n0), e.Y(132)), (e.X(n0 + 1.5), e.Y(132)), (e.X(n0 + 1.5), e.Y(0)), (e.X(n0), e.Y(0))], off=(4, 0), blur=6, strength=0.35)
@@ -454,7 +499,9 @@ def east_wall(e, g, YN, beyond=False):
         e.oak(c0, yy, c1, yy + 1.5, seed=97); e.fill(c0, yy, c1, yy + 0.35, (150, 140, 128)); e.cv.glow(e.box(c0 + 2, yy - 6, c1 - 2, yy - 0.5), blur=6, strength=0.35)
     espresso(e, (c0 + c1) / 2 + 4)
     e.doors(c0, c1, 84, 132, 2, seed=103)
-    e.fill(n0, SOF, rec, 132, (246, 244, 240)); e.fill(n0, SOF - 0.5, rec, SOF, (58, 50, 44))                 # drywall band over the recess
+    toe_wood(e, n0, rec)
+    wall_bg(e, n0 - 0.5, SOF, rec + 0.5, 132)                                                             # the wall above the recess is the wall
+    e.fill(n0 - 0.5, SOF - 0.5, rec + 0.5, SOF, REVC); e.fill(n0 - 0.5, 0, n0, SOF, REVC); e.fill(rec, 0, rec + 0.5, SOF, REVC)      # 1/2 in. shadow reveal on three sides
     # scullery opening, open: the scullery beyond in light line (east run counter, DW, open shelves)
     e.cv.gradient_v(e.box(o0, 0, o1, 96), (214, 210, 204), (232, 229, 224))
     gl = (160, 154, 146)
@@ -464,10 +511,10 @@ def east_wall(e, g, YN, beyond=False):
         s = ls(e)
         e.label((w0 + w1) / 2, 76, 'WINE', s, (240, 230, 220)); e.label((c0 + c1) / 2 - 2, 59, 'COFFEE, BAR', s - 1, (90, 80, 70))
         e.label((o0 + o1) / 2, 62, 'OPENING,', s - 1, (96, 90, 84)); e.label((o0 + o1) / 2, 58, 'SCULLERY BEYOND', s - 1, (96, 90, 84))
-        e.label((c_a + c_b) / 2, 106, 'RECESSED', s - 1, LBL); e.label((c_a + c_b) / 2, 101, 'CABINETS', s - 1, LBL); e.label((rec + o0) / 2, 104, 'DRYWALL', s - 1, (120, 112, 104)); e.label((o1 + sw) / 2, 104, 'DRYWALL', s - 1, (120, 112, 104))
+        e.label(c_a + cw_ / 2, 106, 'DISPLAY', s - 1, (244, 238, 230)); e.label(c_a + cw_ / 2, 101, 'GLASS BELOW', s - 1, (244, 238, 230)); e.label((rec + o0) / 2, 104, 'DRYWALL', s - 1, (120, 112, 104)); e.label((o1 + sw) / 2, 104, 'DRYWALL', s - 1, (120, 112, 104))
 
 def elev_east(cv, ox, oy, k, g):
-    YN = JAMB; L = (YN - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall()
+    YN = JAMB; L = (YN - KS) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall(); e.bg = cv.im.copy()
     east_wall(e, g, YN)
     e.ceiling_floor(); e.cut(0, 'L'); e.cut(L, 'R')
     xn = lambda y: (YN - y) * 12
@@ -481,7 +528,7 @@ def elev_scullery(cv, ox, oy, k, g):
     e.stone(0, 36, L, 72, seed=55); e.window(xr(SC_WIN[1]), xr(SC_WIN[0]), 72, 96)
     tl = xr(g['sc_tall_x']); f1 = xr(g['sc_run_end']); d0, d1 = xr(g['sc_dw'][1]), xr(g['sc_dw'][0]); s0, s1 = xr(g['sc_sink'][1]), xr(g['sc_sink'][0])
     t0, t1 = xr(g['sc_trash'][1]), xr(g['sc_trash'][0]); y0, y1 = xr(g['sc_tray'][1]), xr(g['sc_tray'][0])
-    e.toe(0, L); e.doors(0, d0, 4, 33.5, 1, color=LACQ8)
+    toe_lacq(e, 0, L); e.doors(0, d0, 4, 33.5, 1, color=LACQ8)
     e.doors(d0, d1, 4, 33.5, 1, color=LACQ8); e.doors(s0, s1, 4, 33.5, 2, color=LACQ8); e.doors(t0, t1, 4, 33.5, 1, color=LACQ8); e.doors(y0, y1, 4, 33.5, 1, color=LACQ8)
     e.gola(0, y1, 34.75); e.counter(0, L)
     sx = (s0 + s1) / 2; cv.line([(e.X(sx), e.Y(36)), (e.X(sx), e.Y(52)), (e.X(sx + 6), e.Y(52)), (e.X(sx + 6), e.Y(48))], fill=(70, 70, 72), width=3)
@@ -493,25 +540,25 @@ def elev_scullery(cv, ox, oy, k, g):
     return e
 
 # ------------------------------------------------------------------ G, H, J: the other three scullery walls (owner 12.15: "you missed some in the scullery")
-PLAS = (229, 220, 205)                          # limestone-tone plaster
+PLAS = (231, 220, 203)                          # limestone-tone plaster
 SCP = (236, 230, 219)                           # scullery paint, color-matched to the plaster
 SC_N = 30.30                                    # back of the pantry (north wall face)
 
 def sc_band(e, a, b):
-    e.fill(a, SOF, b, 132, (246, 244, 240)); e.fill(a, SOF - 0.5, b, SOF, (58, 50, 44))
+    e.fill(a, SOF, b, 132, SCP); e.fill(a, SOF - 0.5, b, SOF, REVC)
 
 def counter_section(e, a, b, wall):
     """The scullery sink counter cut in section: 24 in. carcass, lacquer front, toe set back, stone top 25-3/4 in. deep, splash to 6'-0" on the wall."""
     sg = 1 if wall == 'R' else -1; w = b if wall == 'R' else a
     def bx(d0, d1, y0, y1, col, outline=None):
         xa, xb = w - sg * d0, w - sg * d1; e.fill(min(xa, xb), y0, max(xa, xb), y1, col, outline=outline)
-    bx(0, 21, 0, 4, (70, 62, 54)); bx(0, 24, 4, 34.75, (196, 192, 186), (120, 116, 110)); bx(24, 24.75, 4, 34.75, LACQ8, (120, 116, 110))
+    bx(0, 21, 0, 4, shade(LACQ8, 0.62)); bx(0, 24, 4, 34.75, (196, 192, 186), (120, 116, 110)); bx(24, 24.75, 4, 34.75, LACQ8, (120, 116, 110))
     bx(0, 0.75, 36, 72, LIME, (150, 140, 128)); bx(0, 25.75, 34.75, 36, LIME, (120, 112, 100))
 
 def elev_sc_north(cv, ox, oy, k, g):
     sc0, _, sc1, _ = SCUL; L = (sc1 - sc0) * 12; e = Elev(cv, ox, oy, k, L, 132); e.wall(SCP)
     px = (g['pan_x'] - sc0) * 12; n = 4; w = (L - px) / n
-    e.toe(px, L); e.doors(px, L, 4, 84, n, color=LACQ8); e.doors(px, L, 84, SOF, n, color=LACQ8)
+    toe_lacq(e, px, L); e.doors(px, L, 4, 84, n, color=LACQ8); e.doors(px, L, 84, SOF, n, color=LACQ8)
     for j in range(n): pull_v(e, px + j * w + (w - 3.0 if j % 2 == 0 else 2.0), 30, 54)             # two pairs, pulls at the meeting edges
     sc_band(e, px, L)
     e.cv.shadow([(e.X(px), e.Y(132)), (e.X(px + 1.5), e.Y(132)), (e.X(px + 1.5), e.Y(0)), (e.X(px), e.Y(0))], off=(5, 0), blur=6, strength=0.35)

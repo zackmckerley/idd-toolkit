@@ -47,15 +47,17 @@ def sheet(title, sub, n, items, gap=70):
         x += im.size[0] + gap
     return cv
 
-FIN = [('WD-1', 'WALNUT-TONED WOOD VENEER', 'Towers, hearth drawers, island, table base, east recess', 'oak'),
+FIN = [('WD-1', 'WALNUT VENEER', 'Towers, hearth drawers, island, east recess', 'oak'),
        ('ST-1', 'HONED BEIGE LIMESTONE', 'Island, casual table, kitchen and scullery counters', 'stone'),
-       ('PC-1', 'LIMESTONE-LOOK PORCELAIN SLAB', 'Hearth back wall, coffee recess, scullery splash', 'porc'),
+       ('PC-1', 'LIMESTONE-LOOK PORCELAIN', 'Hearth back wall, coffee recess, scullery splash', 'porc'),
        ('LQ-1', 'GREIGE MATTE LACQUER', 'Hood panels, scullery base fronts, scullery pantry', R.LACQ8),
        ('PL-1', 'LIMESTONE-TONE PLASTER', 'Kitchen south wall, scullery east wall', R.PLAS),
-       ('PT-1', 'PAINTED DRYWALL, WHITE', 'Drywall band, kitchen east wall, returns, ceilings', (246, 244, 240)),
-       ('PT-2', 'PAINTED DRYWALL, MATCHED TO PL-1', 'Scullery north and west walls, scrubbable', R.SCP),
+       ('PT-1', 'PAINT, SOFT WHITE', 'Drywall band, kitchen east wall, returns, ceilings', (246, 244, 240)),
+       ('PT-2', 'PAINT MATCHED TO PL-1', 'Scullery north and west walls, scrubbable', R.SCP),
        ('MT-1', 'DARK BRONZE', 'Pulls, island plinth, linear pendants', K.BRONZE),
        ('MT-2', 'BLACK', 'Faucets, pot filler, ovens', (38, 38, 40)),
+       ('GL-1', 'CLEAR GLASS, BRONZE FRAME', 'East recess display doors (lowers only), wine column', (206, 216, 218)),
+       ('LT-1', 'COGNAC LEATHER, BLACK STEEL', 'Casual chairs and counter stools', R.LEATHER),
        ('FL-1', 'LIGHT OAK FLOOR', 'Kitchen, dining and scullery', 'floor')]
 
 def swatch(kind, sz):
@@ -98,7 +100,7 @@ def build():
     kk, ks, kn = 10.2, 10.2, 8.2
     w = R._wx(g)
     def tower_dims(e):                                                          # second string: what is inside each tower
-        e.dim([w['p0'], w['p1'], w['o1']], y_px_below=58); e.dim([w['f0'], w['f1'], w['z1']], y_px_below=58)
+        e.dim([w['p0'], w['p1'], w['o1']], y_px_below=58); e.dim([w['f0'], w['f1'], w['z1'], w['b1']], y_px_below=58)
     a_im = el(R.elev_west, LW + 14, g, kk, [0, 36, 72, 84, 120, 132], extra=tower_dims)
     c_im = el(R.elev_south, LS, g, kk, [0, 72, 96, 132]); d_im = el(R.elev_east, LW, g, kk, [0, 36, 84, 96, 120, 132])
     b_im = el(R.elev_island, LI, g, kk, [0, 30, 36, 72, 132]); f_im = el(R.elev_hero, LI, g, kk, [0, 30, 36, 72, 120, 132])
