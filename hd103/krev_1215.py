@@ -389,8 +389,9 @@ def draw_west(e, g, L, uppers_alt=False):
     w = _wx(g); p0, p1, o1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['o1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']
     rs, re_ = w['rs'], w['re']; rc = (rs + re_) / 2; r1 = 0; hn = (g['hood_n'] - KS) * 12; one = g.get('one_unit', False)
     e.stone(a0, 36, a1, LINT, seed=41)                                          # limestone back wall; greige lacquer cabinets above conceal the hood liner (owner 12.15)
-    ns = 2 if rs - a0 > 40 else 1                                              # side panels and drawer banks split in two once a side passes 40 in.
-    e.doors(a0, rs, LINT, SOF, ns, color=LACQ8); e.doors(rs, re_, LINT, SOF, 1, color=LACQ8); e.doors(re_, hn, LINT, SOF, ns, color=LACQ8);      # one level, three panels on the drawer and range lines e.fill(a0, LINT, a1, LINT + 0.6, shade(LACQ8, 0.8))
+    ns = 2 if rs - a0 > 40 else 1                                              # drawer banks split in two once a side passes 40 in.
+    nu = 2 if rs - a0 > 30 else 1                                              # lacquer side cabinets: a pair of doors once a side passes 30 in. (a 39 in. leaf is too wide to hinge)
+    e.doors(a0, rs, LINT, SOF, nu, color=LACQ8); e.doors(rs, re_, LINT, SOF, 1, color=LACQ8); e.doors(re_, hn, LINT, SOF, nu, color=LACQ8);      # one level, three panels on the drawer and range lines e.fill(a0, LINT, a1, LINT + 0.6, shade(LACQ8, 0.8))
     if a1 - hn > 1: e.oak(hn, LINT, a1, SOF, seed=64); e.doors(hn, a1, LINT, SOF, 1, seed=65)      # D: walnut upper over the counter niche, part of the fridge tower
     e.cv.shadow([(e.X(a0), e.Y(LINT)), (e.X(a1), e.Y(LINT)), (e.X(a1), e.Y(LINT - 1.5)), (e.X(a0), e.Y(LINT - 1.5))], off=(0, 8), blur=8, strength=0.35)
     e.cv.glow(e.box(a0 + 4, LINT - 9, a1 - 4, LINT - 0.5), blur=10, strength=0.42)

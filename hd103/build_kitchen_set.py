@@ -17,7 +17,7 @@ import kset_1215 as KS_                                   # brings the dimension
 
 OUT = sys.argv[1]; OUTPDF = sys.argv[2]; RENDERS = [a.split(':', 1) for a in sys.argv[3:]]; DATE = '12.15.26'      # "PATH:CAPTION"; a caption ending in " | NOTE" prints NOTE under the picture
 idd_std.PROJECT.update({'name': 'VILLA SHENANDOAH', 'address1': '2191 SW 23RD STREET', 'address2': 'MIAMI, FL 33145', 'no': 'HD103', 'date': DATE})
-idd_sheet.PRINT_DATE = DATE; REV = os.environ.get('KREV', '15'); idd_sheet.REVS = [(REV, DATE, 'OWNER REVIEW SET')]; idd_sheet.remap = lambda s: s
+idd_sheet.PRINT_DATE = DATE; REV = os.environ.get('KREV', '16'); HEARTH = os.environ.get('KHEARTH', 'E'); idd_sheet.REVS = [(REV, DATE, 'OWNER REVIEW SET')]      # rev 16: hearth wall option E (owner 12.15.26); KHEARTH=r15 KREV=15 rebuilds rev 15; idd_sheet.remap = lambda s: s
 INK = (0, 0, 0); GREY = (0.35, 0.35, 0.35); RUST = (150 / 255, 60 / 255, 40 / 255); AMB = (196 / 255, 120 / 255, 30 / 255)
 X0, X1, Y0, Y1 = FR.x0 + 18, TB_X - 18, FR.y0 + 24, FR.y1 - 18
 
@@ -120,11 +120,17 @@ def sheet_render(doc, path, caption, no, title):
     if note: sh.text(x, y + h + 27, note, 8.5, INK, bold=True, raw=True)
 
 def build():
-    os.makedirs(OUT, exist_ok=True); g = R.geom(); R.set_wood('smoked')
+    os.makedirs(OUT, exist_ok=True); g = R.geom(hearth=HEARTH); R.set_wood('smoked')
     LW, LS, LI = (C.JAMB - C.KS) * 12, (C.KE - C.KW) * 12, R.island_len(g); LSC = (R.SCUL[2] - R.SCUL[0]) * 12; LSN = (R.SC_N - C.KS) * 12
     pim, _ = R.plan(g); pim = pim.crop((0, 0, pim.size[0], pim.size[1] - 30)); lim = R.lighting_plan(g).crop((0, 0, pim.size[0], pim.size[1]))
     w = R._wx(g)
-    def tower_dims(e): e.dim([w['p0'], w['p1'], w['o1']], y_px_below=58); e.dim([w['f0'], w['f1'], w['z1'], w['b1']], y_px_below=58)
+    def tower_dims(e):
+        os_ = g.get('oven_stile', 0.0); uniq = lambda pts: [v for i, v in enumerate(pts) if i == 0 or v - pts[i - 1] > 0.9]
+        e.dim(uniq([w['p0'], w['p1'], w['p1'] + os_, w['o1'] - os_, w['o1']]), y_px_below=58)
+        if g.get('hearth', 'r15') == 'r15': e.dim([w['f0'], w['f1'], w['z1'], w['b1']], y_px_below=58)
+        else:
+            e.dim(uniq([w['f0'], w['f1'], w['z1']]), y_px_below=58)
+            if w['b1'] - w['nb'] > 1: e.dim([w['nb'], w['b1']], y_px_below=58)
     doc = fitz.open()
     sheet_layout(doc, pim)
     for no, t2, sc, items in (
