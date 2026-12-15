@@ -86,6 +86,7 @@ def geom(dining_cy=44.0):
     # kitchen east wall: 13 in. deep full-height oak cabinets between the scullery door and the niche (owner 12.15.26)
     g['wine'] = (NICHE[3] - 24.25 / 12, NICHE[3]); rec0 = OPEN_FOR[1] + (OPEN_FOR[0] - KS); mid = (rec0 + g['wine'][0]) / 2   # equal wall each side of the scullery door
     g['ewall'] = (rec0, mid); g['coffee'] = (mid, g['wine'][0] - 0.02); g['ewall_x'] = KE; g['pan_x'] = NICHE[2] + 4 / 12
+    g['pier_new'] = (C.WIN_W[0], C.WIN_W[0] + 2.65); g['pier_old'] = (46.95, 49.60)      # owner 12.15: FOR moves the west window pier to the south end
     g['open'] = OPEN_FOR                                                    # FOR's opening kept, 3'-0" pocket door
     return g
 
@@ -100,6 +101,7 @@ def dashdot(cv, a, b, fill=(170, 120, 100), width=1):
 def plan(g, show_dims=True):
     p = Plan(); tf = KW + TD; ce = KW + CD
     p.tall(KW, g['broom'][0], tf, g['broom'][1], 'BROOM', seed=12, sz=18)
+    p.wall_fill(KW - 0.66, g['pier_new'][0], KW, g['pier_new'][1]); p.opening(KW - 0.70, g['pier_old'][0], KW + 0.02, g['pier_old'][1])
     p.wall_fill(WIN_S[0] - 0.04, KS - 0.66, g['win_w'], KS)                                            # strip window ends 9 in. further east
     p.tall(KW, g['pantry'][0], tf, g['pantry'][1], 'PANTRY', seed=9, sz=18)
     p.tall(KW, g['ovens'][0], tf, g['ovens'][1], 'OVENS', seed=3, sz=19)
@@ -144,12 +146,13 @@ def plan(g, show_dims=True):
         p.dimline((x0 + 1.0, KS), (x0 + 1.0, y0), ftin(round((y0 - KS) * 12 * 2) / 2), (24, 0))
         cb = g['tbl'][3]; db = g['dining_cy'] - 1.75                       # table edge to table edge
         p.dimline((x0 + 2.0, cb), (x0 + 2.0, db), ftin(round((db - cb) * 12)), (24, 0))
-        nb = g['dining_cy'] + 1.75 + 0.03 + 0.8
+        nb = g['dining_cy'] + 1.75
         p.dimline((x0 + 2.0, nb), (x0 + 2.0, CONSOLE), ftin(round((CONSOLE - nb) * 12)), (24, 0))
     im = p.render()
     cv = Canvas(im.size[0], im.size[1]); cv.im = im; cv.d = ImageDraw.Draw(im)
     for kind, v in p.late:
         if kind == 'axis': dashdot(cv, v[0], v[1], width=2)
+    for xx in (KW - 0.42, KW - 0.26): cv.line([P(xx, g['pier_old'][0]), P(xx, g['pier_old'][1])], fill=(120, 120, 120), width=2)      # glass where the pier was
     return cv.im, dn
 
 # ------------------------------------------------------------------ elevation helpers
@@ -268,7 +271,7 @@ def draw_west(e, g, L, uppers_alt=False):
     for x in (a0, a1, nb, b1): e.cv.line([(e.X(x), e.Y(0)), (e.X(x), e.Y(132))], fill=shade(K.OAK, 0.5), width=1)
     if L > b1 + 1:                                                             # dining window wall beyond
         e.fill(b1, 0, L, 132, (238, 236, 232))
-        WJ = (JAMB - KS) * 12 + 2.1
+        WJ = (g['pier_new'][1] - KS) * 12
         if L > WJ + 10: e.window(WJ, L, 6, 108)
 
 # ------------------------------------------------------------------ F: the view from the east aisle and the foyer: island in front of the hearth
@@ -440,7 +443,7 @@ def metrics(g):
              sc_counter=inch(SCUL[2] - SCUL[0]), sc_tall_len=inch(g['sc_tall'][1] - g['sc_tall'][0]), sc_drawers=inch(g['sc_tray'][1] - g['sc_tray'][0]),
              pantry_w=inch(SCUL[2] - g['pan_x']), pantry_lost=inch(g['pan_x'] - SCUL[0]), open_wall=round((g['ewall'][0] - OPEN_FOR[1]) * 96) / 8, sc_draw=inch(g['sc_draw'][1] - g['sc_draw'][0]), pantry_bay_clear=inch(SCUL[3] - g['sc_tall'][1]),
              ewall_len=round((g['ewall'][1] - g['ewall'][0]) * 96) / 8, ewall_aisle=inch(g['ewall_x'] - x1), win_short=round((g['win_w'] - WIN_S[0]) * 12), niche=(round((NICHE[3] - g['ewall'][0]) * 24) / 2, inch(NICHE[2] - NICHE[0])), door4=round((g['ewall'][1] - g['ewall'][0]) * 12) / 2, rec_ext=inch(NICHE[1] - g['ewall'][0]), wall_s=round((OPEN_FOR[0] - KS) * 24) / 2, axis_off=round(abs(g['ewall'][0] - g['rcl']) * 12, 1),
-             wine=inch(g['wine'][1] - g['wine'][0]), coffee=inch(g['coffee'][1] - g['coffee'][0]), seat_e_to_wall=inch(KE - (x1 + 0.75 + 0.8)), seat_n=inch((tx1 - tx0) / 2), seat_e=24, west_mill=inch(g['broom'][1] - KS), broom_to_jamb=inch(JAMB + 2.1 / 12 - g['broom'][1]), north_longer=inch(g['broom'][1] - g['nblock'][1]),
+             wine=inch(g['wine'][1] - g['wine'][0]), coffee=inch(g['coffee'][1] - g['coffee'][0]), seat_e_to_wall=inch(KE - (x1 + 0.75 + 0.8)), seat_n=inch((tx1 - tx0) / 2), seat_e=24, tables_e2e=inch((g['dining_cy'] - 1.75) - ty1), dining_e2c=inch(CONSOLE - (g['dining_cy'] + 1.75)), win_off=round(abs(g['dining_cy'] - (g['pier_new'][1] + g['pier_old'][1]) / 2) * 12), west_mill=inch(g['broom'][1] - KS), broom_to_jamb=inch(JAMB + 2.1 / 12 - g['broom'][1]), north_longer=inch(g['broom'][1] - g['nblock'][1]),
              fridge_open_to_table=inch(x0 - (tf + LEAF)), tray=inch(g['sc_tray'][1] - g['sc_tray'][0]),
              island_sf=round((x1 - x0) * (y1 - y0), 1), freezer_to_counter=inch(g['freezer'][0] - g['baseN'][1]))
     return m
