@@ -120,10 +120,13 @@ def build(spec):
                 leaves = [(p0, 1, w / 2), (p1, -1, w / 2)] if o['type'] == 'pair' else ([(p0, 1, w)] if o.get('hinge', 'L') == 'L' else [(p1, -1, w)])
                 for (hx, hy), s_, lw in leaves:
                     hx += nx * base_off; hy += ny * base_off
-                    tip = (hx + sx * lw, hy + sy * lw); sh.draw_line(P(hx, hy), P(*tip))
+                    tip = (hx + sx * lw, hy + sy * lw)
+                    lf = page.new_shape(); lf.draw_line(P(hx, hy), P(*tip))      # the leaf, open 90 degrees, heavier than its arc
+                    lf.finish(color=(0, 0, 0), width=0.6, closePath=False, oc=oc['A-DOOR']); lf.commit()
                     pts = [P(hx + (ux * s_ * math.cos(a) + sx * math.sin(a)) * lw, hy + (uy * s_ * math.cos(a) + sy * math.sin(a)) * lw) for a in [i * math.pi / 36 for i in range(19)]]
                     sh.draw_polyline(pts)
-            sh.finish(color=(0, 0, 0), width=0.35, oc=oc['A-DOOR']); sh.commit()
+            # open paths: closing them drew a chord from the leaf tip to the strike that read as a 45-degree leaf (review 4)
+            sh.finish(color=(0, 0, 0), width=0.35, closePath=o['type'] in ('pocket', 'slider'), oc=oc['A-DOOR']); sh.commit()
         for r in rooms:
             c = polys[r['name']].representative_point()
             for i, line in enumerate(r['name'].split('\n')):

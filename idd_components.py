@@ -55,7 +55,7 @@ def chair_rail(v, x0, x1, y, h=None):
     _rect(v, x0, y, x1, y + h, OUTLINE); _line(v, (x0, y + h * 0.45), (x1, y + h * 0.45), FINE, MID); shadow(v, x0, x1, y)
 
 # ---------------------------------------------------------------- openings
-def door_leaf(v, x, w, head, panels=2, swing='L', knob=False, pull='R', glass='clear', lites=None, away=True):
+def door_leaf(v, x, w, head, panels=2, swing='L', knob=False, pull='R', glass='clear', lites=None, away=True, lever=True):
     """panels: 2 (two-panel), 1, 'glass' (full lite, divided per the set rule), 'lite_over_panel' (glass over one raised panel,
     the front door the owner picked 11.09.26: 2 x 2 lites per leaf over a bottom panel). glass: 'clear' or 'hammered'."""
     _rect(v, x, 0, x + w, head, OUTLINE)
@@ -85,6 +85,7 @@ def door_leaf(v, x, w, head, panels=2, swing='L', knob=False, pull='R', glass='c
     hinge, far = (x, x + w) if swing == 'L' else (x + w, x)
     dsh = '[2 1.5] 0' if away else None          # dashed: the leaf swings away from the viewer; solid: toward
     _line(v, (far, 0), (hinge, head / 2), FINE, MID, dsh); _line(v, (far, head), (hinge, head / 2), FINE, MID, dsh)   # the lines meet at the hinge side
+    if not lever: return                          # concealed doors: touch latch or flush pull, no lever
     lever = far - 3 if far > hinge else far + 3
     hy = 33.5 if panels == 'lite_over_panel' else 38      # on the lock rail
     if knob: _ellipse(v, lever, hy, 1.4, 1.4, MED); _ellipse(v, lever, hy, 0.6, 0.6, FINE); return
@@ -338,7 +339,8 @@ def shower_door_centered(v, x, w, h=96, door_w=28, hinge='L'):
     dx = x + fix
     _rect(v, dx, 0.5, dx + door_w, h - 1.0, OUTLINE); _rect(v, dx + 0.6, 1.1, dx + door_w - 0.6, h - 1.6, FINE, LIGHT)   # door leaf, 1/2 in. clear all round
     hx, lx = (dx, dx + door_w) if hinge == 'L' else (dx + door_w, dx)
-    _line(v, (hx, 0.5), (lx, h / 2), FINE, MID, '[2 1.5] 0'); _line(v, (hx, h - 1.0), (lx, h / 2), FINE, MID, '[2 1.5] 0')
+    dsh = '[2 1.5] 0' if away else None           # as door_leaf: the lines meet at the hinge side; dashed only when it swings away
+    _line(v, (lx, 0.5), (hx, h / 2), FINE, MID, dsh); _line(v, (lx, h - 1.0), (hx, h / 2), FINE, MID, dsh)
     for hy in (12, h / 2, h - 12): _rect(v, hx - 1.2, hy - 1.5, hx + 1.2, hy + 1.5, MED, fill=(1, 1, 1))   # hinges on the fixed-panel side
     px = lx - 3.4 if hinge == 'L' else lx + 2.2
     _rect(v, px, 36, px + 1.2, 48, OUTLINE)   # 12 in. pull at the latch side
@@ -607,7 +609,7 @@ def mirror_led(v, x, w, y, h):
     _rect(v, x, y, x + w, y + h, OUTLINE); _rect(v, x + 1.5, y + 1.5, x + w - 1.5, y + h - 1.5, FINE, LIGHT, dashes='[1.5 1.5] 0')
     _line(v, (x + 4, y + h - 6), (x + w * 0.4, y + 6), FINE, PALE); _line(v, (x + 8, y + h - 6), (x + w * 0.5, y + 6), FINE, PALE)
 
-def shower_door_end(v, x, w, h=96, door_w=26, door_at='L'):
+def shower_door_end(v, x, w, h=96, door_w=26, door_at='L', away=True):
     """Frameless glass front with the swing door at one end (hinged on the wall at that end) and one fixed panel, drawn like any door."""
     dx = x if door_at == 'L' else x + w - door_w
     fx0, fx1 = (x + door_w, x + w) if door_at == 'L' else (x, x + w - door_w)
@@ -615,7 +617,8 @@ def shower_door_end(v, x, w, h=96, door_w=26, door_at='L'):
     _rect(v, fx0 + 0.4, 0.6, fx1 - 0.6, h - 0.6, FINE, LIGHT)
     _rect(v, dx, 0.5, dx + door_w, h - 1.0, OUTLINE); _rect(v, dx + 0.6, 1.1, dx + door_w - 0.6, h - 1.6, FINE, LIGHT)
     hx, lx = (dx, dx + door_w) if door_at == 'L' else (dx + door_w, dx)
-    _line(v, (hx, 0.5), (lx, h / 2), FINE, MID, '[2 1.5] 0'); _line(v, (hx, h - 1.0), (lx, h / 2), FINE, MID, '[2 1.5] 0')
+    dsh = '[2 1.5] 0' if away else None           # as door_leaf: the lines meet at the hinge side; dashed only when it swings away
+    _line(v, (lx, 0.5), (hx, h / 2), FINE, MID, dsh); _line(v, (lx, h - 1.0), (hx, h / 2), FINE, MID, dsh)
     for hy in (12, h / 2, h - 12): _rect(v, hx - 1.2, hy - 1.5, hx + 1.2, hy + 1.5, MED, fill=(1, 1, 1))
     px = lx - 3.4 if door_at == 'L' else lx + 2.2
     _rect(v, px, 36, px + 1.2, 48, OUTLINE)
