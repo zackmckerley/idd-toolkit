@@ -62,7 +62,7 @@ def take_scale(page, s, ctx):
     """Remove scale callouts from s, record them for the page's title block. Returns what is left to print ('' if nothing)."""
     found = _SC_RX.findall(s)
     if not found: return s
-    c = 'PLAN' if 'PLAN' in s else ctx
+    c = 'PLAN' if _re.search(r'PLAN\s+\d', s) else ctx              # 'PLAN 1/4" TO', not a detail titled '(PLAN)'
     for f_ in found: SCALES_SEEN.setdefault(_key(page), []).append((c, f_ + '" TO 1\'-0"'))
     t = _SC_RX.sub('', s)
     t = _re.sub(r'SCALE IN FEET|SCALE:?', '', t)

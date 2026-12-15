@@ -372,7 +372,7 @@ def title_bar(page, font, fontname, cell, number, title, scale_label):
     from idd_sheet import take_scale
     n = str(number)
     title = take_scale(page, remap(str(title)), 'VIEW ' + n)
-    take_scale(page, remap(scale_label.replace(' = ', ' TO ')), 'PLAN' if 'PLAN' in title else 'VIEW ' + n)   # scales print in the title block only
+    take_scale(page, remap(scale_label.replace(' = ', ' TO ')), 'PLAN' if title.rstrip().endswith('PLAN') else 'VIEW ' + n)   # a key plan, not a detail titled '(PLAN)'; scales print in the title block only
     page.insert_text((x0 + 6, y0 + 12.2), n, fontsize=10, fontname='srf', color=(0.85, 0.35, 0.1))
     xt = x0 + 6 + _FS.text_length(n, fontsize=10) + 6
     room = x1 - 10 - xt
