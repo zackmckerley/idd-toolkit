@@ -25,7 +25,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hd103_k3'
 # ------------------------------------------------------------------ materials (review of the market, 12.15.26)
 # Blond oak with a quiet cream stone is what the comps have. Recommended: smoked rift oak one step deeper, and a veined stone book-matched on the hearth.
 NATURAL, NATURAL_D = (212, 186, 150), (178, 150, 114)
-SMOKED, SMOKED_D = (176, 142, 106), (150, 118, 86)
+SMOKED, SMOKED_D = (150, 112, 84), (150, 118, 86)
 _oak0, _stone0 = K.tex_oak, K.tex_stone
 _tone = {'w': SMOKED, 'd': SMOKED_D}
 def set_wood(name):
@@ -33,7 +33,8 @@ def set_wood(name):
 def _oak(w, h, vertical=True, seed=1, base=None):
     b = _tone['w'] if base in (None, NATURAL, SMOKED) else (_tone['d'] if base in (NATURAL_D, SMOKED_D) else base)
     return _oak0(w, h, vertical, seed, b)
-def _stone(w, h, seed=3, base=K.STONE, vein=K.VEIN, density=1.0):
+LIME, LIMEV, LACQ8 = (222, 209, 190), (205, 191, 171), (208, 199, 187)      # honed beige limestone and greige lacquer (owner inspiration 12.15)
+def _stone(w, h, seed=3, base=LIME, vein=LIMEV, density=0.35):
     if base == K.STONE: return _stone0(w, h, seed, (240, 235, 226), (150, 132, 108), density * 1.9)      # warm white, gold-grey veining
     return _stone0(w, h, seed, base, vein, density)
 K.tex_oak = C.tex_oak = _oak; K.tex_stone = C.tex_stone = _stone
@@ -88,7 +89,8 @@ def geom(dining_cy=44.0):
     g['wine'] = (NICHE[3] - 24.25 / 12, NICHE[3]); rec0 = OPEN_FOR[1] + (OPEN_FOR[0] - KS); mid = (rec0 + g['wine'][0]) / 2   # equal wall each side of the scullery door
     g['ewall'] = (rec0, mid); g['coffee'] = (mid, g['wine'][0] - 0.02); g['ewall_x'] = KE; g['pan_x'] = NICHE[2] + 4 / 12
     g['pier_new'] = (C.WIN_W[0], C.WIN_W[0] + 2.65); g['pier_old'] = (46.95, 49.60)      # owner 12.15: FOR moves the west window pier to the south end
-    g['overhang'] = 1.0; g['stools'] = [(x0 + 4.0 + 0.25, r + d_) for d_ in (-2.5, 0.0, 2.5)]      # three counter stools on the island's east side (owner 12.15)
+    g['overhang'] = 1.0; g['stools'] = [(x0 + 4.0 + 0.25, r + d_) for d_ in (-3.0, -1.0, 1.0, 3.0)]      # three counter stools on the island's east side (owner 12.15)
+    g['linears'] = [(r - 3.0, r + 3.0), (tn + TL / 2 - 1.75, tn + TL / 2 + 1.75)]                   # linear pendants over the island and the table
     g['fin'] = (g['broom'][1], g['broom'][1] + 4.5 / 12)                 # drywall return at the north end of the west wall millwork (owner 12.15)
     g['open'] = OPEN_FOR                                                    # FOR's opening kept, 3'-0" pocket door
     return g
@@ -132,7 +134,13 @@ class LPlan(Plan):
             if kind == 'open': d.rectangle(PB(*v), fill=255)
         im = C.ImageChops_multiply(s.cv.im, Image.merge('RGB', [lw] * 3)); cv = Canvas(C.W, C.H); cv.im = im; cv.d = ImageDraw.Draw(im)
         for kind, v in s.late:
-            if kind == 'wall': cv.rect(PB(*v), fill=(92, 88, 84), outline=(40, 40, 40))
+            if kind == 'wall':                                                  # new walls in FOR's own graphic: hatched outside walls, plain partitions
+                b = PB(*v); cv.rect(b, fill=(255, 255, 255), outline=(30, 30, 30), width=2)
+                if v[0] < KW - 0.01 or v[1] < KS - 0.01:
+                    if (b[3] - b[1]) > (b[2] - b[0]):
+                        for yy in range(int(b[1]) + 7, int(b[3]), 7): cv.line([(b[0], yy), (b[2], yy)], fill=(60, 60, 60), width=1)
+                    else:
+                        for xx in range(int(b[0]) + 7, int(b[2]), 7): cv.line([(xx, b[1]), (xx, b[3])], fill=(60, 60, 60), width=1)
         for kind, v in s.late:
             if kind == 'dash': C.dashed(cv, list(v), dash=9, gap=6, fill=MIDP, width=2)
             if kind == 'mark':
@@ -168,13 +176,14 @@ def plan(g, show_dims=True):
     p.range36(KW + 0.05, g['range'][0])
     dashed_rect(p.cv, (KW, g['alcove'][0], ce, g['alcove'][1]), fill=(120, 90, 60))                   # stone lintel above, on the counter line
     p.tall(KW, g['fridge'][0], tf, g['fridge'][1], 'FRIDGE', seed=5, sz=19); p.tall(KW, g['freezer'][0], tf, g['freezer'][1], 'FRZR', seed=8, sz=18)
-    p.swing(tf, g['fridge'][1], LEAF, 0, 90); p.swing(tf, g['freezer'][1], 17.75 / 12, 0, 90)          # both hinged north
+    pass          # both hinged north
     x0, y0, x1, y1 = g['isl']; p.counter(x0, y0, x1, y1, seed=6)
     p.sink(x0 + 0.25, g['rcl'] - 1.375, x0 + 1.75, g['rcl'] + 1.375, 'E')
     dashed_rect(p.cv, (x0, g['dw'][0], x0 + 2.0, g['dw'][1])); p.note(x0 + 1.0, sum(g['dw']) / 2, 'DW', 12)
     dashed_rect(p.cv, (x0, g['trash'][0], x0 + 2.0, g['trash'][1])); p.note(x0 + 1.0, sum(g['trash']) / 2, 'T', 12)
     for cx, cy, f in g['seats']: p.chair(cx, cy, f)
     for sx_, sy_ in g['stools']: p.stool(sx_, sy_)
+    for a_, b_ in g['linears']: dashed_rect(p.cv, (x0 + 1.9, a_, x0 + 2.1, b_), dash=6, gap=4, fill=MIDP)      # linear pendants above
     tx0, ty0, tx1, ty1 = g['tbl']; p.table(tx0, ty0 + 0.02, tx1, ty1, seed=7)
     C.dashed(p.cv, [P(x1 - g['overhang'], y0 + 0.17), P(x1 - g['overhang'], y1 - 0.17)], dash=7, gap=5, fill=MIDP)      # cabinet face under the stool overhang
     q = P(KW + 0.12, g['rcl']); p.cv.d.ellipse((q[0] - 4, q[1] - 4, q[0] + 4, q[1] + 4), fill=INKP); p.cv.line([q, P(KW + 0.9, g['rcl'])], fill=INKP, width=2)      # pot filler
@@ -248,6 +257,11 @@ def oven_tower(e, a, b, seed=93):
     e.doors(a, b, DATUM, 84, 1, seed=seed + 2); e.doors(a, b, 84, 132, 1, seed=seed + 3)
     e.label((a + b) / 2, 30.5, 'OVEN', ls(e, 11), (230, 230, 230)); e.label((a + b) / 2, 57, 'SPEED', ls(e, 11), (230, 230, 230))
 
+def linear(e, x0, x1, bottom=72.0):
+    """Slim bronze linear pendant, underside on the 6'-0" line."""
+    for px in (x0 + 5, x1 - 5): e.fill(px - 0.15, bottom + 2.5, px + 0.15, 132, K.BRONZE)
+    e.fill(x0, bottom, x1, bottom + 2.5, K.BRONZE); e.cv.glow(e.box(x0 + 3, bottom - 8, x1 - 3, bottom - 0.5), blur=10, strength=0.38)
+
 def drum_leg(e, cx, r, top=28.0, seed=44):
     """Fluted stone drum under the casual table."""
     e.stone(cx - r, 0, cx + r, top, seed=seed)
@@ -301,27 +315,20 @@ def west_labels(e, g, uppers_alt=False):
     w = _wx(g); p0, p1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']; rc = (w['rs'] + w['re']) / 2
     s = ls(e)
     if not uppers_alt:
-        e.label(rc, 108, 'STONE LINTEL, BOOK-MATCHED', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc - 22, 44, 'STONE BACK WALL', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
+        e.label(rc, 108, 'LACQUER CABINETS', s, (110, 100, 90)); e.label(rc, 102, 'HOOD LINER CONCEALED', s, (110, 100, 90)); e.label(rc - 22, 44, 'LIMESTONE BACK WALL', s - 1, (120, 110, 100)); e.label(rc + 21, 56, 'POT FILLER', s - 1, (90, 84, 78))
     else:
         e.label(rc, 112, 'STONE HOOD', s, (110, 100, 90)); e.label((a0 + rc - 21) / 2, 112, 'LACQUER', s, (120, 112, 100)); e.label((rc + 21 + a1) / 2, 112, 'LACQUER', s, (120, 112, 100))
-    e.label((p0 + p1) / 2, 92, 'PANTRY', s, LBL); e.label((nb + b1) / 2, 92, 'BROOM', s, LBL)
-    e.label((f0 + f1) / 2, 92, 'FRIDGE', s, LBL); e.label((f1 + z1) / 2, 92, 'FRZR', s, LBL)
+    e.label((p0 + p1) / 2, 92, 'PANTRY', s, (244, 238, 230)); e.label((nb + b1) / 2, 92, 'BROOM', s, (244, 238, 230))
+    e.label((f0 + f1) / 2, 92, 'FRIDGE', s, (244, 238, 230)); e.label((f1 + z1) / 2, 92, 'FRZR', s, (244, 238, 230))
     e.dim([0, a0, w['rs'], w['re'], a1, nb, b1, b1 + 4.5])
 
 def draw_west(e, g, L, uppers_alt=False):
     w = _wx(g); p0, p1, o1, a0, a1, f0, f1, z1, nb, b1 = w['p0'], w['p1'], w['o1'], w['a0'], w['a1'], w['f0'], w['f1'], w['z1'], w['nb'], w['b1']
     rs, re_ = w['rs'], w['re']; rc = (rs + re_) / 2; r1 = 0
-    bookmatch(e, a0, a1, 36, DATUM if uppers_alt else LINT, seed=41)
-    if uppers_alt:
-        h0, h1 = rc - 21, rc + 21
-        e.stone(a0, 36, a1, 54, seed=41)
-        for u0, u1 in ((a0, h0), (h1, a1)):
-            e.cv.shadow([(e.X(u0), e.Y(54)), (e.X(u1), e.Y(54)), (e.X(u1), e.Y(52.5)), (e.X(u0), e.Y(52.5))], off=(0, 6), blur=6, strength=0.3)
-            e.doors(u0, u1, 54, 84, 1, color=LACQ); e.doors(u0, u1, 84, 132, 1, color=LACQ); e.fill(u0, 54, u1, 54.6, shade(LACQ, 0.86))
-            e.cv.glow(e.box(u0 + 2, 45, u1 - 2, 53.5), blur=9, strength=0.38)
-        C.hood(e, rc, w=42, bottom=DATUM)
-    else:
-        lintel(e, a0, a1, bottom=LINT)
+    e.stone(a0, 36, a1, LINT, seed=41)                                          # limestone back wall; greige lacquer cabinets above conceal the hood liner (owner 12.15)
+    e.doors(a0, a1, LINT, 96, 4, color=LACQ8); e.doors(a0, a1, 96, 132, 4, color=LACQ8); e.fill(a0, LINT, a1, LINT + 0.6, shade(LACQ8, 0.8))
+    e.cv.shadow([(e.X(a0), e.Y(LINT)), (e.X(a1), e.Y(LINT)), (e.X(a1), e.Y(LINT - 1.5)), (e.X(a0), e.Y(LINT - 1.5))], off=(0, 8), blur=8, strength=0.35)
+    e.cv.glow(e.box(a0 + 4, LINT - 9, a1 - 4, LINT - 0.5), blur=10, strength=0.42)
     e.drawers(a0, rs, n=3, seed=5); e.counter(a0, rs); e.range36(rs); e.drawers(re_, a1, n=3, seed=6); e.counter(re_, a1)
     pz = 52.0; e.cv.d.ellipse((e.X(rc) - 1.4 * e.k, e.Y(pz) - 1.4 * e.k, e.X(rc) + 1.4 * e.k, e.Y(pz) + 1.4 * e.k), fill=(70, 70, 72))
     e.cv.line([(e.X(rc), e.Y(pz)), (e.X(rc + 10), e.Y(pz)), (e.X(rc + 10), e.Y(pz - 2.5))], fill=(70, 70, 72), width=max(2, int(e.k * 0.45)))
@@ -364,7 +371,7 @@ def elev_hero(cv, ox, oy, k, g):
         c_ = xi(sy_); e.fill(c_ - 7.5, 24, c_ + 7.5, 26.5, K.FABRIC); e.fill(c_ - 7.5, 26.5, c_ + 7.5, 31, shade(K.FABRIC, 0.85))
         for lx in (c_ - 7, c_ + 6): e.fill(lx, 0, lx + 1, 24, K.BRONZE)
         e.fill(c_ - 7, 8, c_ + 7, 8.8, K.BRONZE)
-    drum(e, (i1 + t1) / 2, bottom=62)
+    linear(e, (i0 + i1) / 2 - 36, (i0 + i1) / 2 + 36); linear(e, (i1 + t1) / 2 - 21, (i1 + t1) / 2 + 21)
     e.ceiling_floor(); e.cut(0, 'L')
     e.dim([0, i0, i1, t1])
     return e
@@ -390,7 +397,7 @@ def elev_island(cv, ox, oy, k, g):
     e.gola(q0, d0, 34); e.stone(i0, 33, i1, 36, seed=77); e.fill(i0, 33, i1, 33.3, (196, 188, 176))
     e.fill(i0 + 2, 0, i1 - 2, 4, K.BRONZE); cv.glow(e.box(i0 + 4, 0.2, i1 - 4, 1.4), blur=5, strength=0.5)
     cx = (s0 + s1) / 2; cv.line([(e.X(cx), e.Y(36)), (e.X(cx), e.Y(50)), (e.X(cx + 6), e.Y(50)), (e.X(cx + 6), e.Y(46))], fill=(70, 70, 72), width=3)
-    drum(e, (t0 + t1) / 2, bottom=62)
+    linear(e, (i0 + i1) / 2 - 36, (i0 + i1) / 2 + 36); linear(e, (t0 + t1) / 2 - 21, (t0 + t1) / 2 + 21)
     e.ceiling_floor(); e.cut(L, 'R')
     s = ls(e)
     for a, b, t in ((w0, w1, 'DW'), (s0, cx, 'SINK'), (r0, r1, 'TRASH')): e.label((a + b) / 2, 22, t, s, (60, 50, 40))
@@ -487,6 +494,24 @@ def elev_img(fn, L, g, k=3.4, **kw):
     fn(cv, 20 * k, (132 + 10) * k, k, g, **kw); return cv.im
 
 def island_len(g): return (g['yn'] - KS) * 12
+
+# ------------------------------------------------------------------ lighting plan (proposal)
+def lights(g):
+    tf = KW + TD; x0, y0, x1, y1 = g['isl']; cx, cy = g['dining_cx'], g['dining_cy']; ys = (20.6, 23.6, 26.435, 29.3, 32.3)
+    D = [(tf + 2.0, y) for y in ys] + [(x1 + 2.4, y) for y in ys + (35.0,)] + [(cx + sx, cy + sy) for sx in (-3.0, 3.0) for sy in (-3.3, 3.3)]
+    D += [(38.6, 21.9), (42.6, 21.9), (38.6, 25.6), (42.6, 25.6)]
+    L = [((KW + TD - 0.15, g['alcove'][0] + 0.3), (KW + TD - 0.15, g['alcove'][1] - 0.3)), ((x0 + 0.3, y0 + 0.4), (x0 + 0.3, y1 - 0.4)), ((x1 - 1.2, y0 + 0.4), (x1 - 1.2, y1 - 0.4)),
+         ((NICHE[2] - 0.3, g['coffee'][0] + 0.2), (NICHE[2] - 0.3, g['coffee'][1] - 0.2)), ((NICHE[2] - 0.3, g['wine'][0] + 0.2), (NICHE[2] - 0.3, g['wine'][1] - 0.2)),
+         ((KW + TD + 0.2, KS + 0.25), (KE - 0.2, KS + 0.25)), ((SCUL[0] + 0.3, KS + 0.25), (SCUL[2] - 0.3, KS + 0.25))]
+    return dict(D=D, L=L, P=[((x0 + 2.0, a_), (x0 + 2.0, b_)) for a_, b_ in g['linears']])
+
+def lighting_plan(g):
+    im, _ = plan(g, show_dims=False); cv = Canvas(im.size[0], im.size[1]); cv.im = im; cv.d = ImageDraw.Draw(im); F_ = lights(g); AMB = (196, 120, 30)
+    for a, b in F_['L']: C.dashed(cv, [P(*a), P(*b)], dash=7, gap=5, fill=AMB, width=4)
+    for a, b in F_['P']: cv.line([P(*a), P(*b)], fill=(40, 38, 36), width=9); cv.line([P(*a), P(*b)], fill=AMB, width=3)
+    for x_, y_ in F_['D']:
+        q = P(x_, y_); cv.d.ellipse((q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9), fill=(255, 255, 255), outline=(30, 30, 30), width=2); cv.line([(q[0] - 9, q[1]), (q[0] + 9, q[1])], fill=(30, 30, 30), width=1); cv.line([(q[0], q[1] - 9), (q[0], q[1] + 9)], fill=(30, 30, 30), width=1)
+    return cv.im
 
 # ------------------------------------------------------------------ numbers, from the geometry
 def metrics(g):

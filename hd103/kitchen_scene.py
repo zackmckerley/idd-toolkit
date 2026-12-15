@@ -43,11 +43,11 @@ def imgmat(name, folder, size_in, tint=None, rough=None, mirror_y=None, bump=0.6
     if bump and os.path.exists(os.path.join(folder, 'nor_gl.jpg')):
         nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = bump; nt.links.new(tex('nor_gl.jpg', 'Non-Color').outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs[0], b.inputs['Normal'])
     return m
-OAK = imgmat('oak', A + '/oak_veneer_01', 40, tint=(0.80, 0.70, 0.60), rough=0.42, soft=((0.30, 0.215, 0.14), 0.35))
+OAK = imgmat('oak', A + '/oak_veneer_01', 40, tint=(0.50, 0.38, 0.30), rough=0.42, soft=((0.15, 0.095, 0.062), 0.55))
 OAKD = bsdf('oak_dark', lin((70, 54, 40)), 0.6)
-CREAM = (0.86, 0.82, 0.75)
-STONE = imgmat('stone', SLAB, 126, rough=0.22, bump=0.15, soft=(CREAM, 0.35))
-STONE_BM = imgmat('stone_bm', SLAB, 126, rough=0.22, bump=0.15, mirror_y=Y(G['rcl']), soft=(CREAM, 0.35))
+CREAM = (0.50, 0.42, 0.32)                                             # honed beige limestone from the inspiration image
+STONE = imgmat('stone', SLAB, 126, rough=0.5, bump=0.1, soft=(CREAM, 0.86))
+STONE_BM = imgmat('stone_bm', SLAB, 126, rough=0.5, bump=0.1, mirror_y=Y(G['rcl']), soft=(CREAM, 0.86))
 FAB = imgmat('fabric', A + '/rough_linen', 24, soft=((0.20, 0.165, 0.125), 0.85), rough=0.85)
 PAINT = bsdf('paint', lin((238, 235, 228)), 0.6); CEIL = bsdf('ceil', lin((244, 242, 238)), 0.7)
 BRONZE = bsdf('bronze', lin((92, 70, 50)), 0.38, 1.0); STEEL = bsdf('steel', lin((170, 170, 172)), 0.3, 1.0)
@@ -61,7 +61,8 @@ def floor_mat():
     br.inputs['Mortar'].default_value = (*lin((176, 168, 154)), 1); br.inputs['Scale'].default_value = 1.0; br.inputs['Mortar Size'].default_value = 0.0015; br.inputs['Brick Width'].default_value = 0.5; br.inputs['Row Height'].default_value = 0.25
     nt.links.new(tc.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], br.inputs['Vector']); nt.links.new(br.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.35
     return m
-FLOOR = floor_mat()
+FLOOR = imgmat('floorwood', A + '/oak_veneer_01', 72, tint=(0.90, 0.82, 0.72), rough=0.4, soft=((0.50, 0.40, 0.29), 0.35))          # light oak floor, as in the inspiration image
+LACQ = bsdf('lacquer', lin((178, 168, 154)), 0.45)
 
 # ---------------------------------------------------------------- geometry helpers
 def obj(bm, mat, name):
@@ -160,7 +161,9 @@ for zz0, zz1 in ((18, 47), (48, 66)):                                           
     box(TD - 1.2, TD - 0.2, p1 + 1.5, o1_ - 1.5, zz0, zz1, STEEL, 'oven'); box(TD - 0.25, TD, p1 + 3, o1_ - 3, zz0 + 2, zz1 - 5, BLACK, 'ovenglass')
     box(TD, TD + 1.6, p1 + 4, o1_ - 4, zz1 - 3.4, zz1 - 2.6, STEEL, 'ovenbar')
 # hearth: back wall and lintel book-matched on the range axis, counters, drawers, range
-box(0, 0.75, a0, a1, 36, LINT, STONE_BM, 'backwall'); box(0, TD, a0, a1, LINT, H, STONE_BM, 'lintel')                                        # flush with the towers (owner 12.15)
+box(0, 0.75, a0, a1, 36, LINT, STONE, 'backwall'); box(0, TD - 0.8, a0, a1, LINT, H, LACQ, 'hoodcarcass')                                                # greige lacquer hood cabinets (owner 12.15)
+for i_ in range(4):
+    u0 = a0 + i_ * (a1 - a0) / 4; u1 = u0 + (a1 - a0) / 4; front('x', TD, u0, u1, LINT, 96, 1, LACQ); front('x', TD, u0, u1, 96, H, 1, LACQ)
 box(5, 25, rs - 3, re_ + 3, LINT - 0.25, LINT + 0.02, STEEL, 'liner'); box(1.5, 2.5, a0 + 4, a1 - 4, LINT - 0.3, LINT + 0.02, LED, 'lintel_led')
 for u0, u1 in ((a0, rs), (re_, a1)):
     box(0, TD - 1.8, u0 + 0.05, u1 - 0.05, 4, 34.7, OAKD, 'carcass'); box(0, TD - 4, u0 + 0.05, u1 - 0.05, 0, 4, OAKD, 'toe'); box(0, TD, u0, u1, 34.75, 36, STONE, 'counter'); drawers('x', TD - 1.0, u0, u1, 1)
@@ -192,8 +195,13 @@ box(tx0, tx1, ty0, ty1, 28, 30, STONE, 'table'); cyl(dx, dy, 0, 28, dr - 0.8, ST
 for i in range(24): a = 2 * math.pi * i / 24; cyl(dx + (dr - 0.8) * math.cos(a), dy + (dr - 0.8) * math.sin(a), 0, 28, 0.95, STONE, 10)
 for cx in (tx0 + 12, tx0 + 36): chair(cx, ty1 + 6 - 9.5, 'N')
 for cy in (ty0 + 12, ty0 + 36): chair(tx1 + 6 - 9.5, cy, 'E')
-cyl(dx, dy, 62, 69, 10, BRONZE, 48); cyl(dx, dy, 69, H, 0.3, BRONZE, 8); cyl(dx, dy, 61.9, 62.0, 9.2, LENS, 48)
-pl = bpy.data.lights.new('pend', 'POINT'); pl.energy = 30; pl.color = (1, 0.82, 0.62); pl.shadow_soft_size = 0.15; po = bpy.data.objects.new('pend', pl); po.location = Vector((dx, dy, 58)) * IN; S.collection.objects.link(po)
+def arealight(x, y, z, sx, sy, energy):
+    l = bpy.data.lights.new('al', 'AREA'); l.shape = 'RECTANGLE'; l.size = sx * IN; l.size_y = sy * IN; l.energy = energy; l.color = (1.0, 0.82, 0.62)
+    o = bpy.data.objects.new('al', l); o.location = Vector((x, y, z)) * IN; S.collection.objects.link(o)
+for a_, b_ in G['linears']:                                                                            # two slim linear pendants, undersides at 6'-0"
+    xc, l0, l1 = ix0 + 24, Y(a_), Y(b_); box(xc - 1, xc + 1, l0, l1, 72, 74.5, BRONZE, 'linear'); box(xc - 0.6, xc + 0.6, l0 + 1, l1 - 1, 71.9, 72.0, LENS, 'linear_lens')
+    for yy in (l0 + 5, l1 - 5): cyl(xc, yy, 74.5, H, 0.15, BRONZE, 8)
+    arealight(xc, (l0 + l1) / 2, 71.5, 1.5, l1 - l0 - 2, 22)
 # dining table for 8 (staging), chairs half way in
 dcx, dcy = X(G['dining_cx']), Y(G['dining_cy'])
 box(dcx - 54, dcx + 54, dcy - 21, dcy + 21, 28.2, 30, OAK, 'dining')
@@ -252,10 +260,8 @@ for i in range(n):
     pull('y', SCN, PANX + (i + 1) * pw - 2 if i % 2 == 0 else PANX + i * pw + 2, 14, 82, -1)
 box(EW, PANX, R0 - 4, SCN + 24, 0, H, PAINT, 'recess_back')
 # ---------------------------------------------------------------- lights (downlights are assumed: no ceiling plan yet)
-for xx in (52, 152):
-    for yy in (24, 72, 117, 162): spot(xx, yy)
-for xx, yy in ((dcx - 28, dcy - 30), (dcx + 28, dcy - 30), (dcx - 28, dcy + 30), (dcx + 28, dcy + 30), (60, 400), (130, 400)): spot(xx, yy)
-for xx, yy in ((212, 50), (262, 50), (212, 92), (262, 92)): spot(xx, yy, 45)
+for x_, y_ in G['DL']: spot(X(x_), Y(y_), 30.0)                                                        # downlights from the lighting plan (krev_1215.lights)
+arealight((TD + RW) / 2, 3.5, 131, RW - TD - 10, 2.0, 45); arealight((SC0 + SC1) / 2, 3.5, 131, SC1 - SC0 - 10, 2.0, 30)      # wall wash at the south window heads
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']
 env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(A + '/garden_nook_2k.hdr'); mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord')
 mp.inputs['Rotation'].default_value = (0, 0, math.radians(float(os.environ.get('ENVROT', '200')))); nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], env.inputs[0]); nt.links.new(env.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 2.2
