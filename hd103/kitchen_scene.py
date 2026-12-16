@@ -167,22 +167,42 @@ box(-8, 20, NN, NN + 8, 0, H, PAINT); box(160, 310, NN, NN + 8, 0, H, PAINT); bo
 y = lambda k, i=0: Y(G[k][i])
 p0, p1, o1_, a0, a1 = y('pantry'), y('pantry', 1), y('ovens', 1), y('alcove'), y('alcove', 1)
 rs, re_, f0, f1, z1_, nb, b0, b1 = y('range'), y('range', 1), y('fridge'), y('fridge', 1), y('freezer', 1), y('nblock', 1), y('broom'), y('broom', 1)
+one = G.get('one_unit', False); os_ = G.get('oven_stile', 0.0); hn = Y(G['hood_n']) if 'hood_n' in G else a1      # rev 16 on (option E): one 36 in. fridge, framed ovens, pantry cabinet
 for u0, u1 in ((0, a0), (a1, b1)):
     box(0, TD - 0.8, u0 + 0.8, u1 - 0.8, 4, 120, OAKD, 'carcass')
-for u0, u1 in ((0, p0), (o1_, a0), (a1, f0)): box(0, TD, u0, u1, 4, 120, OAK, 'endpanel')
+cab0 = nb if one else z1_                                                                              # south edge of the tall cabinet north of the fridge (broom closet before rev 16, pantry after)
+for u0, u1 in [(0, p0), (o1_, a0), (a1, f0)] + ([(z1_, nb)] if one and b1 - nb > 1 else []): box(0, TD, u0, u1, 4, 120, OAK, 'endpanel')
 box(0, TD - 3, 0, rs, 0, 4, OAK, 'toe_s'); box(0, TD - 3, re_, b1, 0, 4, OAK, 'toe_n'); box(0, TD - 0.5, b1, b1 + 0.5, 0, 120, OAKD, 'reveal')
 box(0, TD, b1 + 0.5, Y(G['fin'][1]), 0, H, PAINT, 'fin')                                               # drywall return at the north end
-for u0, u1 in ((p0, p1), (f0, f1), (f1, z1_), (z1_, b1)):
+talls = ([(p0, p1)] if p1 - p0 > 1 else []) + ([] if one else [(f0, f1)]) + ([(f1, z1_)] if z1_ - f1 > 1 else []) + ([(cab0, b1)] if b1 - cab0 > 1 else [])
+for u0, u1 in talls:
     front('x', TD, u0, u1, 4, 84, 1); front('x', TD, u0, u1, 84, SOF, 1)
-pull('x', TD, p1 - 3, 30, 54, 1); pull('x', TD, f0 + 2, 30, 54, 1); pull('x', TD, f1 + 2, 30, 54, 1)
-front('x', TD, p1, o1_, 4, 18, 1); front('x', TD, p1, o1_, 66, 84, 1); front('x', TD, p1, o1_, 84, SOF, 1)
-for zz0, zz1 in ((18, 47), (48, 66)):                                                                   # wall oven, speed oven
-    box(TD - 1.2, TD - 0.2, p1 + 1.5, o1_ - 1.5, zz0, zz1, STEEL, 'oven'); box(TD - 0.25, TD, p1 + 3, o1_ - 3, zz0 + 2, zz1 - 5, BLACK, 'ovenglass')
-    box(TD, TD + 1.6, p1 + 4, o1_ - 4, zz1 - 3.4, zz1 - 2.6, STEEL, 'ovenbar')
-# hearth: back wall and lintel book-matched on the range axis, counters, drawers, range
-box(0, 0.75, a0, a1, 36, LINT, STONE, 'backwall'); box(0, TD - 0.8, a0, a1, LINT + 0.02, 120, LACQ, 'hoodcarcass')                                                # greige lacquer hood cabinets (owner 12.15)
-for u0, u1 in ((a0, rs), (rs, re_), (re_, a1)): front('x', TD, u0, u1, LINT, SOF, 1, LACQ)                 # one level, three panels on the drawer and range lines
-box(6, 24, rs - 2, re_ + 2, LINT - 0.04, LINT + 0.3, FRAME, 'liner'); box(1.5, 2.5, a0 + 4, a1 - 4, LINT - 0.3, LINT + 0.02, LED, 'lintel_led')
+if p1 - p0 > 1: pull('x', TD, p1 - 3, 30, 54, 1)
+if z1_ - f1 > 1: pull('x', TD, f1 + 2, 30, 54, 1)
+if one:                                                                                                # French door fridge over two freezer drawers
+    fm = (f0 + f1) / 2
+    for u0, u1 in ((f0, fm), (fm, f1)): front('x', TD, u0, u1, 34, 84, 1); front('x', TD, u0, u1, 84, SOF, 1)
+    front('x', TD, f0, f1, 4, 19, 1); front('x', TD, f0, f1, 19, 34, 1)
+    pull('x', TD, fm - 2.2, 44, 68, 1); pull('x', TD, fm + 2.2, 44, 68, 1)
+    for zz in (16.5, 31.5): box(TD, TD + 1.1, f0 + 9, f1 - 9, zz, zz + 0.5, BRONZE, 'pull')
+    if b1 - cab0 > 1: pull('x', TD, cab0 + 2, 30, 54, 1)
+else: pull('x', TD, f0 + 2, 30, 54, 1)
+if os_ > 0:                                                                                            # 30 in. ovens between 3 in. stiles, speed oven head on the hood line
+    om = (p1 + o1_) / 2; front('x', TD, p1, o1_, 4, 24, 1)
+    for u0, u1 in ((p1, om), (om, o1_)): front('x', TD, u0, u1, LINT, SOF, 1)
+    for u0, u1 in ((p1, p1 + os_), (o1_ - os_, o1_)): front('x', TD, u0, u1, 24, LINT, 1)
+    ovs, ov0, ov1 = ((24, 53), (54, LINT)), p1 + os_, o1_ - os_
+else:
+    front('x', TD, p1, o1_, 4, 18, 1); front('x', TD, p1, o1_, 66, 84, 1); front('x', TD, p1, o1_, 84, SOF, 1)
+    ovs, ov0, ov1 = ((18, 47), (48, 66)), p1 + 1.5, o1_ - 1.5
+for zz0, zz1 in ovs:                                                                                   # wall oven, speed oven
+    box(TD - 1.2, TD - 0.2, ov0, ov1, zz0, zz1, STEEL, 'oven'); box(TD - 0.25, TD, ov0 + 1.5, ov1 - 1.5, zz0 + 2, zz1 - 5, BLACK, 'ovenglass')
+    box(TD, TD + 1.6, ov0 + 2.5, ov1 - 2.5, zz1 - 3.4, zz1 - 2.6, STEEL, 'ovenbar')
+# hearth: back wall, lacquer hood cabinets, counters, drawers, range
+box(0, 0.75, a0, a1, 36, LINT, STONE, 'backwall'); box(0, TD - 0.8, a0, hn, LINT + 0.02, 120, LACQ, 'hoodcarcass')                                                # greige lacquer hood cabinets (owner 12.15)
+side = [(a0, (a0 + rs) / 2), ((a0 + rs) / 2, rs)] if rs - a0 > 30 else [(a0, rs)]                        # a pair of doors each side once a side passes 30 in.
+for u0, u1 in side + [(rs, re_)] + [(re_ + (u0 - a0), re_ + (u1 - a0)) for u0, u1 in side]: front('x', TD, u0, u1, LINT, SOF, 1, LACQ)
+box(6, 24, rs - 2, re_ + 2, LINT - 0.04, LINT + 0.3, FRAME, 'liner'); box(1.5, 2.5, a0 + 4, hn - 4, LINT - 0.3, LINT + 0.02, LED, 'lintel_led')
 for u0, u1 in ((a0, rs), (re_, a1)):
     box(0, TD - 1.8, u0 + 0.05, u1 - 0.05, 4, 34.7, OAKD, 'carcass'); box(0, TD, u0, u1, 34.75, 36, STONE, 'counter'); drawers('x', TD - 1.0, u0, u1, 1)
 box(0, 26.5, rs + 0.1, re_ - 0.1, 0, 35.6, STEEL, 'range'); box(0, 27, rs + 0.1, re_ - 0.1, 35.6, 36.2, BLACK, 'cooktop'); box(26.5, 26.75, rs + 3, re_ - 3, 7, 26, BLACK, 'rangeglass')
@@ -192,7 +212,7 @@ for i in range(4): cyl(rs + 6 + i * 8, 33, 26.5, 27.6, 0.9, STEEL, 16, 'x')
 ix0, iy0, ix1, iy1 = X(G['isl'][0]), Y(G['isl'][1]), X(G['isl'][2]), Y(G['isl'][3]); rc = Y(G['rcl'])
 counter_with_sink(ix0, ix1, iy0, iy1, ix0 + 3, ix0 + 21, rc - 16.5, rc + 16.5, 33, 36, STONE)
 box(ix0, ix1, iy0, iy0 + 2, 0, 33, STONE, 'waterfall'); box(ix0, ix1, iy1 - 2, iy1, 0, 33, STONE, 'waterfall')
-OV = 12.0                                                                                              # stool overhang on the east side
+OV = G.get('overhang', 1.0) * 12                                                                       # stool overhang on the east side (15 in. from rev 17)
 box(ix0 + 1.5, ix1 - OV - 1.2, iy0 + 2, iy1 - 2, 4, 33, OAKD, 'carcass'); box(ix0 + 3, ix1 - OV - 3, iy0 + 3, iy1 - 3, 0, 4, BRONZE, 'plinth')
 for xx in (ix0 + 2.2, ix1 - OV - 2.6): box(xx, xx + 0.4, iy0 + 5, iy1 - 5, 3.5, 3.9, LED, 'plinth_led')
 wf = ix0 + 0.6
